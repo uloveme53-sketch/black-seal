@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.10.2',REPO='uloveme53-sketch/black-seal';
+const VER='3.11',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.10.2':['مشاهد جديدة بنفس الأسلوب للأبطال الخمسة في شاشة الاختيار: السيّاف، ناسج السم، والعرّافة صار لهم مشاهد كاملة مثل عبايد والساحر.','صور الأبطال الصغيرة صارت من نفس المشاهد، وصورة عبايد داخل القتال تحدّثت لشكله الجديد.'],
+const NEWS={'3.11':['القائمة الرئيسية بشكل جديد: حامل الختم في قاعته، عنوان كبير، وزر الجولة واضح وتحته البطاقات وطريقة اللعب والإعدادات.','الإعدادات صارت مفاتيح تشغيل مقسّمة إلى الصوت واللعب والمعلومات، وأزرار الجولة ثابتة تحت.','كل القوائم بأسلوب واحد: البطاقات، طريقة اللعب، المواهب، الإحصائيات، سجل التحديثات، وسجل القصة.','الأزرار والنوافذ والتنبيهات توحّدت مع أسلوب شاشة اختيار البطل.'],
+'3.10.2':['مشاهد جديدة بنفس الأسلوب للأبطال الخمسة في شاشة الاختيار: السيّاف، ناسج السم، والعرّافة صار لهم مشاهد كاملة مثل عبايد والساحر.','صور الأبطال الصغيرة صارت من نفس المشاهد، وصورة عبايد داخل القتال تحدّثت لشكله الجديد.'],
 '3.10.1':['إصلاح السحب في شاشة اختيار البطل: كان يشتغل لاتجاه واحد ومن فوق صورة البطل فقط. الحين يشتغل يمين ويسار ومن أي مكان في الشاشة، حتى فوق الأزرار وصف الأبطال.','السحب صار يلقط أسرع: يبدّل البطل وإصبعك يتحرك، بدون ما تنتظر ترفعه.'],
 '3.10':['تحسينات شاشة اختيار البطل: شريحتان منفصلتان للختم والدور، وتوهج بلون البطل خلف اسمه.','صف الأبطال صار مثل مجموعة بطاقات متقاربة، والمختار أكبر وتحته خط ضوء.','زر التأكيد بتدرج وتوهج، وأسفل الشاشة يأخذ ألوان مشهد البطل.','غبار وشرر يتحرك فوق المشهد بلون كل بطل.','لوحة اللعنة والتحديات: اسم كل تحدٍّ فوق وصفه، وتوهج على المستوى المختار.'],
 '3.9.1':['إصلاح: زر «أنهِ الجولة» كان ينزل تحت الشاشة في الإعدادات وما يبان. الحين قائمة الإعدادات تتمرّر والأزرار ثابتة تحت.'],
@@ -89,10 +90,10 @@ function copyText(t){try{if(window.Native&&Native.copy){Native.copy(t);return tr
   try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(ok)return true;}catch(e){}
   try{navigator.clipboard.writeText(t);return true;}catch(e){}return false;}
 ACT.copystats=()=>toast(copyText(statsText())?'نُسخت الإحصائيات. الصقها في المحادثة.':'تعذّر النسخ على هذا الجهاز.',3200);
-ACT.stats=()=>{const L=meta.log||[],H=G.HERO;const hero=Object.keys(H).map(h=>{const a=L.filter(x=>x.h===h);return a.length?`<li><b>${H[h].name}</b>: ${a.length} جولة، ${a.filter(x=>x.r==='W').length} فوز، أبعد فصل ${Math.max(...a.map(x=>x.a))}</li>`:'';}).join('');
+ACT.stats=()=>{const L=meta.log||[],H=G.HERO;const hero=Object.keys(H).map(h=>{const a=L.filter(x=>x.h===h);return a.length?`<li class="stat-hero"><img src="img/th_${h}.webp" alt=""><span><b>${H[h].name}</b> ${a.length} جولة، ${a.filter(x=>x.r==='W').length} فوز، أبعد فصل ${Math.max(...a.map(x=>x.a))}</span></li>`:'';}).join('');
   const by={};L.filter(x=>x.r==='L').forEach(x=>x.by.forEach(e=>by[e]=(by[e]||0)+1));const kill=Object.keys(by).sort((a,b)=>by[b]-by[a]).slice(0,5).map(e=>`<li>${G.E[e]?G.E[e].name:e}: ${by[e]} مرة</li>`).join('');
   const C=Object.keys(meta.cs||{}).filter(k=>G.C[k]&&meta.cs[k][0]>=3).map(k=>[k,meta.cs[k][1]/meta.cs[k][0],meta.cs[k]]).sort((a,b)=>b[1]-a[1]);const row=x=>`<li>${G.C[x[0]].name}: أخذتها ${x[2][1]} من ${x[2][0]}</li>`;
-  overlay(`<h2>إحصائياتي</h2><div class="scroll nw">${L.length?`<h3>الأبطال</h3><ul>${hero}</ul>${kill?`<h3>أكثر من أسقطك</h3><ul>${kill}</ul>`:''}${C.length?`<h3>أكثر بطاقات تأخذها</h3><ul>${C.slice(0,5).map(row).join('')}</ul><h3>بطاقات تتركها</h3><ul>${C.slice(-5).reverse().map(row).join('')}</ul>`:'<p>اختيارات البطاقات تظهر بعد أن تُعرض عليك البطاقة 3 مرات.</p>'}`:'<p>لا توجد جولات مسجلة بعد. التسجيل يبدأ من النسخة 2.1، العب جولة وارجع.</p>'}</div><button class="btn" data-a="copystats">انسخ الإحصائيات</button><button class="btn alt" data-a="close">رجوع</button>`,'stats');};
+  overlay(`<h2>إحصائياتي</h2><div class="scroll nw"><div class="stat-pair"><span>الجولات <b>${meta.runs}</b></span><span>مرات الفوز <b>${meta.wins}</b></span></div>${L.length?`<h3>الأبطال</h3><ul>${hero}</ul>${kill?`<h3>أكثر من أسقطك</h3><ul>${kill}</ul>`:''}${C.length?`<h3>أكثر بطاقات تأخذها</h3><ul>${C.slice(0,5).map(row).join('')}</ul><h3>بطاقات تتركها</h3><ul>${C.slice(-5).reverse().map(row).join('')}</ul>`:'<p>اختيارات البطاقات تظهر بعد أن تُعرض عليك البطاقة 3 مرات.</p>'}`:'<p>لا توجد جولات مسجلة بعد. التسجيل يبدأ من النسخة 2.1، العب جولة وارجع.</p>'}</div><button class="btn" data-a="copystats">انسخ الإحصائيات</button><button class="btn alt" data-a="close">رجوع</button>`,'stats');};
 /* v2.1: معاينة الضرر قبل اللعب */
 let pvK='';function clearPv(){pvK='';$$('.foe').forEach(f=>{delete f.dataset.pv;f.classList.remove('pvk');});}
 function simPlay(u,ti){try{const r2=JSON.parse(JSON.stringify(run)),c2=JSON.parse(JSON.stringify(c));c2.ev=[];if(G.play(r2,c2,u,ti)===false)return null;return c2.en.map((e,i)=>({d:c.en[i].hp-e.hp,dead:e.hp<=0&&c.en[i].hp>0,p:e.poison-c.en[i].poison}));}catch(e){return null;}}
@@ -114,7 +115,21 @@ let lastXP=null;
 function gainXP(res){try{const h=run.hero||'blood';meta.xp=meta.xp||{};const b=meta.xp[h]|0,fl=run.act*8+Math.max(0,run.floor+1);const g=Math.round((fl*6+run.kills*3+(res==='W'?150:0)+run.level*15)*(1+.2*(run.ch||[]).length));meta.xp[h]=b+g;lastXP={h,g,b:lvlOf(b),a:lvlOf(b+g)};saveMeta();}catch(e){lastXP=null;}}
 function xpHTML(){const x=lastXP;if(!x)return'';const a=x.a,ups=[];for(let n=x.b.lv+1;n<=a.lv;n++)ups.push(`<p class="lvu">المستوى ${n}: ${perkTxt(x.h,n)}</p>`);
   return`<div class="xpb"><b>${G.HERO[x.h].name} · مستوى ${a.lv}</b><div class="hpb"><i class="r" style="transform:scaleX(${a.need?a.cur/a.need:1});background:var(--copper)"></i><b>${a.need?a.cur+'/'+a.need:'أقصى مستوى'}</b></div><span>+${x.g} خبرة</span></div>${ups.join('')}`;}
-ACT.talents=()=>{const h=meta.hero||'blood',L=lvlOf((meta.xp||{})[h]);overlay(`<h2>مواهب ${G.HERO[h].name}</h2><p style="text-align:center;color:var(--copper)">مستوى ${L.lv}${L.need?` · ${L.cur}/${L.need} خبرة`:' · أقصى مستوى'}</p><div class="scroll nw"><ul class="tl">${[2,3,4,5,6,7,8,9,10].map(n=>`<li class="${n<=L.lv?'ton':'tlk'}"><b>${n}</b> ${perkTxt(h,n)}</li>`).join('')}</ul><p style="color:#8fa097;font-size:14px">تكسب الخبرة من كل جولة حتى لو خسرت: من الطوابق والأعداء والفوز. لكل بطل مستواه.</p></div><button class="btn" data-a="new">رجوع</button>`,'tal');};
+ACT.talents=()=>{
+  const h=meta.hero||'blood',L=lvlOf((meta.xp||{})[h]);
+  overlay(`<h2>مواهب ${G.HERO[h].name}</h2>
+    <div class="tal-summary">
+      <img src="img/th_${h}.webp" alt="">
+      <div>مستوى ${L.lv} · ${L.need?`<bdi>${L.cur}/${L.need}</bdi> خبرة`:'أقصى مستوى'}
+        <div class="xp-rail"><i style="width:${L.need?100*L.cur/L.need:100}%"></i></div>
+      </div>
+    </div>
+    <div class="scroll nw"><ul class="tl">${[2,3,4,5,6,7,8,9,10].map(n=>`<li class="${n<=L.lv?'ton':'tlk'}"><b>${n}</b> ${perkTxt(h,n)}</li>`).join('')}</ul>
+      <p>تكسب الخبرة من كل جولة حتى لو خسرت: من الطوابق والأعداء والفوز. لكل بطل مستواه.</p>
+    </div><button class="btn" data-a="new">رجوع</button>`,'tal');
+  $('#tal').style.setProperty('--accent',HCOL[h]);
+  $('#tal').style.setProperty('--action',HBTN[h]);
+};
 async function checkUpd(manual){
   try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/version.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;
     const j=await r.json();
@@ -131,10 +146,26 @@ window.onUpd=p=>{
   if(p<0){if($('#updov'))closeOv();toast(p===-2?'لم يكتمل التثبيت. حاول مرة ثانية.':'تعذّر التنزيل داخل اللعبة، سيُفتح المتصفح.',4200);if(p===-1&&upd)setTimeout(()=>{location.href=upd.url;},1000);return;}
   const b=$('#ub');if(!b)return;b.style.transform=`scaleX(${p/100})`;$('#ut').textContent=p+'%';if(p>=100)$('#um').textContent='اكتمل التنزيل. وافق على التثبيت في النافذة التي ستظهر.';};
 /* ---------- الرئيسية ---------- */
+const menuIcon=paths=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const menuIcons={
+  codex:menuIcon('<rect x="8" y="5" width="12" height="16" rx="2"/><path d="M5 18 2.5 5a2 2 0 0 1 1.7-2.3L14 1.4M11.5 10h5M11.5 14H15"/>'),
+  help:menuIcon('<path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6v14"/>'),
+  set:menuIcon('<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>')
+};
 function home(){
   run=null;c=null;const s=store.get('bs_run',null);
   AU.set('home');FX.mood('fly');
-  screen(`<div class="hero"><div class="scene">${FX.scene(0)}</div><img class="hb" src="img/mon_bearer.webp" alt=""></div><h1>الختم الأسود</h1>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>${upd.notes?`<p class="un">${upd.notes}</p>`:''}`:''}${s?'<button class="btn red" data-a="cont">أكمل الجولة</button>':''}<button class="btn ${s?'alt':'red'}" data-a="new">جولة جديدة</button><div class="row"><button class="btn alt" data-a="codex">البطاقات</button><button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="set">الإعدادات</button></div>`,'home');
+  const update=upd?`<aside class="release"><button class="btn alt" data-a="getupd">نزّل التحديث <bdi>${upd.v}</bdi></button>${upd.notes?`<p class="un">${upd.notes}</p>`:''}</aside>`:'';
+  const resumeButton=s?`<button class="btn red" data-a="cont">أكمل الجولة</button>`:'';
+  screen(`<div class="title-art" aria-hidden="true"><img src="img/mon_bearer.webp" alt="" draggable="false"></div>
+    <h1>الختم الأسود</h1>
+    ${update}${resumeButton}
+    <button class="btn ${s?'alt':'red'}" data-a="new">جولة جديدة</button>
+    <nav class="home-links">
+      <button class="btn alt" data-a="codex">${menuIcons.codex}البطاقات</button>
+      <button class="btn alt" data-a="help">${menuIcons.help}طريقة اللعب</button>
+      <button class="btn alt" data-a="set">${menuIcons.set}الإعدادات</button>
+    </nav>`,'home');
   if(meta.ver!==VER){const first=!meta.ver&&!meta.runs&&!meta.tut2;meta.ver=VER;saveMeta();if(!first)news();}
 }
 ACT.home=home;
@@ -188,10 +219,45 @@ ACT.lvs=v=>{meta.lv=Math.max(0,Math.min(meta.maxLv|0,+v));saveMeta();hRef();};
 ACT.lv=v=>{meta.lv=+v;saveMeta();};
 ACT.chal=v=>{const C=curCh(),i=C.indexOf(v);if(i<0)C.push(v);else C.splice(i,1);meta.ch=C;saveMeta();hRef();};
 ACT.start=()=>{if(meta.vib!==false&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood',meta.wins>0?4:3,lvlOf((meta.xp||{})[meta.hero||'blood']).lv,window.FAST?[]:curCh());run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();if(window.FAST||(meta.in||{})[run.hero||'blood'])map();else heroIntro().then(map);};
-ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
-ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
-const setRow=(k,t)=>`<button class="it" data-a="tog" data-v="${k}"><div style="flex:1"><b>${t}</b></div><span>${meta[k]?'يعمل':'متوقف'}</span></button>`;
-ACT.set=()=>overlay(`<h2>الإعدادات</h2><div class="scroll setl">${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vo','أصوات القصة والحوار')}${setRow('vib','الاهتزاز')}${setRow('tilt','حركة الخلفية مع إمالة الجوال')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button><button class="it" data-a="story"><div style="flex:1"><b>سجل القصة</b></div></button><button class="it" data-a="stats"><div style="flex:1"><b>إحصائياتي</b></div></button><button class="it" data-a="news"><div style="flex:1"><b>سجل التحديثات</b></div></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p></div>${run?'<div class="row"><button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج</button></div><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
+ACT.codex=()=>{
+  const ids=['strike','guard','whisper','crack',...G.POOL];
+  const seen=ids.filter(i=>meta.seen.includes(i)).length;
+  const groups=['blood','bone','shadow'].map(s=>{
+    const cards=ids.filter(i=>G.C[i].seal===s);
+    return `<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${cards.map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`;
+  }).join('');
+  overlay(`<h2>البطاقات</h2><p class="count">اكتشفت ${seen} من ${ids.length}</p>
+    <div class="scroll">${groups}</div><button class="btn" data-a="close">رجوع</button>`,'codex');
+};
+ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`,'help');
+const setRow=(k,t)=>`<button class="pref" data-a="tog" data-v="${k}" role="switch" aria-checked="${!!meta[k]}">${t}<i aria-hidden="true"></i></button>`;
+ACT.set=()=>{
+  const offset=$('#set .setl')?.scrollTop||0;
+  const actions=run?`<div class="row">
+      <button class="btn" data-a="home">احفظ واخرج</button>
+      <button class="btn alt" data-a="quit">أنهِ الجولة</button>
+    </div><div class="row"><button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="close">رجوع</button></div>`
+    :'<button class="btn" data-a="close">رجوع</button>';
+  overlay(`<h2>الإعدادات</h2>
+    <div class="scroll setl">
+      <h3>الصوت</h3>
+      <div class="pref-group">
+        ${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vo','أصوات القصة والحوار')}
+      </div>
+      <h3>اللعب</h3>
+      <div class="pref-group">${setRow('vib','الاهتزاز')}${setRow('tilt','حركة الخلفية مع إمالة الجوال')}</div>
+      <h3>معلومات</h3>
+      <div class="pref-group">
+        <button class="pref" data-a="upd">تحقق من التحديث <small>النسخة <bdi>${VER}</bdi></small></button>
+        ${upd?`<button class="pref" data-a="getupd">نزّل التحديث <bdi>${upd.v}</bdi></button>`:''}
+        <button class="pref more" data-a="story">سجل القصة</button>
+        <button class="pref more" data-a="stats">إحصائياتي</button>
+        <button class="pref more" data-a="news">سجل التحديثات</button>
+      </div>
+      <p class="totals">عدد مرات الفوز: <b>${meta.wins}</b>، عدد الجولات: <b>${meta.runs}</b></p>
+    </div>${actions}`,'set');
+  $('#set .setl').scrollTop=offset;
+};
 ACT.menu=()=>ACT.set();
 ACT.tog=v=>{meta[v]=!meta[v];saveMeta();AU.boot();AU.refresh();ACT.set();};
 ACT.quit=(v,b)=>{if(b.dataset.s){store.del('bs_run');home();}else{b.dataset.s=1;b.textContent='المس مرة ثانية لمسح الجولة نهائيًا';b.classList.add('red');b.classList.remove('alt');}};
