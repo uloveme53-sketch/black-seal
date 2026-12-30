@@ -157,6 +157,19 @@ card('toxmind','عقل مسموم',S,'power','uncommon',1,'self',[['pw','tox',1]
 card('rotburst','انفجار العفن',S,'power','rare',2,'self',[['pw','rotb',1]],{cost:1});
 card('exploit','استغلال',S,'atk','common',1,'one',[['xdmg',4,3]],{fx:[['xdmg',5,4]]});
 card('ambush','كمين',S,'skill','uncommon',0,'self',[['amb',1]],{fx:[['amb',2]]});
+// v3.7: البطاقات الأسطورية (تُعرض فقط بعد إسقاط زعيم)
+card('dragon','نَفَس التنين',B,'atk','legend',2,'all',[['dmg',14],['vuln',2]],{fx:[['dmg',18],['vuln',2]]});
+card('lking','تاج الدم',B,'power','legend',2,'self',[['pw','lking',1]],{cost:1});
+card('lpact','الميثاق الأخير',B,'skill','legend',0,'self',[['hurt',6],['energy',3],['draw',3]],{fx:[['hurt',4],['energy',3],['draw',4]]},{exhaust:true});
+card('lexe','سيف الجلاد',B,'atk','legend',2,'one',[['exe',20]],{fx:[['exe',26]]});
+card('lthrone','عرش العظام',N,'power','legend',2,'self',[['pw','lthr',7]],{fx:[['pw','lthr',10]]});
+card('llord','سيّد العظام',N,'skill','legend',2,'self',[['block',20],['thorns',4]],{fx:[['block',26],['thorns',5]]});
+card('lslam','انهيار القلعة',N,'atk','legend',2,'all',[['block',8],['slam']],{fx:[['block',12],['slam']]});
+card('ldawn','فجر المقابر',N,'skill','legend',1,'self',[['heal',10],['block',10]],{fx:[['heal',14],['block',14]]},{exhaust:true});
+card('lplague','أمّ الأوبئة',S,'skill','legend',2,'all',[['poison',7],['weak',2]],{fx:[['poison',9],['weak',2]]});
+card('lmark','علامة الموت',S,'skill','legend',1,'one',[['cata',3]],{cost:0},{exhaust:true});
+card('leclipse','كسوف',S,'power','legend',3,'self',[['pw','lecl',1]],{cost:2});
+card('labyss','خنجر الهاوية',S,'atk','legend',1,'one',[['dmg',8],['poison',8]],{fx:[['dmg',10],['poison',11]]});
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 /* v3.4: موازنة على إحصائيات اللاعب الحقيقية */
@@ -382,8 +395,11 @@ function startTurn(run,c){
   if(c.turn===1&&has(run,'candle'))c.energy++;
   if(c.turn%3===0&&has(run,'glass'))c.energy++;
   c.locked=alive(c).some(e=>E[e.id].lock)?pick(run,[B,N,S]):null;
+  if(c.pw.lthr){c.block+=c.pw.lthr;ev(c,{t:'block',n:c.pw.lthr});}
+  if(c.pw.lking){c.str+=c.pw.lking;ev(c,{t:'pst',s:'str',n:c.pw.lking});}
+  if(c.pw.lecl)c.energy+=c.pw.lecl;
   if(c.pw.night)alive(c).forEach(e=>addPoison(c,e,c.pw.night));
-  drawCards(run,c,5+(has(run,'book')?1:0)+(c.turn===1&&has(run,'skull')?2:0)+(c.turn%3===0&&has(run,'quill')?2:0));
+  drawCards(run,c,5+(c.pw.lecl||0)+(has(run,'book')?1:0)+(c.turn===1&&has(run,'skull')?2:0)+(c.turn%3===0&&has(run,'quill')?2:0));
 }
 function drawCards(run,c,n){
   for(let i=0;i<n;i++){
@@ -548,12 +564,18 @@ function rollCard(run,ex,boost){
 function cardChoices(run,n,boost){const o=[];while(o.length<n)o.push(rollCard(run,o,boost));return o.map(id=>({id,up:rnd(run)<run.act*.15}));}
 function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!R[k].hero&&!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}
 function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}if(id==='chalice'){run.max+=8;run.hp+=8;}}
+function legendChoices(run,n){
+  const h=run.hero||'blood',main={blood:B,bone:N,shadow:S}[h],cnt={};run.deck.forEach(d=>{const s=C[d.id].seal;if(s)cnt[s]=(cnt[s]||0)+1;});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  let p=Object.keys(C).filter(i=>C[i].rar==='legend'&&!run.deck.some(d=>d.id===i));const o=[];
+  while(o.length<n&&p.length){const w=p.map(i=>(C[i].seal===main?1.6:1)*(C[i].seal===top?1.3:1));let t=rnd(run)*w.reduce((a,b)=>a+b,0),k=0;for(;k<p.length-1;k++){t-=w[k];if(t<=0)break;}o.push(p[k]);p.splice(k,1);}
+  return o.map(id=>({id,up:false}));
+}
 function rewards(run,type){
   let g=type==='boss'?90:type==='elite'?ri(run,35,45):ri(run,15,24);
   if(has(run,'coin'))g=Math.floor(g*1.5);if(has(run,'tooth'))g+=12;
   run.gold+=g; let healed=(has(run,'bread')?heal(run,5):0)+(has(run,'chalice')?heal(run,2):0);
   const w={gold:g,healed,cards:cardChoices(run,3+((run.pl|0)>=10?1:0),type==='boss'?1:type==='elite'?.12:0),relics:[]};
-  if(type==='boss')w.cards=(()=>{const p=shuf(run,pool(run).filter(i=>C[i].rar==='rare')).slice(0,3);return p.map(id=>({id,up:false}));})();
+  if(type==='boss')w.cards=legendChoices(run,3);
   if(type==='elite')w.relics=relicChoices(run,1);
   if(type==='boss')w.relics=relicChoices(run,3,true);
   return w;

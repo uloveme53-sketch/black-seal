@@ -313,3 +313,12 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 
 /* v3.6 */
 .foe .mech{margin-top:4px;font-size:12.5px;font-weight:700;color:#ffe0a0;background:#3a1a14;padding:3px 12px;border-radius:12px;min-height:0;box-shadow:0 0 0 1px #e0503c}
+
+/* v3.7: الأسطورية */
+.card.legend .cf{box-shadow:inset 0 0 0 .2em #ffd76a,inset 0 0 1.1em #ff9d2e99}
+.card.legend{box-shadow:0 0 0 1px #000,0 0 18px #ffb84dcc,0 6px 16px #000c;animation:lgl 2.4s ease-in-out infinite}
+.card.legend .gem{background:linear-gradient(135deg,#fff6c9,#ff8a1f);width:1.05em;height:1.05em;box-shadow:0 0 8px #ffb84d}
+.card.legend .nm{color:#ffe9a8}
+@keyframes lgl{50%{box-shadow:0 0 0 1px #000,0 0 28px #ffd76a,0 6px 16px #000c}}
+.lgt{color:#ffd76a;text-shadow:0 0 10px #ff9d2e88}
+@media(prefers-reduced-motion:reduce){.card.legend{animation:none}}
