@@ -146,10 +146,21 @@ smn('archer',N,'common',1,3);smn('turtle',N,'uncommon',2,3);smn('priest',N,'rare
 smn('spider',S,'uncommon',1,3);smn('owl',S,'uncommon',1,2);smn('djinn',S,'rare',3,3);
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
+/* v3.3: فرع تطوير ثانٍ لكل بطاقة */
+function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());for(const x of f){if(x[0]==='pw'||x[0]==='sum'){x[2]=Math.ceil(x[2]*1.5);return f;}if(typeof x[1]==='number'){x[1]=Math.ceil(x[1]*1.5);return f;}}return null;};const dr=()=>({fx:c.fx.concat([['draw',1]])});
+  if(u.cost!==undefined&&u.cost<c.cost){const f=inc(c.fx);return f?{fx:f}:dr();}
+  if(c.cost>=2)return{cost:c.cost-1};
+  if(c.cost===1)return c.type==='power'?{cost:0}:dr();
+  if(c.exhaust)return{exhaust:false};
+  const same=x=>JSON.stringify(x)===JSON.stringify(u.fx),hasD=c.fx.some(x=>x[0]==='draw');const f=inc(c.fx);if(f&&!same(f))return{fx:f};if(!hasD)return dr();
+  const g=c.fx.map(x=>x.slice());let k=0;for(const x of g){if(typeof x[1]==='number'){if(k++){x[1]=Math.ceil(x[1]*1.5)+(x[1]===1?1:0);if(!same(g))return{fx:g};}}}
+  return{fx:c.fx.concat([['block',3]])};}
+Object.values(C).forEach(c=>{if(c.up)c.up2=genB(c);});
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
 
 function def(ci){ // ci={id,up}
   const c=C[ci.id]; if(!ci.up||!c.up) return c;
+  if(ci.up===2&&c.up2) return Object.assign({},c,c.up2,{name:c.name+' ◆'});
   return Object.assign({},c,c.up,{name:c.name+'+'});
 }
 const pool=run=>POOL.filter(i=>!C[i].hero||C[i].hero===(run.hero||'blood'));

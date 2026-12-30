@@ -4,7 +4,7 @@ const app=$('#app'),wait=ms=>new Promise(r=>setTimeout(r,ms*(window.FAST?0.02:1)
 const I=(k)=>`<span class="ico">${ART.icon[k]}</span>`;
 /* ---------- حفظ ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
-const meta=Object.assign({vo:true,wins:0,runs:0,maxLv:0,lv:0,snd:true,mus:true,vib:true,seen:[],tut:false,best:''},store.get('bs_meta',{}));
+const meta=Object.assign({vo:true,tilt:true,wins:0,runs:0,maxLv:0,lv:0,snd:true,mus:true,vib:true,seen:[],tut:false,best:''},store.get('bs_meta',{}));
 const saveMeta=()=>store.set('bs_meta',meta);
 let run=null,c=null,busy=false,sel=null,fly=null;
 const save=()=>store.set('bs_run',run);
@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.2',REPO='uloveme53-sketch/black-seal';
+const VER='3.3',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.2':['واجهة جديدة: إطارات ذهبية معدنية للبطاقات، وشريط اسم غامق بحروف ذهبية.','خريطة مرسومة: المحطات صارت مربعات ذهبية فوق لوحة الفصل، بمسار متصل واضح.','أزرار وقوائم موحّدة الشكل في كل الشاشات.'],
+const NEWS={'3.3':['تطوير بفرعين: حين تطوّر بطاقة تختار بين نسختين، واحدة علامتها + والثانية علامتها ◆. غالبًا واحدة أقوى أرقامًا والثانية أرخص أو تسحب بطاقة.','خلفيات بعمق: الخلفية والوحوش والضباب تتحرك بسرعات مختلفة حين تميل الجوال. تقدر تطفئها من الإعدادات.','مطر في المستنقع، وضباب يتحرك في كل الفصول.','أصوات للأبطال: كل بطل يردّ على الزعماء بصوته، والعرّافة بصوت نسائي.'],
+'3.2':['واجهة جديدة: إطارات ذهبية معدنية للبطاقات، وشريط اسم غامق بحروف ذهبية.','خريطة مرسومة: المحطات صارت مربعات ذهبية فوق لوحة الفصل، بمسار متصل واضح.','أزرار وقوائم موحّدة الشكل في كل الشاشات.'],
 '3.1.1':['تغيير الخط: خط العناوين وأسماء البطاقات صار خطًا واضحًا مستقيمًا بدل خط الرقعة.'],
 '3.1':['القصة صار لها صوت: راوٍ عربي يقرأ مقدمة كل بطل.','الختم الأسود يتكلم بصوته في حوار القتال الأخير.','تقدر تطفئ صوت الراوي من الإعدادات. ولتسمع مقدمة بطل لعبت به من قبل، افتح «سجل القصة» واضغط «أعد المقدمة».'],
 '3.0':['التقدّم الدائم: كل بطل يكسب خبرة من كل جولة حتى لو خسرت، ويرتفع مستواه حتى 10.','كل مستوى يفتح موهبة دائمة لذلك البطل: صحة أكثر، ذهب بداية، بطاقات تبدأ مطوّرة، موهبة خاصة بالبطل عند المستوى 5، تميمة بداية، وبطاقة رابعة في المكافآت.','زر «المواهب» في شاشة اختيار البطل يريك ما فتحته وما بقي.','الساحر: لا حدّ لعدد مخلوقاته بعد الآن.','أصوات جديدة: لكل نوع بطاقة صوته (هجوم، مهارة، قدرة، استدعاء)، ولكل ختم صوت صدى خاص.'],
@@ -135,14 +136,14 @@ ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv)
 ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
 ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
 const setRow=(k,t)=>`<button class="it" data-a="tog" data-v="${k}"><div style="flex:1"><b>${t}</b></div><span>${meta[k]?'يعمل':'متوقف'}</span></button>`;
-ACT.set=()=>overlay(`<h2>الإعدادات</h2>${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vo','صوت الراوي في القصة')}${setRow('vib','الاهتزاز')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button><button class="it" data-a="story"><div style="flex:1"><b>سجل القصة</b></div></button><button class="it" data-a="stats"><div style="flex:1"><b>إحصائياتي</b></div></button><button class="it" data-a="news"><div style="flex:1"><b>سجل التحديثات</b></div></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p><div style="flex:1"></div>${run?'<button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج للرئيسية</button><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
+ACT.set=()=>overlay(`<h2>الإعدادات</h2>${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vo','أصوات القصة والحوار')}${setRow('vib','الاهتزاز')}${setRow('tilt','حركة الخلفية مع إمالة الجوال')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button><button class="it" data-a="story"><div style="flex:1"><b>سجل القصة</b></div></button><button class="it" data-a="stats"><div style="flex:1"><b>إحصائياتي</b></div></button><button class="it" data-a="news"><div style="flex:1"><b>سجل التحديثات</b></div></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p><div style="flex:1"></div>${run?'<button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج للرئيسية</button><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
 ACT.menu=()=>ACT.set();
 ACT.tog=v=>{meta[v]=!meta[v];saveMeta();AU.boot();AU.refresh();ACT.set();};
 ACT.quit=(v,b)=>{if(b.dataset.s){store.del('bs_run');home();}else{b.dataset.s=1;b.textContent='المس مرة ثانية لمسح الجولة نهائيًا';b.classList.add('red');b.classList.remove('alt');}};
 /* ---------- الخريطة ---------- */
 const NT={fight:'قتال',elite:'نخبة',boss:'زعيم',event:'حدث',shop:'متجر',rest:'راحة',chest:'صندوق'};
 function map(){
-  c=null;run.pend=null;save();AU.set('map',run.act);FX.mood(['ash','spore','ember','ember'][run.act]);const W=100,op=G.options(run),X=n=>n.type==='boss'?50:14+n.x*24+((n.f*7+n.x*5)%5-2)*1.2,Y=f=>f===7?9:95-f*11.6;
+  c=null;run.pend=null;save();AU.set('map',run.act);FX.mood(['ash','rain','ember','ember'][run.act]);const W=100,op=G.options(run),X=n=>n.type==='boss'?50:14+n.x*24+((n.f*7+n.x*5)%5-2)*1.2,Y=f=>f===7?9:95-f*11.6;
   let ln='',nd='';
   run.map.forEach((row,f)=>row.forEach(n=>{const done=run.path?.includes(f+':'+n.x);
     n.next.forEach(x=>{const m=run.map[f+1].find(k=>k.x===x)||run.map[f+1][0];const lit=done&&run.path.includes((f+1)+':'+m.x);ln+=`<line x1="${X(n)}%" y1="${Y(f)}%" x2="${X(m)}%" y2="${Y(f+1)}%" stroke="${lit?'var(--copper)':'var(--line)'}" stroke-width="${lit?3:2}" stroke-dasharray="${lit?'none':'2 7'}" stroke-linecap="round"/>`;});
@@ -159,12 +160,12 @@ ACT.go=v=>{
   if(p.k==='chest')p.relic=G.relicChoices(run,1)[0]||null;
   save();resume();
 };
-function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.mood(['ash','spore','ember','ember'][run.act]);
+function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.mood(['ash','rain','ember','ember'][run.act]);
   if(['fight','elite','boss'].includes(p.k))return fight(p.k);
   ({shop,event:event_,rest,chest,reward,act:actEnd})[p.k]();}
 /* ---------- القتال ---------- */
 function fight(type){
-  busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','spore','ember','ember'][run.act]);
+  busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','rain','ember','ember'][run.act]);
   screen(`${topBar()}<div class="arena"><div class="scene">${FX.scene(run.act)}</div><div class="plr"><img class="mi" src="img/hs_${run.hero||'blood'}.webp" alt=""><img class="ma" src="img/ha_${run.hero||'blood'}.webp" alt=""></div>${c.en.map(e=>`<div class="foe ${IDLE[e.id]||''}" data-i="${e.i}" style="animation-delay:${e.i*160}ms"></div>`).join('')}</div><div class="me"></div><div class="hand" dir="ltr"></div><div class="foot"><button class="pile" data-a="pile" data-v="draw" aria-label="بطاقات السحب"></button><button class="btn" data-a="end" data-q="1">أنهِ الدور</button><button class="pile" data-a="pile" data-v="disc" aria-label="البطاقات الملعوبة"></button></div>`,'fight');
   c.en.forEach(e=>{$(`.foe[data-i="${e.i}"]`).innerHTML=`<div class="intent"></div><div class="moon"></div><div class="bd"><img class="mi" src="img/mon_${e.id}.webp" alt="" draggable="false"><img class="ma" src="img/atk_${e.id}.webp" alt="" draggable="false"></div><div class="nm">${G.E[e.id].name}</div><div class="hpb"><i class="po"></i><i class="r"></i><b></b></div><div class="sts"></div>`;});
   $('.hand').innerHTML='';draw();
@@ -312,9 +313,10 @@ function win(){logRun('W');gainXP('W');meta.wins++;const l=run.level;if(l>=meta.
 /* ---------- اختيار بطاقة ---------- */
 let pk=null;
 function pickCard(t,list,fn,back){pk={fn,list,s:null,back};overlay(`<h2>${t}</h2><div class="scroll"><div class="grid">${sorted(list).map(x=>cardHTML(x,{at:`data-a="pk" data-v="${x.u}"`})).join('')||'<p>لا توجد بطاقة مناسبة.</p>'}</div></div><div id="pv" style="display:flex;justify-content:center;gap:14px;align-items:center"></div><div class="row"><button class="btn red" data-a="pkok" disabled>${t}</button>${back?'<button class="btn alt" data-a="close">رجوع</button>':''}</div>`);}
-ACT.pk=(v,b)=>{pk.s=+v;$$('.ov .card.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('[data-a=pkok]').disabled=false;const x=pk.list.find(k=>k.u==v);if(pk.up)$('#pv').innerHTML=cardHTML(x)+'<b>تصبح</b>'+cardHTML({id:x.id,up:true});};
-ACT.pkok=()=>{const x=pk.list.find(k=>k.u===pk.s);if(!x)return;closeOv();sfx('up');const f=pk.fn;pk=null;f(x);};
-function upgradePick(done,back){pickCard('طوّر بطاقة',run.deck.filter(G.canUp),x=>{x.up=true;done();},back);pk.up=true;}
+ACT.pk=(v,b)=>{pk.s=+v;$$('.ov .card.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('[data-a=pkok]').disabled=false;const x=pk.list.find(k=>k.u==v);if(pk.up){pk.br=1;$('#pv').innerHTML=cardHTML({id:x.id,up:true},{at:'data-a="upb" data-v="1"',cls:'sel'})+'<b>أو</b>'+cardHTML({id:x.id,up:2},{at:'data-a="upb" data-v="2"'});}};
+ACT.upb=(v,b)=>{if(!pk)return;pk.br=+v;$$('#pv .card').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
+ACT.pkok=()=>{const x=pk.list.find(k=>k.u===pk.s);if(!x)return;closeOv();sfx('up');const f=pk.fn,br=pk.br;pk=null;f(x,br);};
+function upgradePick(done,back){pickCard('طوّر بطاقة',run.deck.filter(G.canUp),(x,br)=>{x.up=br===2?2:true;done();},back);pk.up=true;}
 const delCard=x=>{run.deck=run.deck.filter(k=>k.u!==x.u);};
 /* ---------- أماكن ---------- */
 function rest(){hint('rest','استرح إن كانت صحتك منخفضة قبل الزعيم، وإلا فطوّر أكثر بطاقة تلعبها.');const h=Math.ceil(run.max*.3);screen(`${topBar()}<div class="scr cen" style="position:relative;flex:1"><div class="sm" style="color:#e9a13b">${ART.icon.rest}</div><h2>نار صغيرة</h2><button class="it" data-a="rheal"><div class="im" style="color:#e88a76">${ART.icon.heal}</div><div><b>استرح</b><span>تستعيد ${Math.min(h,run.max-run.hp)} صحة</span></div></button><button class="it" data-a="rup" ${run.deck.some(G.canUp)?'':'disabled'}><div class="im" style="color:var(--copper)">${ART.icon.str}</div><div><b>اشحذ بطاقة</b><span>تختار بطاقة وتطوّرها</span></div></button></div>`);}

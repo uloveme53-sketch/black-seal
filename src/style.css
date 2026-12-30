@@ -287,3 +287,10 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .map .nd.boss{border-radius:24px}
 .hpb{box-shadow:0 0 0 1.5px #b98a3a,0 0 0 3px #000}
 .hr{border-radius:14px;box-shadow:inset 0 0 0 1.5px #b98a3a66}.hr.sel{box-shadow:0 0 0 2.5px #f1cf78}
+
+/* v3.3: عمق الخلفية مع الإمالة */
+.scr:before{inset:-16px;transform:translate(calc(var(--tx,0)*10px),calc(var(--ty,0)*7px))}
+.arena .foe{translate:calc(var(--tx,0)*-8px) calc(var(--ty,0)*-4px)}
+.fog{translate:calc(var(--tx,0)*-18px) 0}
+#pv .card{cursor:pointer}#pv .card.sel{box-shadow:0 0 0 3px #fff3c0,0 0 18px #f1cf78}
+@media (prefers-reduced-motion:reduce){.scr:before,.arena .foe,.fog{transform:none;translate:none}}

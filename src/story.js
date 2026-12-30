@@ -59,7 +59,7 @@ ACT.dnext=()=>{if(!$('.dlg'))return;if(dlgT){clearInterval(dlgT);dlgT=null;$('#d
 ACT.dskip=()=>{clearInterval(dlgT);dlgT=null;dlgQ=[];dlgShow();};
 function dialog(lines){if(window.FAST||!lines.length)return Promise.resolve();return new Promise(res=>{dlgRes=res;dlgQ=lines.slice();dlgShow();});}
 function bossLines(id){const S=STORY.boss[id];if(!S)return[];const H=run.hero||'blood';const V=id==='seal';const o=S.say.map((t,i)=>({w:id,t,v:V?'seal_s'+i:null}));
-  if(id==='seal'&&run.fl&&run.fl.heard)o.push({w:id,t:'وقد أصغيت إليّ مرة على الطريق. نصفك لي بالفعل.',v:'seal_h'});if(S.re[H])o.push({w:'h',t:S.re[H]});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e,v:V?'seal_e_'+H:null});if(S.last)o.push({w:'h',t:S.last});if(run.fl&&run.fl.ally)o.push({w:'npc:prisoner',t:'قلت لك: لن تقف وحدك.'});return o;}
+  if(id==='seal'&&run.fl&&run.fl.heard)o.push({w:id,t:'وقد أصغيت إليّ مرة على الطريق. نصفك لي بالفعل.',v:'seal_h'});if(S.re[H])o.push({w:'h',t:S.re[H],v:'h_'+id+'_'+H});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e,v:V?'seal_e_'+H:null});if(S.last)o.push({w:'h',t:S.last,v:'h_last_'+H});if(run.fl&&run.fl.ally)o.push({w:'npc:prisoner',t:'قلت لك: لن تقف وحدك.'});return o;}
 async function bossTalk(){if(!c||window.FAST)return;const id=c.en[0].id,H=run.hero||'blood',k=H+':'+id;meta.dl=meta.dl||{};
   if(meta.dl[k]){if(STORY.bark[id])setTimeout(()=>{if(c)toast(`<b>${G.E[id].name}</b><br>${STORY.bark[id]}`,2800);},1100);return;}
   const C0=c;busy=true;await new Promise(r=>setTimeout(r,1150));if(c!==C0)return;await dialog(bossLines(id));meta.dl[k]=1;saveMeta();if(c===C0){busy=false;draw();}}
