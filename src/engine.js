@@ -309,14 +309,17 @@ const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike',
  shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']},
  seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']},
  mage:{name:'الساحر',hp:54,relic:'h_mage',deck:['strike','strike','guard','guard','guard','whisper','spark','spark','fam','aegis']}};
-function newRun(seed,level,hero,acts,pl){
+const CHAL={frail:{name:'جسد هش',desc:'تبدأ بصحة أقل بالربع.'},poor:{name:'جيب فارغ',desc:'تبدأ بلا ذهب، وذهب المعارك أقل 40%.'},cursed:{name:'مجموعة ملعونة',desc:'تبدأ ومعك جرحان في مجموعتك.'}};
+function newRun(seed,level,hero,acts,pl,ch){
   const H=HERO[hero]||HERO.blood;
   const run={v:1,last:(acts||3)-1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
   H.deck.forEach(i=>run.deck.push(mk(i)));if(H.relic)run.relics.push(H.relic);
+  run.ch=(ch||[]).filter(k=>CHAL[k]);
   pl=pl|0;run.pl=pl;if(pl>=2){run.max+=4;run.hp+=4;}if(pl>=6){run.max+=4;run.hp+=4;}if(pl>=3)run.gold+=25;if(pl>=9)run.gold+=25;
   if(pl>=4){const x=run.deck.find(d=>d.id==='strike');if(x)x.up=true;}if(pl>=7){const x=run.deck.find(d=>d.id==='guard');if(x)x.up=true;}
   if(pl>=8){const r=relicChoices(run,1)[0];if(r)gainRelic(run,r);}
-  run.map=genMap(run); return run;
+  run.map=genMap(run); if(run.ch.includes('frail')){run.max=Math.ceil(run.max*.75);run.hp=run.max;}if(run.ch.includes('poor'))run.gold=0;if(run.ch.includes('cursed')){run.deck.push(mk('wound'));run.deck.push(mk('wound'));}
+  return run;
 }
 function fixUid(run){run.deck.forEach(c=>{if(c.u>=uid)uid=c.u+1;});}
 function genMap(run){
@@ -572,7 +575,7 @@ function legendChoices(run,n){
 }
 function rewards(run,type){
   let g=type==='boss'?90:type==='elite'?ri(run,35,45):ri(run,15,24);
-  if(has(run,'coin'))g=Math.floor(g*1.5);if(has(run,'tooth'))g+=12;
+  if(has(run,'coin'))g=Math.floor(g*1.5);if(has(run,'tooth'))g+=12;if((run.ch||[]).includes('poor'))g=Math.floor(g*.6);
   run.gold+=g; let healed=(has(run,'bread')?heal(run,5):0)+(has(run,'chalice')?heal(run,2):0);
   const w={gold:g,healed,cards:cardChoices(run,3+((run.pl|0)>=10?1:0),type==='boss'?1:type==='elite'?.12:0),relics:[]};
   if(type==='boss')w.cards=legendChoices(run,3);
@@ -607,6 +610,6 @@ const EVENTS={
 };
 function pickEvent(run){const st=['prisoner','voice','rival'].filter(k=>!run.events.includes(k));if(st.length&&run.floor>=1&&rnd(run)<.4){const k=pick(run,st);run.events.push(k);return k;}const NS=k=>!EVENTS[k].npc;let p=Object.keys(EVENTS).filter(k=>NS(k)&&!run.events.includes(k));if(!p.length){run.events=run.events.filter(k=>!NS(k));p=Object.keys(EVENTS).filter(NS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
-const API={MECH,SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+const API={CHAL,MECH,SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
 })(this);
