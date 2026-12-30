@@ -272,7 +272,7 @@ const E={
 /* v3.4: تخفيف الضربات المفاجئة التي ظهرت في إحصائيات اللاعب */
 E.ghost.mv=[{a:5,t:3},{w:1,v:1},{a:12}];E.stag.mv=[{a:11,v:1},{s:3,b:10},{a:6,t:3},{a:19}];E.king.hp=[118,118];E.king.mv=[{a:9,j:1},{a:5,t:3},{b:12,s:2},{a:16}];
 E.wisp.mv=[{a:7,t:2},{a:12,w:1},{v:1,b:10}];
-E.king.mech='skill';E.mother.mech='regen';E.hydra.mech='enrage';E.reaper.mech='enrage';E.bearer.mech='echo';E.queen.mech='thorns';
+E.king.hp=[112,112];E.mother.mech='regen';E.hydra.mech='enrage';E.reaper.mech='enrage';E.bearer.mech='echo';E.queen.mech='thorns';
 const MECH={skill:'كلما لعبت بطاقة مهارة يأخذ درع 2.',regen:'إن مرّت جولة لم تخسر فيها صحة تستعيد 6.',enrage:'حين تنزل صحته إلى النصف تزداد قوته 2.',echo:'كل صدى تخرجه يعطيه درع 2.',thorns:'كل بطاقة هجوم تلعبها تردّ عليك ضرر 1.'};
 const ACTS=[
  {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],elite2:['butcher'],boss:['king'],boss2:['reaper']},
