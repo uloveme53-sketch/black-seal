@@ -46,9 +46,9 @@ const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
 async function checkUpd(manual){
-  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store'});if(!r.ok)throw 0;
-    const j=await r.json(),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
-    upd=a&&newer(j.tag_name,VER)?{v:String(j.tag_name).replace(/^v/,''),url:a.browser_download_url}:null;
+  try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/version.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;
+    const j=await r.json();
+    upd=newer(j.version,VER)?{v:String(j.version),url:`https://github.com/${REPO}/raw/main/${j.apk||'BlackSeal.apk'}`}:null;
     if(manual)toast(upd?`النسخة ${upd.v} متاحة للتنزيل`:'أنت على آخر نسخة');
     if($('#set'))ACT.set();else if($('.scr.home')&&!$('.ov')&&upd)home();
   }catch(e){if(manual)toast('تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.',3600);}

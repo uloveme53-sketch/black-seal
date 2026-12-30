@@ -3,7 +3,7 @@
 لعبة بطاقات قتالية عربية للأندرويد بطابع فانتازيا مظلمة، من Abu D3EEG.
 
 ## التنزيل
-آخر نسخة في صفحة [الإصدارات](https://github.com/uloveme53-sketch/black-seal/releases/latest). اللعبة تتحقق من التحديث عند فتحها، ومن الإعدادات زر «تحقق من التحديث».
+آخر نسخة: [BlackSeal.apk](https://github.com/uloveme53-sketch/black-seal/raw/main/BlackSeal.apk). اللعبة تتحقق من التحديث عند فتحها، ومن الإعدادات زر «تحقق من التحديث».
 
 ## الملفات
 - `src/engine.js`: القواعد والبطاقات والأعداء والتمائم

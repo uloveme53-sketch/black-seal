@@ -4,3 +4,4 @@ dist/index.html
 android/assets/
 *.keystore
 *.apk
+!/BlackSeal.apk
