@@ -146,6 +146,22 @@ smn('archer',N,'common',1,3);smn('turtle',N,'uncommon',2,3);smn('priest',N,'rare
 smn('spider',S,'uncommon',1,3);smn('owl',S,'uncommon',1,2);smn('djinn',S,'rare',3,3);
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
+/* v3.4: موازنة على إحصائيات اللاعب الحقيقية */
+{const TW=(id,fx,up,ex)=>{C[id].fx=fx;if(up)C[id].up=Object.assign({},C[id].up,up);if(ex)Object.assign(C[id],ex);};
+ TW('fog',[['weak',1],['block',7]],{fx:[['weak',2],['block',9]]});
+ TW('dart',[['dmg',4],['poison',3]],{fx:[['dmg',5],['poison',4]]});
+ TW('bleed',[['hurt',2],['energy',2]],{fx:[['hurt',2],['energy',2],['draw',1]]});
+ TW('ram',[['dmg',6],['block',6]],{fx:[['dmg',8],['block',8]]});
+ TW('creep',[['poison',5]],{fx:[['poison',6]],echo:[['poison',4]]});
+ TW('hook',[['dmg',6],['vuln',2]],{fx:[['dmg',8],['vuln',3]]});
+ TW('shatter',[['dmg',13],['block',10]],{fx:[['dmg',17],['block',13]]});
+ TW('nightmare',[['poison',6],['cata',2]],{fx:[['poison',9],['cata',2]]});
+ TW('brace',[['block',5]],{fx:[['block',8]]});
+ TW('lunge',[['dmg',8]],{fx:[['dmg',10]],echo:[['dmg',8]]});
+ TW('miasma',[['poison',4]],{fx:[['poison',5]]});
+ TW('spiked',[['block',7],['thorns',1]],{fx:[['block',9],['thorns',2]]});
+ TW('crossarm',[['bhand',2],['draw',1]],{fx:[['bhand',3],['draw',1]]});
+ C.blackseal.cost=2;C.blackseal.up={cost:1};}
 /* v3.3: فرع تطوير ثانٍ لكل بطاقة */
 function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());for(const x of f){if(x[0]==='pw'||x[0]==='sum'){x[2]=Math.ceil(x[2]*1.5);return f;}if(typeof x[1]==='number'){x[1]=Math.ceil(x[1]*1.5);return f;}}return null;};const dr=()=>({fx:c.fx.concat([['draw',1]])});
   if(u.cost!==undefined&&u.cost<c.cost){const f=inc(c.fx);return f?{fx:f}:dr();}
@@ -156,6 +172,7 @@ function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());fo
   const g=c.fx.map(x=>x.slice());let k=0;for(const x of g){if(typeof x[1]==='number'){if(k++){x[1]=Math.ceil(x[1]*1.5)+(x[1]===1?1:0);if(!same(g))return{fx:g};}}}
   return{fx:c.fx.concat([['block',3]])};}
 Object.values(C).forEach(c=>{if(c.up)c.up2=genB(c);});
+C.blackseal.up2={fx:[['pw','black',1],['draw',2]]};if(C.ivory&&JSON.stringify(C.ivory.up2||{}).includes('"ivory",2'))C.ivory.up2={fx:C.ivory.fx.concat([['block',8]])};
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
 
 function def(ci){ // ci={id,up}
@@ -239,6 +256,8 @@ const E={
  hangman:{name:'الجلّاد',hp:[170,180],elite:true,mv:[{a:15,v:2},{b:15,s:3},{a:9,t:3},{a:28}],seq:true},
  bearer:{name:'حامل الختم',hp:[300,300],boss:true,lock:true,mv:[{a:16,j:1},{a:8,t:3},{s:3,b:20},{a:14,w:2},{a:30}],seq:true},
 };
+/* v3.4: تخفيف الضربات المفاجئة التي ظهرت في إحصائيات اللاعب */
+E.ghost.mv=[{a:5,t:3},{w:1,v:1},{a:12}];E.stag.mv=[{a:11,v:1},{s:3,b:10},{a:6,t:3},{a:19}];E.king.hp=[118,118];E.king.mv=[{a:9,j:1},{a:5,t:3},{b:12,s:2},{a:16}];
 const ACTS=[
  {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],elite2:['butcher'],boss:['king'],boss2:['reaper']},
  {name:'المستنقع',easy:[['spider'],['witch'],['toad']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel'],['bogman'],['toad','bat']],elite:['stag'],elite2:['shaman'],boss:['mother'],boss2:['hydra']},
