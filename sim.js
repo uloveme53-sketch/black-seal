@@ -17,7 +17,7 @@ function fight(run,type){const c=G.startCombat(run,type);
   }
   if(!c.over)c.over='lose';return c;}
 const val={common:1,uncommon:2,rare:3};
-function go(seed,lvl){const run=G.newRun(seed,lvl);let turns=0,fights=0;
+function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4]);let turns=0,fights=0;
   for(;;){const o=G.options(run);
     const pref=n=>({fight:3,event:3,shop:run.gold>90?4:1,rest:run.hp<run.max*.6?6:2,elite:run.hp>run.max*.7?5:0,chest:6,boss:1})[n.type];
     const n=o.sort((a,b)=>pref(b)-pref(a))[0];run.floor=n.f;run.lane=n.x;

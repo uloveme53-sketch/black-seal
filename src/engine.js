@@ -100,6 +100,8 @@ const R={
  glass:{name:'ساعة رملية',desc:'طاقة إضافية كل ثالث دور.'},
  crown:{name:'تاج مكسور',desc:'طاقة إضافية في كل دور.',boss:true},
  book:{name:'كتاب مقفل',desc:'اسحب بطاقة إضافية في كل دور.',boss:true},
+ h_bone:{name:'عهد الحارس',desc:'تبدأ كل قتال بدرع 4.',hero:true},
+ h_shadow:{name:'قارورة الناسج',desc:'يبدأ كل عدو بسمّ 2.',hero:true},
  ink:{name:'محبرة الختم',desc:'أول بطاقة في كل دور لها صدى دائمًا.',boss:true},
 };
 
@@ -139,9 +141,13 @@ function shuf(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(r)*(i+1)
 /* ---------- الجولة ---------- */
 let uid=1;
 const mk=(id,up)=>({id,up:!!up,u:uid++});
-function newRun(seed,level){
-  const run={v:1,seed:seed|0,level:level||0,hp:72,max:72,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
-  ['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'].forEach(i=>run.deck.push(mk(i)));
+const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'],desc:'أكثر الأبطال صحة، بمجموعة متوازنة بين الهجوم والدفاع.'},
+ bone:{name:'حارس العظام',hp:66,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
+ shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']}};
+function newRun(seed,level,hero){
+  const H=HERO[hero]||HERO.blood;
+  const run={v:1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
+  H.deck.forEach(i=>run.deck.push(mk(i)));if(H.relic)run.relics.push(H.relic);
   run.map=genMap(run); return run;
 }
 function fixUid(run){run.deck.forEach(c=>{if(c.u>=uid)uid=c.u+1;});}
@@ -196,11 +202,11 @@ function startCombat(run,type){
     draw:[],hand:[],disc:[],exh:[],en:[],ev:[],over:null};
   c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
   enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
-    c.en.push({id,i,hp,max:hp,block:0,str:0,weak:0,vuln:0,poison:has(run,'vial')?3:0,mi:-1,hist:[],mv:null});});
+    c.en.push({id,i,hp,max:hp,block:0,str:0,weak:0,vuln:0,poison:(has(run,'vial')?3:0)+(has(run,'h_shadow')?2:0),mi:-1,hist:[],mv:null});});
   if(has(run,'fang'))c.str+=1; if(has(run,'mirror'))c.thorns+=2;
   c.en.forEach(e=>nextMove(run,c,e));
   startTurn(run,c);
-  if(has(run,'ribs'))c.block+=8;
+  if(has(run,'ribs'))c.block+=8;if(has(run,'h_bone'))c.block+=4;
   return c;
 }
 function nextMove(run,c,e){
@@ -273,8 +279,8 @@ function apply(run,c,list,target,d){
 }
 function echoVal(run,c,seal){
   if(seal===B)return 3+(c.pw.blood||0)+(has(run,'redwax')?2:0);
-  if(seal===N)return 3+(has(run,'whitewax')?2:0);
-  return 2+(c.pw.shadow||0)+(has(run,'darkwax')?1:0);
+  if(seal===N)return 3+(has(run,'whitewax')?2:0)+(has(run,'h_bone')?0:0);
+  return 2+(c.pw.shadow||0)+(has(run,'darkwax')?1:0)+(has(run,'h_shadow')?0:0);
 }
 function willEcho(run,c,d){
   if(!d.seal||c.locked===d.seal)return false;
@@ -337,7 +343,7 @@ function rollCard(run,ex,boost){
   const p=POOL.filter(i=>C[i].rar===rar&&!ex.includes(i));return pick(run,p);
 }
 function cardChoices(run,n,boost){const o=[];while(o.length<n)o.push(rollCard(run,o,boost));return o.map(id=>({id,up:rnd(run)<run.act*.15}));}
-function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}
+function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!R[k].hero&&!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}
 function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}}
 function rewards(run,type){
   let g=type==='boss'?90:type==='elite'?ri(run,35,45):ri(run,15,24);
@@ -365,6 +371,6 @@ const EVENTS={
 };
 function pickEvent(run){let p=Object.keys(EVENTS).filter(k=>!run.events.includes(k));if(!p.length){run.events=[];p=Object.keys(EVENTS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
-const API={C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+const API={HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
 })(this);
