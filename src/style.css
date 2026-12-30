@@ -217,3 +217,8 @@ body{--bg:url(img/bg0.webp)}body.act1{--bg:url(img/bg1.webp)}body.act2{--bg:url(
 
 /* v1.8: الفصل الرابع */
 body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e2b31;--moon:#c8473c;--bg:url(img/bg3.webp)}
+
+/* v2.0: العرّافة العجوز وسجل التحديثات */
+.it .im.npc{width:58px;height:58px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--copper)}
+.nw{text-align:right}.nw h3{font:700 19px/1.6 Ruqaa;color:var(--copper);margin-top:10px}.nw ul{padding:0 20px 0 0;margin:6px 0}.nw li{font-size:15.5px;line-height:1.7;margin-bottom:8px;color:#d8dccb}
+.un{font-size:13.5px;color:var(--dim);margin:-4px 0 4px;text-align:center}
