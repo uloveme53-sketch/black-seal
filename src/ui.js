@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.8.1',REPO='uloveme53-sketch/black-seal';
+const VER='3.9',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.8.1':['بطل جديد مكان حارس العظام: عبايد، بثوبه ودرعه وجنبيّته الفضية على حزامه.','رسوم جديدة له: واقف، يهجم بالجنبية، صورته، ومشهد بدايته ونهايته. قدراته وبطاقاته وقصته مثل ما هي.'],
+const NEWS={'3.9':['شاشة اختيار البطل بتصميم جديد كليًا: كل بطل مرسوم داخل مشهده الخاص، وألوان الشاشة وزر التأكيد تتبدّل مع كل بطل.','واجهة عصرية نظيفة: اسم كبير، أشرطة رفيعة للصحة والهجوم والدفاع، وقدرة البطل في لوح واحد.','اللعنة والتحديات صارت في لوحة تفتح من تحت: اختر مستوى اللعنة بلمسة، وشغّل التحديات بمفاتيح.','اسحب يمين ويسار أو المس صور الأبطال لتبدّل بينهم.'],
+'3.8.1':['بطل جديد مكان حارس العظام: عبايد، بثوبه ودرعه وجنبيّته الفضية على حزامه.','رسوم جديدة له: واقف، يهجم بالجنبية، صورته، ومشهد بدايته ونهايته. قدراته وبطاقاته وقصته مثل ما هي.'],
 '3.8':['شاشة اختيار البطل الجديدة: البطل واقف بكامل هيئته، واسحب يمين ويسار أو المس الأسهم والصور لتبدّل بينهم بحركة دخول ووميض بلون كل بطل.','زر «تأكيد» تحت البطل يبدأ الجولة.','الصعوبة صارت بزرّي − و + بدل القائمة الضيقة، مع وصف كل مستوى لعنة.','جديد، التحدي: ثلاثة تحديات اختيارية (جسد هش، جيب فارغ، مجموعة ملعونة). كل تحدٍّ تشغّله يزيد خبرة الجولة 20%.'],
 '3.7':['بطاقات أسطورية: كل ما أسقطت زعيم فصل تختار بطاقة أسطورية واحدة من ثلاث، بدل البطاقة النادرة.','12 بطاقة أسطورية برسومها وإطار ذهبي متوهّج: أربع لكل ختم، مثل نَفَس التنين، عرش العظام، وكسوف.','الاختيار يميل لختم بطلك وللختم الأكثر في مجموعتك، وما تتكرر عليك بطاقة أخذتها.','الأسطورية ما تطلع في المتجر ولا في المكافآت العادية. تقدر تبيعها عند العرّافة بـ 60 ذهب.'],
 '3.6.2':['ملك الجيف رجع بدون قاعدة خاصة: كان يأخذ درعًا من كل مهارة، وهذا يظلم حارس العظم والعرّافة في أول زعيم. صحته نزلت من 118 إلى 112.','رقيب الحجر وشبح الشمع في الفصل الرابع صاروا أخف (من 3.6.1).'],
@@ -134,35 +135,44 @@ function home(){
 }
 ACT.home=home;
 ACT.cont=()=>{run=store.get('bs_run',null);if(!run)return home();G.fixUid(run);resume();};
-const HCOL={blood:'#e0483a',bone:'#e8d8aa',shadow:'#9b7bf0',seer:'#34c3a4',mage:'#4f95ff'},HSEAL={blood:'blood',bone:'bone',shadow:'shadow',seer:'shadow',mage:'bone'};
+const HCOL={blood:'#ff7566',bone:'#f2b98a',shadow:'#b79bff',seer:'#5fe0b5',mage:'#74c2ff'},HBTN={blood:'#b3261e',bone:'#a8562f',shadow:'#6a3fc4',seer:'#12805f',mage:'#1668d0'},HSEAL={blood:'blood',bone:'bone',shadow:'shadow',seer:'shadow',mage:'bone'};
+const HTAG={blood:'ختم الدم · هجوم',bone:'ختم العظم · دفاع',shadow:'ختم الظل · سموم',seer:'ختم الظل · صدى',mage:'ختم العظم · استدعاء'},HST={blood:[85,60],bone:[50,90],shadow:[80,35],seer:[60,65],mage:[70,45]};
 const HK=()=>Object.keys(G.HERO),curH=()=>G.HERO[meta.hero]?meta.hero:'blood',curLv=()=>Math.min(meta.lv|0,meta.maxLv|0),curCh=()=>(meta.ch||[]).filter(k=>G.CHAL[k]);
-const hInfo=k=>{const h=G.HERO[k],L=lvlOf((meta.xp||{})[k]);return{n:h.name,s:`${h.hp} صحة · مستوى ${L.lv} من 10`,d:h.relic?G.R[h.relic].desc:h.desc};};
-const lvTxt=i=>i?`صحة الأعداء +${i*8}% وضررهم +${i*6}%`:'الصعوبة الأساسية';
-function lvHTML(){const i=curLv(),m=meta.maxLv|0;return`<button class="stp" data-a="lvs" data-v="-1" ${i<=0?'disabled':''} aria-label="أسهل">−</button><div class="stv"><b>${i?'لعنة '+i:'بلا لعنة'}</b><span>${lvTxt(i)}${i>=m&&m<5?' · فز لتفتح الأصعب':''}</span><div class="pips">${Array.from({length:6},(_,n)=>`<i class="${n<=i?'on':''} ${n>m?'lk':''}"></i>`).join('')}</div></div><button class="stp" data-a="lvs" data-v="1" ${i>=m?'disabled':''} aria-label="أصعب">+</button>`;}
-function chHTML(){const C=curCh();return Object.keys(G.CHAL).map(k=>`<button class="chp ${C.includes(k)?'on':''}" data-a="chal" data-v="${k}" aria-pressed="${C.includes(k)}"><b>${G.CHAL[k].name}</b></button>`).join('')+`<p class="chx">${C.length?C.map(k=>G.CHAL[k].desc).join(' ')+` <b>خبرة +${C.length*20}%</b>`:'اختياري. المس تحدّيًا لتشغّله، وكل واحد يزيد خبرة الجولة 20%.'}</p>`;}
+const hInfo=k=>{const h=G.HERO[k],L=lvlOf((meta.xp||{})[k]);return{n:h.name,lv:L.lv,hp:h.hp,pn:h.relic?G.R[h.relic].name:'بلا تميمة',d:h.relic?G.R[h.relic].desc:h.desc};};
+const lvTxt=i=>i?`صحة الأعداء <b>+${i*8}%</b> وضررهم <b>+${i*6}%</b>`:'الصعوبة الأساسية، بلا زيادة.';
+const hStats=(k,z)=>{const I=hInfo(k),S=HST[k];return[['الصحة',I.hp,Math.min(100,I.hp/80*100)],['الهجوم',S[0],S[0]],['الدفاع',S[1],S[1]]].map(r=>`<div class="hsr"><span>${r[0]}</span><b>${r[1]}</b><i><u style="width:${z?0:r[2]}%" data-w="${r[2]}"></u></i></div>`).join('');};
+const hPills=()=>{const C=curCh();return`<button class="hpl" data-a="hopt"><span>اللعنة</span><b>${curLv()}</b><em>⌃</em></button><button class="hpl" data-a="hopt"><span>التحديات</span><b>${C.length} من 3</b><em>⌃</em></button>`;};
+function hSheet(){const i=curLv(),m=meta.maxLv|0,C=curCh();return`<div class="hgrab"></div><div class="hsh"><h2>اللعنة والتحديات</h2><button class="hx" data-a="hoptx" aria-label="إغلاق">✕</button></div><h3>مستوى اللعنة</h3><div class="hseg">${[0,1,2,3,4,5].map(n=>`<button data-a="lvs" data-v="${n}" class="${n===i?'on':''}" ${n>m?'disabled':''}>${n>m?'<small>🔒</small>':''}${n}</button>`).join('')}</div><p class="hnote">${lvTxt(i)}${m<5?' كل فوز يفتح مستوى أصعب.':''}</p><div class="hsh"><h3>تحديات اختيارية</h3><span class="hcnt">${C.length} من 3${C.length?` · خبرة +${C.length*20}%`:''}</span></div>${Object.keys(G.CHAL).map(k=>`<button class="hch ${C.includes(k)?'on':''}" data-a="chal" data-v="${k}" role="switch" aria-checked="${C.includes(k)}"><span><b>${G.CHAL[k].name}:</b> ${G.CHAL[k].desc}</span><i></i></button>`).join('')}<button class="hgo" data-a="hoptx">تطبيق</button>`;}
 ACT.new=()=>{
   const s=store.get('bs_run',null),k=curH(),I=hInfo(k);
-  overlay(`<div class="hst" style="--hc:${HCOL[k]}"><i class="hbg"></i><i class="hray"></i><i class="hgl"></i><div class="hfig"><img class="cur" src="img/hs_${k}.webp" alt="" draggable="false"></div><i class="hfl"></i><button class="hnv l" data-a="hnav" data-v="1" aria-label="البطل التالي">‹</button><button class="hnv r" data-a="hnav" data-v="-1" aria-label="البطل السابق">›</button><div class="hti"><h2 class="hnm">${I.n}</h2><span class="hsb">${I.s}</span></div></div><div class="hth">${HK().map(x=>`<button class="ht ${x===k?'sel':''}" data-a="hero" data-v="${x}" style="--hc:${HCOL[x]}" aria-label="${G.HERO[x].name}"><img src="img/hero_${x}.webp" alt=""></button>`).join('')}</div><p class="hd">${I.d}</p><div class="scroll hop"><h3>الصعوبة</h3><div class="stpr">${lvHTML()}</div><h3>التحدي</h3><div class="chs">${chHTML()}</div></div>${s?'<p class="chx">تأكيدك يمسح الجولة المحفوظة.</p>':''}<div class="row"><button class="btn red" data-a="start" style="flex:2">تأكيد</button><button class="btn alt" data-a="talents" style="flex:1">المواهب</button></div><button class="btn alt" data-a="close">رجوع</button>`,'hsel');
-  const st=$('#hsel .hst');let x0=null;st.addEventListener('pointerdown',e=>{x0=e.clientX;});st.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40)ACT.hnav(d>0?1:-1);});
+  overlay(`<div class="hsc"><img class="cur" src="img/sc_${k}.webp" alt="" draggable="false"></div><i class="hfd"></i><i class="hsl"></i>
+<div class="htop"><button class="hib" data-a="close" aria-label="رجوع">→</button><b>اختيار البطل</b><button class="hib tal" data-a="talents">المواهب</button></div>
+<div class="hinf"><h2 class="hnm ${I.n.length>7?'lg':''}">${I.n}</h2><span class="htg">${HTAG[k]}</span><div class="hss">${hStats(k)}</div><div class="hps"><b>${I.pn}</b><span>${I.d}</span></div></div>
+<div class="hbot"><div class="hros">${HK().map(x=>`<button class="hrc ${x===k?'sel':''}" data-a="hero" data-v="${x}" style="--c:${HCOL[x]}"><img src="img/th_${x}.webp" alt=""><span>${G.HERO[x].name}</span></button>`).join('')}</div><div class="hpls">${hPills()}</div>${s?'<p class="hwarn">تأكيدك يمسح الجولة المحفوظة.</p>':''}<button class="hgo" data-a="start">تأكيد</button></div>
+<div class="hdim" data-a="hoptx"></div><div class="hsheet">${hSheet()}</div>`,'hsel');
+  const o=$('#hsel');o.style.setProperty('--hc',HCOL[k]);o.style.setProperty('--hb',HBTN[k]);
+  let x0=null;const st=$('.hsc',o);o.addEventListener('pointerdown',e=>{x0=e.target.closest('.hbot,.hsheet,.htop,.hdim')?null:e.clientX;});o.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>45)ACT.hnav(d>0?1:-1);});
 };
-let hBusy=0;
 function hShow(k,dir){
-  const st=$('#hsel .hst');if(!st){meta.hero=k;saveMeta();return;}
-  const old=curH();meta.hero=k;saveMeta();if(old===k)return;const I=hInfo(k),fig=$('.hfig',st);
-  $$('#hsel .ht').forEach(b=>b.classList.toggle('sel',b.dataset.v===k));$('#hsel .hd').textContent=I.d;
-  st.style.setProperty('--hc',HCOL[k]);
-  if(window.FAST){fig.innerHTML=`<img class="cur" src="img/hs_${k}.webp" alt="">`;$('.hnm',st).textContent=I.n;$('.hsb',st).textContent=I.s;return;}
-  $$('img',fig).forEach(im=>{if(im.classList.contains('cur')){im.className='out '+(dir>0?'tr':'tl');setTimeout(()=>im.remove(),420);}else im.remove();});
-  fig.insertAdjacentHTML('beforeend',`<img class="cur in ${dir>0?'fl':'fr'}" src="img/hs_${k}.webp" alt="" draggable="false">`);
-  ['hfl','hray','hgl','hti'].forEach(c=>{const e=$('.'+c,st);e.classList.remove('go');void e.offsetWidth;e.classList.add('go');});
-  $('.hnm',st).textContent=I.n;$('.hsb',st).textContent=I.s;
-  AU.voice('c_power',.45);if(meta.vib!==false&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}setTimeout(()=>{if($('#hsel'))FX.burst($('#hsel .hgl'),HSEAL[k]);},230);
+  const o=$('#hsel');if(!o){meta.hero=k;saveMeta();return;}
+  const old=curH();meta.hero=k;saveMeta();if(old===k)return;const I=hInfo(k),sc=$('.hsc',o);
+  o.style.setProperty('--hc',HCOL[k]);o.style.setProperty('--hb',HBTN[k]);
+  $$('.hrc',o).forEach(b=>b.classList.toggle('sel',b.dataset.v===k));
+  $('.hnm',o).textContent=I.n;$('.hnm',o).classList.toggle('lg',I.n.length>7);$('.htg',o).textContent=HTAG[k];$('.hps',o).innerHTML=`<b>${I.pn}</b><span>${I.d}</span>`;
+  if(window.FAST){sc.innerHTML=`<img class="cur" src="img/sc_${k}.webp" alt="">`;$('.hss',o).innerHTML=hStats(k);return;}
+  $$('img',sc).forEach(im=>{if(im.classList.contains('cur')){im.className='out';im.style.setProperty('--d',dir);setTimeout(()=>im.remove(),520);}else im.remove();});
+  sc.insertAdjacentHTML('beforeend',`<img class="cur in" style="--d:${dir}" src="img/sc_${k}.webp" alt="" draggable="false">`);
+  $('.hss',o).innerHTML=hStats(k,1);requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.hss u',o).forEach(u=>u.style.width=u.dataset.w+'%')));
+  ['.hsl','.hinf'].forEach(c=>{const e=$(c,o);e.classList.remove('go');void e.offsetWidth;e.classList.add('go');});
+  AU.voice('c_power',.45);if(meta.vib!==false&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
 }
 ACT.hero=v=>{const K=HK(),a=K.indexOf(curH()),b=K.indexOf(v);hShow(v,b>=a?1:-1);};
 ACT.hnav=v=>{const K=HK(),n=K.length;hShow(K[(K.indexOf(curH())+(+v)+n)%n],+v);};
-ACT.lvs=v=>{meta.lv=Math.max(0,Math.min(meta.maxLv|0,curLv()+(+v)));saveMeta();const e=$('#hsel .stpr');if(e)e.innerHTML=lvHTML();};
+const hRef=()=>{const o=$('#hsel');if(!o)return;$('.hsheet',o).innerHTML=hSheet();$('.hpls',o).innerHTML=hPills();};
+ACT.hopt=()=>$('#hsel')?.classList.add('opt');ACT.hoptx=()=>$('#hsel')?.classList.remove('opt');
+ACT.lvs=v=>{meta.lv=Math.max(0,Math.min(meta.maxLv|0,+v));saveMeta();hRef();};
 ACT.lv=v=>{meta.lv=+v;saveMeta();};
-ACT.chal=v=>{const C=curCh(),i=C.indexOf(v);if(i<0)C.push(v);else C.splice(i,1);meta.ch=C;saveMeta();const e=$('#hsel .chs');if(e)e.innerHTML=chHTML();};
+ACT.chal=v=>{const C=curCh(),i=C.indexOf(v);if(i<0)C.push(v);else C.splice(i,1);meta.ch=C;saveMeta();hRef();};
 ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood',meta.wins>0?4:3,lvlOf((meta.xp||{})[meta.hero||'blood']).lv,window.FAST?[]:curCh());run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();if(window.FAST||(meta.in||{})[run.hero||'blood'])map();else heroIntro().then(map);};
 ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
 ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
