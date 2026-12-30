@@ -137,6 +137,12 @@ card('bolt','صاعقة',B,'atk','uncommon',2,'one',[['sdmg',10,4]],{fx:[['sdmg'
 card('storm','عنصر العاصفة',B,'skill','rare',2,'self',[['sum','storm',3]],{fx:[['sum','storm',4]]},{exhaust:true,...HM});
 card('phoenix','عنقاء العظام',N,'skill','rare',2,'self',[['sum','phoenix',3]],{fx:[['sum','phoenix',4]]},{exhaust:true,...HM});
 card('spirit','ميثاق الأرواح',S,'power','rare',1,'self',[['pw','spirit',2]],{fx:[['pw','spirit',3]]},HM);
+// v2.5: استدعاءات أكثر
+Object.assign(SUM,{bknight:{name:'فارس الدم',desc:'يضرب عدوًا عشوائيًا بضرر 9'},bats:{name:'سرب خفافيش',desc:'يعضّ عدوًا عشوائيًا بضرر 3 ويعيد لك 1 صحة'},warlord:{name:'أمير الحرب',desc:'يزيد قوتك 1'},totem:{name:'طوطم الدم',desc:'ضرر 2 لكل الأعداء وهشاشة 1 لعدو عشوائي'},archer:{name:'رامي العظام',desc:'يرمي أضعف عدو بضرر 5'},turtle:{name:'سلحفاة الضريح',desc:'تعطيك درع 3 وشوك 1'},priest:{name:'كاهن العظام',desc:'يعيد لك 2 صحة ويعطيك درع 4'},spider:{name:'عنكبوت الظل',desc:'يسمّم كل الأعداء بسمّ 2'},owl:{name:'بومة الليل',desc:'تعطيك طاقة إضافية في دورك القادم'},djinn:{name:'مارد الظل',desc:'ضرر 6 ووهن 1 لكل الأعداء'}});
+const smn=(id,seal,rar,cost,t)=>card(id,SUM[id].name,seal,'skill',rar,cost,'self',[['sum',id,t]],{fx:[['sum',id,t+1]]},{exhaust:true});
+smn('bknight',B,'uncommon',2,2);smn('bats',B,'common',1,3);smn('warlord',B,'rare',2,3);smn('totem',B,'uncommon',1,3);
+smn('archer',N,'common',1,3);smn('turtle',N,'uncommon',2,3);smn('priest',N,'rare',2,3);
+smn('spider',S,'uncommon',1,3);smn('owl',S,'uncommon',1,2);smn('djinn',S,'rare',3,3);
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
@@ -319,6 +325,7 @@ const ev=(c,o)=>c.ev.push(o);
 function startTurn(run,c){
   c.turn++; c.energy=c.maxE; c.last=null; c.played=0; c.eT=0;
   if(!c.pw.ivory)c.block=0;
+  if(c.bE){c.energy+=c.bE;c.bE=0;}
   if(has(run,'buckler'))c.block+=3;
   if(c.turn===1&&has(run,'candle'))c.energy++;
   if(c.turn%3===0&&has(run,'glass'))c.energy++;
@@ -417,6 +424,16 @@ function sumAct(run,c,keep){if(!c.sum||!c.sum.length)return;const sp=c.pw.spirit
   for(const s of c.sum){if(c.over)break;const A=alive(c);if(!A.length)break;ev(c,{t:'sumact',id:s.id});
     switch(s.id){
       case'hound':hitEnemy(run,c,pick(run,A),6+sp,'sum');break;
+      case'bknight':hitEnemy(run,c,pick(run,A),9+sp,'sum');break;
+      case'bats':hitEnemy(run,c,pick(run,A),3+sp,'sum');heal(run,1,c);break;
+      case'warlord':c.str+=1;ev(c,{t:'pst',s:'str',n:1});break;
+      case'totem':A.forEach(e=>hitEnemy(run,c,e,2+sp,'sum'));{const L=alive(c);if(L.length){const e=pick(run,L);e.vuln+=1;ev(c,{t:'st',i:e.i,s:'vuln',n:1});}}break;
+      case'archer':hitEnemy(run,c,A.slice().sort((x,y)=>x.hp-y.hp)[0],5+sp,'sum');break;
+      case'turtle':c.block+=3;c.thorns+=1;ev(c,{t:'block',n:3});break;
+      case'priest':heal(run,2,c);c.block+=4;ev(c,{t:'block',n:4});break;
+      case'spider':A.forEach(e=>addPoison(c,e,2));break;
+      case'owl':c.bE=(c.bE||0)+1;break;
+      case'djinn':A.forEach(e=>{hitEnemy(run,c,e,6+sp,'sum');if(e.hp>0){e.weak+=1;ev(c,{t:'st',i:e.i,s:'weak',n:1});}});break;
       case'fam':hitEnemy(run,c,pick(run,A),4+sp,'sum');break;
       case'storm':A.forEach(e=>hitEnemy(run,c,e,4+sp,'sum'));c.block+=2;ev(c,{t:'block',n:2});break;
       case'phoenix':heal(run,3,c);hitEnemy(run,c,pick(run,A),3+sp,'sum');break;
