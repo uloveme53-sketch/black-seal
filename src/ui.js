@@ -14,7 +14,7 @@ const TYPE={atk:'هجوم',skill:'مهارة',power:'قدرة دائمة',junk:'
 function fxText(list,d,ctx){
   const all=d.target==='all'?' للكل':'';
   const dm=n=>{if(!ctx||!c)return`<b>${n}</b>`;let v=G.atkVal(c,n);if(ctx.e)v=G.onEnemy(ctx.e,v);return`<b class="${v>n?'up':v<n?'dn':''}">${v}</b>`;};
-  return list.map(([o,a,b])=>({dmg:()=>`ضرر ${dm(a)}${b?` × <b>${b}</b>`:''}${all}`,block:()=>`درع <b>${a}</b>`,poison:()=>`سمّ <b>${a}</b>${all}`,weak:()=>`وهن <b>${a}</b>${all}`,vuln:()=>`هشاشة <b>${a}</b>${all}`,str:()=>`قوة <b>${a}</b>`,thorns:()=>`شوك <b>${a}</b>`,draw:()=>`اسحب <b>${a}</b>`,energy:()=>`طاقة <b>+${a}</b>`,heal:()=>`استعد <b>${a}</b> صحة`,hurt:()=>`اخسر <b>${a}</b> صحة`,exe:()=>`ضرر ${dm(a)}</div><div>ضعفه على عدو تحت نصف صحته`,dmgs:()=>`ضرر ${dm(ctx&&c?a+c.str*(b-1):a)}</div><div>القوة تُحسب <b>${b}</b> مرات`,bhand:()=>`درع <b>${a}</b> لكل بطاقة في يدك`,dblk:()=>'ضاعف درعك',siph:()=>`استعد صحة بقدر سمّ العدو</div><div>بحد أقصى <b>${a}</b>`,slam:()=>ctx&&c?`ضرر يساوي درعك (${dm(c.block)})`:'ضرر يساوي درعك',burst:()=>`ضرر يساوي سمّ العدو × <b>${a}</b>`,cata:()=>`سمّ العدو × <b>${a}</b>`,
+  return list.map(([o,a,b])=>({dmg:()=>`ضرر ${dm(a)}${b?` × <b>${b}</b>`:''}${all}`,block:()=>`درع <b>${a}</b>`,poison:()=>`سمّ <b>${a}</b>${all}`,weak:()=>`وهن <b>${a}</b>${all}`,vuln:()=>`هشاشة <b>${a}</b>${all}`,str:()=>`قوة <b>${a}</b>`,thorns:()=>`شوك <b>${a}</b>`,draw:()=>`اسحب <b>${a}</b>`,energy:()=>`طاقة <b>+${a}</b>`,heal:()=>`استعد <b>${a}</b> صحة`,hurt:()=>`اخسر <b>${a}</b> صحة`,exe:()=>`ضرر ${dm(a)}</div><div>ضعفه على عدو تحت نصف صحته`,dmgs:()=>`ضرر ${dm(ctx&&c?a+c.str*(b-1):a)}</div><div>القوة تُحسب <b>${b}</b> مرات`,bhand:()=>`درع <b>${a}</b> لكل بطاقة في يدك`,dblk:()=>'ضاعف درعك',siph:()=>`استعد صحة بقدر سمّ العدو</div><div>بحد أقصى <b>${a}</b>`,thdmg:()=>`ضرر للكل يساوي شوكك × <b>${a}</b>`,slam:()=>ctx&&c?`ضرر يساوي درعك (${dm(c.block)})`:'ضرر يساوي درعك',burst:()=>`ضرر يساوي سمّ العدو × <b>${a}</b>`,cata:()=>`سمّ العدو × <b>${a}</b>`,
    pw:()=>({blood:`صدى الدم أقوى بـ <b>${b}</b>`,shadow:`صدى الظل أقوى بـ <b>${b}</b>`,ossuary:`درع <b>${b}</b> نهاية كل دور`,ivory:'درعك لا يزول بين الأدوار',night:`سمّ <b>${b}</b> للكل كل دور`,black:'كل بطاقة بعد الأولى لها صدى'})[a]})[o]()).map(t=>`<div>${t}</div>`).join('');
 }
 const KW={poison:1,weak:1,vuln:1,str:1,block:1,thorns:1};
@@ -41,7 +41,7 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='1.5',REPO='uloveme53-sketch/black-seal';
+const VER='1.6',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
@@ -266,14 +266,14 @@ ACT.buyC=v=>{const x=run.pend.stock.cards[v];if(x.sold||!pay(x.price))return;x.s
 ACT.buyR=v=>{const x=run.pend.stock.relics.find(k=>k.id===v);if(x.sold||!pay(x.price))return;x.sold=1;G.gainRelic(run,v);save();shop();};
 ACT.buyX=()=>pickCard('احرق بطاقة',run.deck,x=>{const s=run.pend.stock;if(!pay(s.remove))return;delCard(x);run.removes++;s.rm=1;save();shop();},true);
 function event_(){const E=G.EVENTS[run.pend.ev];if(run.pend.pick)return evPick(run.pend.pick);
-  const art={altar:'blood',well:'event',grave:'elite',smith:'atk',hermit:'rest',mirror:'event'}[run.pend.ev];
+  const art={altar:'blood',well:'event',grave:'elite',smith:'atk',hermit:'rest',mirror:'event',merchant:'shop',seals:'bone',crows:'elite',forge:'rest'}[run.pend.ev];
   screen(`${topBar()}<div class="scr cen" style="position:relative;flex:1"><div class="sm" style="color:var(--moon)">${ART.icon[art]}</div><h2>${E.name}</h2><p>${E.text}</p>${E.ch.map((x,i)=>`<button class="it" data-a="ev" data-v="${i}" ${x.need&&run.gold<x.need?'disabled':''}><div><b>${x.l}</b><span>${x.d}</span></div></button>`).join('')}</div>`);}
 function evHurt(n){run.hp=Math.max(1,run.hp-n);sfx('hurt');}
 function evPick(k){run.pend.pick=k;save();if(!$('.top'))screen(topBar());
   if(k==='upgrade')upgradePick(map,false);
   if(k==='remove')pickCard('اتركها عنده',run.deck,x=>{delCard(x);map();},false);
   if(k==='copy')pickCard('انسخ بطاقة',run.deck,x=>{run.deck.push(G.mk(x.id,x.up));map();},false);
-  if(k==='rare'){if(!run.pend.opts){run.pend.opts=G.shuf(run,G.POOL.filter(i=>G.C[i].rar==='rare')).slice(0,3).map(i=>G.mk(i));save();}run.pend.opts.forEach(x=>see(x.id));pickCard('خذ بطاقة',run.pend.opts,x=>{run.deck.push(G.mk(x.id));map();},false);}
+  if(k==='rare'){if(!run.pend.opts){run.pend.opts=G.shuf(run,G.pool(run).filter(i=>G.C[i].rar==='rare')).slice(0,3).map(i=>G.mk(i));save();}run.pend.opts.forEach(x=>see(x.id));pickCard('خذ بطاقة',run.pend.opts,x=>{run.deck.push(G.mk(x.id));map();},false);}
   if(!$('.ov [data-a=pk]')){closeOv();map();}}
 ACT.ev=v=>{const f=G.EVENTS[run.pend.ev].ch[v].fx;
   switch(f){
@@ -286,6 +286,13 @@ ACT.ev=v=>{const f=G.EVENTS[run.pend.ev].ch[v].fx;
     case'rare':evHurt(10);return evPick(f);
     case'upgrade':case'remove':case'copy':return evPick(f);
     case'gold35':run.gold+=35;sfx('coin');break;
+    case'gold25':run.gold+=25;sfx('coin');break;
+    case'gold40':run.gold+=40;sfx('coin');break;
+    case'sellblood':evHurt(7);run.gold+=50;break;
+    case'maxhp5':run.max+=5;run.hp+=5;sfx('up');break;
+    case'payremove':run.gold-=20;save();return evPick('remove');
+    case'buyrelic':{run.gold-=90;const r=G.relicChoices(run,1)[0];if(r){G.gainRelic(run,r);map();toast(`<b>${G.R[r].name}</b><br>${G.R[r].desc}`,4200);return;}break;}
+    case'up3':{evHurt(6);const n=G.shuf(run,run.deck.filter(G.canUp)).slice(0,3);n.forEach(x=>x.up=true);map();if(n.length)toast('تطوّرت: '+n.map(x=>G.C[x.id].name).join('، '),4200);return;}
   }
   map();};
 /* زر الرجوع في الأندرويد: يرجع true إذا اللعبة تعاملت معه */
