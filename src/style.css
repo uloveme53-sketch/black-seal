@@ -260,3 +260,9 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 
 /* v2.7: سجل القصة */
 .stl p{font-size:15px;line-height:1.75;color:#d8dccb;margin:5px 0}.stl li{font-size:14.5px}.stl li i{color:#b9c3b1;font-style:normal}.stl .lk{color:#6f7f78}.stl .en{color:#f3e6c0}.stl h3{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+
+/* v3.0: التقدّم */
+.xpb{width:82%;margin:8px auto;text-align:center}.xpb>b{display:block;font:700 17px/1.5 Ruqaa;color:var(--copper)}.xpb .hpb{height:20px;margin:4px 0}.xpb span{font-size:13.5px;color:var(--dim)}
+.lvu{color:#ffe9a8;font-weight:700;margin:3px 0;animation:finp .8s}
+.tl{list-style:none;padding:0}.tl li{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:7px;background:var(--deep);border-radius:3px 12px 3px 12px;font-size:15.5px}.tl li b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--copper);color:#1a1510;text-align:center;line-height:30px;font-weight:700}.tl li.tlk{opacity:.55}.tl li.tlk b{background:#4a5a55;color:#cfd6c9}
+.sts{flex-wrap:wrap;justify-content:center}
