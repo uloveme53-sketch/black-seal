@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='2.0',REPO='uloveme53-sketch/black-seal';
+const VER='2.1',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'2.0':['العرّافة العجوز: تجدها عند البائع، تشتري بطاقاتك بالذهب (حتى 3 بطاقات في كل زيارة). العادية 12، غير الشائعة 20، النادرة 35، والمطوّرة +8.','شاشة «الجديد»: تظهر لك مرة بعد كل تحديث وتشرح ما تغيّر، وتجدها دائمًا في الإعدادات.','وصف التحديث يظهر تحت زر التنزيل قبل أن تنزّله.'],
+const NEWS={'2.1':['إحصائياتي: في الإعدادات، تسجّل كل جولة (البطل، أين سقطت ومن أسقطك، بطاقاتك) وفيها زر ينسخها لتعديل الموازنة على لعبك.','معاينة الضرر: اسحب البطاقة فوق العدو أو اخترها باللمس، فيظهر فوقه كم ستنقص صحته أو أنه سيسقط.','نية العدو: المس الوحش فيشرح ما سيفعله، ومجموع ما ستخسره هذا الدور بعد درعك.','موسيقى خاصة للفصل الرابع وأخرى للزعيم الأخير.','سقوط الزعماء صار بحركة خاصة، ومشهد قصير عند كسر الختم.'],
+'2.0':['العرّافة العجوز: تجدها عند البائع، تشتري بطاقاتك بالذهب (حتى 3 بطاقات في كل زيارة). العادية 12، غير الشائعة 20، النادرة 35، والمطوّرة +8.','شاشة «الجديد»: تظهر لك مرة بعد كل تحديث وتشرح ما تغيّر، وتجدها دائمًا في الإعدادات.','وصف التحديث يظهر تحت زر التنزيل قبل أن تنزّله.'],
 '1.9':['بطلة رابعة: العرّافة، تلعب على الصدى وأول صدى في كل دور يعطيها درعًا.','6 بطاقات خاصة بها و4 أحداث جديدة في الطريق.'],
 '1.8':['فصل رابع «قلب الختم» ونهاية حقيقية، ينفتح بعد أول فوز.','8 وحوش ونخب جدد، 12 بطاقة عامة و7 تمائم.']};
 const esc=t=>String(t).replace(/[<>&]/g,'');
@@ -53,6 +54,32 @@ function news(all){overlay(`<h2>${all?'سجل التحديثات':'الجديد 
 ACT.news=()=>news(true);ACT.newsok=()=>{closeOv();if($('.scr.home'))home();};
 const sellP=x=>({common:12,uncommon:20,rare:35}[G.C[x.id].rar]||0)+(x.up?8:0);
 ACT.sell=()=>{const s=run.pend.stock;if((s.sells||0)>=3)return;if(run.deck.length<=5){toast('مجموعتك صغيرة، لن تشتري منك الآن');return;}pickCard('بِع بطاقة للعرّافة',run.deck.filter(x=>sellP(x)>(x.up?8:0)),x=>{const p=sellP(x);delCard(x);run.gold+=p;s.sells=(s.sells||0)+1;sfx('coin');save();shop();toast(`بعتها بـ ${p} ذهبًا`);},true);};
+/* v2.1: سجل الجولات والإحصائيات */
+const cs=(id,k)=>{meta.cs=meta.cs||{};const a=meta.cs[id]=meta.cs[id]||[0,0];a[k]++;};
+function logRun(res){try{meta.log=meta.log||[];meta.log.push({d:Date.now(),v:VER,h:run.hero||'blood',lv:run.level,n:(run.last??2)+1,r:res,a:run.act+1,f:run.floor+1,by:c?c.en.filter(e=>e.hp>0).map(e=>e.id):[],typ:run.pend&&run.pend.k,hp:run.hp,mx:run.max,k:run.kills,g:run.gold,t:c?c.turn:0,deck:run.deck.map(x=>x.id+(x.up?'+':'')),rel:run.relics.slice()});if(meta.log.length>40)meta.log.splice(0,meta.log.length-40);saveMeta();}catch(e){}}
+function statsText(){const L=meta.log||[];const o=['الختم الأسود '+VER+' | جولات مسجلة: '+L.length+' | فوز كلي: '+meta.wins+' من '+meta.runs];
+  L.forEach(x=>o.push([new Date(x.d).toISOString().slice(0,10),x.v,x.h,'L'+x.lv,x.n+'acts',x.r,'act'+x.a+'/f'+x.f,x.typ||'',x.r==='L'?'by:'+x.by.join('+'):'','hp'+x.hp+'/'+x.mx,'kills'+x.k,'gold'+x.g,'turn'+x.t,'deck:'+x.deck.join(','),'rel:'+x.rel.join(',')].join(' | ')));
+  o.push('CARDS offered/taken: '+Object.keys(meta.cs||{}).map(k=>k+' '+meta.cs[k][0]+'/'+meta.cs[k][1]).join(', '));return o.join('\n');}
+function copyText(t){try{if(window.Native&&Native.copy){Native.copy(t);return true;}}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(ok)return true;}catch(e){}
+  try{navigator.clipboard.writeText(t);return true;}catch(e){}return false;}
+ACT.copystats=()=>toast(copyText(statsText())?'نُسخت الإحصائيات. الصقها في المحادثة.':'تعذّر النسخ على هذا الجهاز.',3200);
+ACT.stats=()=>{const L=meta.log||[],H=G.HERO;const hero=Object.keys(H).map(h=>{const a=L.filter(x=>x.h===h);return a.length?`<li><b>${H[h].name}</b>: ${a.length} جولة، ${a.filter(x=>x.r==='W').length} فوز، أبعد فصل ${Math.max(...a.map(x=>x.a))}</li>`:'';}).join('');
+  const by={};L.filter(x=>x.r==='L').forEach(x=>x.by.forEach(e=>by[e]=(by[e]||0)+1));const kill=Object.keys(by).sort((a,b)=>by[b]-by[a]).slice(0,5).map(e=>`<li>${G.E[e]?G.E[e].name:e}: ${by[e]} مرة</li>`).join('');
+  const C=Object.keys(meta.cs||{}).filter(k=>G.C[k]&&meta.cs[k][0]>=3).map(k=>[k,meta.cs[k][1]/meta.cs[k][0],meta.cs[k]]).sort((a,b)=>b[1]-a[1]);const row=x=>`<li>${G.C[x[0]].name}: أخذتها ${x[2][1]} من ${x[2][0]}</li>`;
+  overlay(`<h2>إحصائياتي</h2><div class="scroll nw">${L.length?`<h3>الأبطال</h3><ul>${hero}</ul>${kill?`<h3>أكثر من أسقطك</h3><ul>${kill}</ul>`:''}${C.length?`<h3>أكثر بطاقات تأخذها</h3><ul>${C.slice(0,5).map(row).join('')}</ul><h3>بطاقات تتركها</h3><ul>${C.slice(-5).reverse().map(row).join('')}</ul>`:'<p>اختيارات البطاقات تظهر بعد أن تُعرض عليك البطاقة 3 مرات.</p>'}`:'<p>لا توجد جولات مسجلة بعد. التسجيل يبدأ من النسخة 2.1، العب جولة وارجع.</p>'}</div><button class="btn" data-a="copystats">انسخ الإحصائيات</button><button class="btn alt" data-a="close">رجوع</button>`,'stats');};
+/* v2.1: معاينة الضرر قبل اللعب */
+let pvK='';function clearPv(){pvK='';$$('.foe').forEach(f=>{delete f.dataset.pv;f.classList.remove('pvk');});}
+function simPlay(u,ti){try{const r2=JSON.parse(JSON.stringify(run)),c2=JSON.parse(JSON.stringify(c));c2.ev=[];if(G.play(r2,c2,u,ti)===false)return null;return c2.en.map((e,i)=>({d:c.en[i].hp-e.hp,dead:e.hp<=0&&c.en[i].hp>0,p:e.poison-c.en[i].poison}));}catch(e){return null;}}
+function showPv(u,ti){if(!c||busy)return;const ci=c.hand.find(x=>x.u===u);if(!ci||!G.canPlay(c,ci))return clearPv();const d=G.def(ci);if(d.target==='self')return clearPv();
+  const k=u+':'+(ti==null?'*':ti)+':'+c.energy+':'+c.hand.length;if(k===pvK)return;clearPv();pvK=k;
+  const put=(i,x)=>{if(!x||(x.d<=0&&x.p<=0&&!x.dead))return;const f=$(`.foe[data-i="${i}"]`);if(!f)return;f.dataset.pv=x.dead?'يسقط':(x.d>0?'\u200E−'+x.d+'\u200E':'')+(x.p>0?(x.d>0?'  ':'')+'سم +'+x.p:'');f.classList.toggle('pvk',x.dead);};
+  if(d.target==='all'){const r=simPlay(u,G.alive(c)[0]?.i);if(r)G.alive(c).forEach(e=>put(e.i,r[e.i]));}
+  else G.alive(c).filter(e=>ti==null||e.i===ti).forEach(e=>{const r=simPlay(u,e.i);if(r)put(e.i,r[e.i]);});}
+/* v2.1: مشهد كسر الختم */
+let finRes=null;ACT.finok=()=>{if(finRes){const f=finRes;finRes=null;f();}};
+function finale(){if(window.FAST)return Promise.resolve();return new Promise(res=>{finRes=res;AU.set('map',0);sfx('win');
+  screen(`<div class="fin"><img src="img/end_broken.webp" alt=""><div class="ff"></div><div class="ft"><p>صرخ الختم صرخة أخيرة، ثم تشقّق من وسطه.</p><p>سال الشمع الأسود كالمطر، وخرج من تحته نور لم تره هذه الأرض منذ ألف عام.</p><p>انكسر الختم الأسود.</p></div><button class="btn red" data-a="finok">أكمل</button></div>`,'finscr');if(meta.vib&&navigator.vibrate)try{navigator.vibrate([120,80,300])}catch(e){}});}
 async function checkUpd(manual){
   try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/version.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;
     const j=await r.json();
@@ -87,7 +114,7 @@ ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv)
 ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
 ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
 const setRow=(k,t)=>`<button class="it" data-a="tog" data-v="${k}"><div style="flex:1"><b>${t}</b></div><span>${meta[k]?'يعمل':'متوقف'}</span></button>`;
-ACT.set=()=>overlay(`<h2>الإعدادات</h2>${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vib','الاهتزاز')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button><button class="it" data-a="news"><div style="flex:1"><b>سجل التحديثات</b></div></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p><div style="flex:1"></div>${run?'<button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج للرئيسية</button><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
+ACT.set=()=>overlay(`<h2>الإعدادات</h2>${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vib','الاهتزاز')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button><button class="it" data-a="stats"><div style="flex:1"><b>إحصائياتي</b></div></button><button class="it" data-a="news"><div style="flex:1"><b>سجل التحديثات</b></div></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p><div style="flex:1"></div>${run?'<button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج للرئيسية</button><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
 ACT.menu=()=>ACT.set();
 ACT.tog=v=>{meta[v]=!meta[v];saveMeta();AU.boot();AU.refresh();ACT.set();};
 ACT.quit=(v,b)=>{if(b.dataset.s){store.del('bs_run');home();}else{b.dataset.s=1;b.textContent='المس مرة ثانية لمسح الجولة نهائيًا';b.classList.add('red');b.classList.remove('alt');}};
@@ -132,9 +159,9 @@ ACT.st=v=>toast(SN[v]?`<b>${SN[v][0]}</b><br>${SN[v][1]}`:`<b>قدرة دائم�
 const sts=o=>['block','poison','str','weak','vuln','thorns'].filter(k=>o[k]).map(k=>`<button class="st-${k}" data-a="st" data-v="${k}" data-q="1">${I(k)}${o[k]}</button>`).join('');
 function intent(e){const m=e.mv,o=[];
   if(m.a)o.push(`<span class="a">${I('atk')}${G.foeHit(run,c,e)}${m.t?'×'+m.t:''}</span>`);if(m.b)o.push(`<span class="b">${I('block')}${m.b}</span>`);if(m.s)o.push(`<span class="s">${I('str')}${m.s}</span>`);if(m.w)o.push(`<span class="d">${I('weak')}${m.w}</span>`);if(m.v)o.push(`<span class="d">${I('vuln')}${m.v}</span>`);if(m.j)o.push(`<span class="d">${I('wound')}${m.j}</span>`);if(m.h)o.push(`<span class="h">${I('heal')}${m.h}</span>`);return o.join('');}
-ACT.intent=v=>{const e=c.en[v],m=e.mv,o=[];if(m.a)o.push(`يهجم بضرر ${G.foeHit(run,c,e)}${m.t?` × ${m.t}`:''}`);if(m.b)o.push(`يأخذ درع ${m.b}`);if(m.s)o.push(`يزيد قوته ${m.s}`);if(m.h)o.push(`يستعيد ${m.h} صحة`);if(m.w)o.push(`يصيبك بوهن ${m.w}`);if(m.v)o.push(`يصيبك بهشاشة ${m.v}`);if(m.j)o.push(`يضيف ${m.j===1?'جرحًا':'جرحين'} لبطاقاتك`);toast(`<b>${G.E[e.id].name}</b><br>${o.join('، ')}`);};
+ACT.intent=v=>{const e=c.en[v],m=e.mv,o=[];if(m.a)o.push(`يهجم بضرر ${G.foeHit(run,c,e)}${m.t?` × ${m.t}`:''}`);if(m.b)o.push(`يأخذ درع ${m.b}`);if(m.s)o.push(`يزيد قوته ${m.s}`);if(m.h)o.push(`يستعيد ${m.h} صحة`);if(m.w)o.push(`يصيبك بوهن ${m.w}`);if(m.v)o.push(`يصيبك بهشاشة ${m.v}`);if(m.j)o.push(`يضيف ${m.j===1?'جرحًا':'جرحين'} لبطاقاتك`);const tot=G.alive(c).reduce((n,x)=>n+(x.mv&&x.mv.a?G.foeHit(run,c,x)*(x.mv.t||1):0),0);toast(`<b>${G.E[e.id].name}</b><br>${o.join('، ')}<br><span style="color:#f0c08a">${tot?`مجموع هجوم الأعداء هذا الدور ${tot}، ودرعك ${c.block}: تخسر ${Math.max(0,tot-c.block)} صحة إن لم تزد درعك`:'لا أحد يهجم عليك هذا الدور'}</span>`,5200);};
 function draw(){
-  if(!c||!$('.fight'))return;
+  if(!c||!$('.fight'))return;clearPv();
   $('#thp').textContent=`${run.hp}/${run.max}`;
   const tg=sel!==null&&G.def(c.hand.find(x=>x.u===sel)||{id:'wound'}).target!=='self';
   c.en.forEach(e=>{const el=$(`.foe[data-i="${e.i}"]`);el.classList.toggle('dead',e.hp<=0);el.classList.toggle('tgt',tg&&e.hp>0);
@@ -184,7 +211,7 @@ app.addEventListener('pointermove',e=>{
   if(!dr.mv){if(Math.hypot(dx,dy)<9)return;dr.mv=true;sel=dr.u;draw();dr.el.classList.add('drag');}
   const {w,H,h}=hs(),b=h.getBoundingClientRect();
   dr.el.style.transform=`translate(${e.clientX-b.left-w/2}px,${e.clientY-b.bottom+H*.55}px) scale(1.15)`;
-  const ci=c.hand.find(x=>x.u===dr.u);if(ci&&G.def(ci).target==='one'){const t=near(e.clientX);$$('.foe').forEach(f=>f.classList.toggle('tgt',t&&+f.dataset.i===t.i));}
+  const ci=c.hand.find(x=>x.u===dr.u);if(ci&&G.def(ci).target==='one'){const t=near(e.clientX);$$('.foe').forEach(f=>f.classList.toggle('tgt',t&&+f.dataset.i===t.i));if(t)showPv(dr.u,t.i);}else if(ci)showPv(dr.u,null);
 });
 function near(x){let b=null,bd=1e9;G.alive(c).forEach(e=>{const r=$(`.foe[data-i="${e.i}"]`).getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;b=e;}});return b;}
 function up(e){
@@ -192,7 +219,7 @@ function up(e){
   if(!c||busy){sel=null;return;}
   if(D.mv){const top=$('.hand').getBoundingClientRect().top;sel=null;if(e.type==='pointerup'&&e.clientY<top+10)tryPlay(D.u,near(e.clientX)?.i);else draw();return;}
   if(sel===D.u){const d=G.def(c.hand.find(x=>x.u===D.u));if(d.target==='one'&&G.alive(c).length>1)toast('المس العدو الذي تريده');else tryPlay(D.u,G.alive(c)[0]?.i);}
-  else{sel=D.u;sfx('card');draw();}
+  else{sel=D.u;sfx('card');draw();showPv(D.u,null);}
 }
 app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
 async function tryPlay(u,i){
@@ -211,7 +238,7 @@ async function events(){
   for(const v of L){const F=v.i!==undefined?$(`.foe[data-i="${v.i}"] .bd`):null,FF=F?.parentElement,me=$('.me');let w=70;
     switch(v.t){
       case'hit':if(v.n){pop(F,v.n,v.kind==='poison'?'#b9dc5f':v.kind==='echo'?'#f0b062':'#fff3dc');sfx(v.kind==='poison'?'poison':v.n>=18?'big':'hit');anim(FF,'hit',280);v.kind==='poison'?FX.bubbles(F):FX.slash(F,v.kind==='echo'?'#f0b062':v.kind==='thorns'?'#cbbf93':'#fff3dc',v.n>=18);if(v.n>=18){vib(25);FX.shake();}}else if(v.bl){pop(F,'صُدّت','#9ccfe0');sfx('block');}else w=0;w=w&&150;break;
-      case'die':{sfx('die');const id=c.en[v.i].id;AU.voice('death_'+DTH[id][0],.9,DTH[id][1]);w=240;break;}
+      case'die':{sfx('die');const id=c.en[v.i].id;AU.voice('death_'+DTH[id][0],.9,DTH[id][1]);w=240;if(G.E[id].boss&&!window.FAST){const fe=$(`.foe[data-i="${v.i}"]`);if(fe){fe.classList.add('bossd');$('.arena')?.classList.add('bquake');setTimeout(()=>sfx('die'),600);setTimeout(()=>{sfx('die');AU.voice('death_big',1,.6);},1300);if(meta.vib&&navigator.vibrate)try{navigator.vibrate([90,60,90,60,400])}catch(e){}w=2500;}}break;}
       case'poison':pop(F,`${I('poison')}${v.n}`,'#b9dc5f');sfx('poison');FX.bubbles(F);w=130;break;
       case'st':pop(F,`${I(v.s)}${v.n}`,v.s==='str'?'#ee7b63':'#cdb2ea');w=130;break;
       case'eblock':pop(F,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield(F);w=130;break;
@@ -234,7 +261,7 @@ async function ended(){
   const C0=c;await wait(750);if(c!==C0)return true;
   AU.set('none');if(c.over==='lose'){lose();return true;}
   const type=run.pend.k;sfx('win');
-  if(type==='boss'&&run.act>=(run.last??2)){win();return true;}
+  if(type==='boss'&&run.act>=(run.last??2)){if((run.last??2)>=3)await finale();win();return true;}
   c=null;run.pend={k:'reward',type,w:G.rewards(run,type)};save();reward();return true;
 }
 ACT.end=async()=>{
@@ -247,19 +274,19 @@ ACT.end=async()=>{
 };
 /* ---------- بعد القتال ---------- */
 function reward(){
-  const p=run.pend,w=p.w;w.cards.forEach(x=>see(x.id));AU.set('map',run.act);hint('rw','يمكنك تجاوز البطاقة. مجموعة صغيرة على ختم أو ختمين تُخرج صدى أكثر.');
+  const p=run.pend,w=p.w;w.cards.forEach(x=>see(x.id));if(!w.cnt&&!p.cd){w.cnt=1;w.cards.forEach(x=>cs(x.id,0));saveMeta();}AU.set('map',run.act);hint('rw','يمكنك تجاوز البطاقة. مجموعة صغيرة على ختم أو ختمين تُخرج صدى أكثر.');
   const boss=p.type==='boss';
   screen(`${topBar()}<div class="scroll" style="display:flex"><div class="cen" style="display:flex;flex-direction:column;margin:auto;width:100%"><h2>${boss?'سقط الزعيم':'انتصرت'}</h2><p>${w.gold} ذهبًا${w.healed?` و${w.healed} صحة`:''}</p>${w.relics.length&&!p.r?`${boss?'<p>اختر تميمة واحدة</p>':''}${w.relics.map(r=>relIt(r,'takeR')).join('')}`:''}${!p.cd?`<p>أضف بطاقة إلى مجموعتك</p><div class="pick">${w.cards.map((x,i)=>cardHTML(x,{at:`data-a="takeC" data-v="${i}" role="button" tabindex="0"`})).join('')}</div>`:''}<button class="btn ${p.cd?'red':'alt'}" data-a="rwdone">${p.cd&&(p.r||!w.relics.length)?'أكمل الطريق':'تجاوز وأكمل'}</button></div></div>`);
 }
 const relIt=(r,a,ex='')=>`<button class="it" data-a="${a}" data-v="${r}"><div class="im">${ART.relic(r)}</div><div style="flex:1"><b>${G.R[r].name}</b><span>${G.R[r].desc}</span></div>${ex}</button>`;
 ACT.takeR=v=>{G.gainRelic(run,v);run.pend.r=1;sfx('up');save();next1();};
-ACT.takeC=v=>{const x=run.pend.w.cards[v];run.deck.push(G.mk(x.id,x.up));run.pend.cd=1;sfx('up');save();next1();};
+ACT.takeC=v=>{const x=run.pend.w.cards[v];cs(x.id,1);saveMeta();run.deck.push(G.mk(x.id,x.up));run.pend.cd=1;sfx('up');save();next1();};
 function next1(){const p=run.pend;if(p.cd&&(p.r||!p.w.relics.length))ACT.rwdone();else reward();}
 ACT.rwdone=()=>{if(run.pend.type==='boss'){run.pend={k:'act'};save();actEnd();}else map();};
 function actEnd(){screen(`<div class="sm" style="color:var(--copper)">${ART.icon.boss}</div><h2>${G.ACTS[run.act+1].name}</h2><p>${['خلف المقابر ينزل الطريق إلى ماء أسود لا يتحرك.','فوق المستنقع قلعة، وفي أعلاها من يحمل الختم.','سقط حامله، لكن الختم لم ينكسر. انشقّت الأرض تحته وظهر درج ينزل إلى قلبه.'][run.act]}</p><p>تستعيد معظم صحتك المفقودة.</p><button class="btn red" data-a="nact">تقدّم</button>`,'cen');}
 ACT.nact=()=>{G.nextAct(run);run.path=[];map();};
-function lose(){sfx('lose');const e=c.en.find(x=>x.hp>0)||c.en[0];const r=run;store.del('bs_run');screen(`<img style="height:36%" src="img/atk_${e.id}.webp" alt=""><h2>انطفأ نورك</h2><p>أسقطك ${G.E[e.id].name} في ${G.ACTS[r.act].name}، بعد أن هزمت ${r.kills} من الأعداء.</p><button class="btn red" data-a="new">جولة جديدة</button><button class="btn alt" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
-function win(){meta.wins++;const l=run.level;if(l>=meta.maxLv&&meta.maxLv<5){meta.maxLv=l+1;meta.lv=meta.maxLv;}saveMeta();store.del('bs_run');screen(`<div class="sm" style="color:var(--blood)">${WAX}</div><h2>${(run.last??2)>=3?'انكسر الختم':'سقط حامل الختم'}</h2><p>${(run.last??2)>=3?'تحطّم الختم الأسود':'انتهت الجولة'}، وبقيت لك ${run.hp} صحة ومجموعة من ${run.deck.length} بطاقة.</p>${(run.last??2)>=3?'<p>ذاب الشمع الأسود وسكت الصوت الذي كان يناديك. ما كان مختومًا تحرّر، وأنت أول من يخرج من القلب حيًّا.</p>':(meta.wins===1?'<p>لكن الختم نفسه لم ينكسر. في جولتك القادمة ينفتح فصل رابع: قلب الختم.</p>':'')}${l<5?`<p>فُتح لك مستوى لعنة ${l+1}.</p>`:''}<button class="btn red" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
+function lose(){logRun('L');sfx('lose');const e=c.en.find(x=>x.hp>0)||c.en[0];const r=run;store.del('bs_run');screen(`<img style="height:36%" src="img/atk_${e.id}.webp" alt=""><h2>انطفأ نورك</h2><p>أسقطك ${G.E[e.id].name} في ${G.ACTS[r.act].name}، بعد أن هزمت ${r.kills} من الأعداء.</p><button class="btn red" data-a="new">جولة جديدة</button><button class="btn alt" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
+function win(){logRun('W');meta.wins++;const l=run.level;if(l>=meta.maxLv&&meta.maxLv<5){meta.maxLv=l+1;meta.lv=meta.maxLv;}saveMeta();store.del('bs_run');screen(`<div class="sm" style="color:var(--blood)">${WAX}</div>${(run.last??2)>=3?'<img class="wimg" src="img/end_dawn.webp" alt="">':''}<h2>${(run.last??2)>=3?'انكسر الختم':'سقط حامل الختم'}</h2><p>${(run.last??2)>=3?'تحطّم الختم الأسود':'انتهت الجولة'}، وبقيت لك ${run.hp} صحة ومجموعة من ${run.deck.length} بطاقة.</p>${(run.last??2)>=3?'<p>ذاب الشمع الأسود وسكت الصوت الذي كان يناديك. ما كان مختومًا تحرّر، وأنت أول من يخرج من القلب حيًّا.</p>':(meta.wins===1?'<p>لكن الختم نفسه لم ينكسر. في جولتك القادمة ينفتح فصل رابع: قلب الختم.</p>':'')}${l<5?`<p>فُتح لك مستوى لعنة ${l+1}.</p>`:''}<button class="btn red" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
 /* ---------- اختيار بطاقة ---------- */
 let pk=null;
 function pickCard(t,list,fn,back){pk={fn,list,s:null,back};overlay(`<h2>${t}</h2><div class="scroll"><div class="grid">${sorted(list).map(x=>cardHTML(x,{at:`data-a="pk" data-v="${x.u}"`})).join('')||'<p>لا توجد بطاقة مناسبة.</p>'}</div></div><div id="pv" style="display:flex;justify-content:center;gap:14px;align-items:center"></div><div class="row"><button class="btn red" data-a="pkok" disabled>${t}</button>${back?'<button class="btn alt" data-a="close">رجوع</button>':''}</div>`);}

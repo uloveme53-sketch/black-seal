@@ -67,7 +67,7 @@ const SF={
  lose:()=>{const k=KEY[act]||KEY[0];[4,3,1,0].forEach((d,i)=>ney(fq(k,d),T()+i*.55,.6,.11,sbus));tone(73,2.4,'sine',.2,55,.4);}};
 /* موسيقى مسجّلة: ثلاثة مقاطع تتبادل بتلاشٍ */
 const MUS=(()=>{const TR={},MV=.5;let want=null,cur=null,iv=null,blocked=false;
- const trackOf=m=>m==='boss'?'boss':(m==='fight'||m==='elite')?'fight':m==='none'?null:'map';
+ const trackOf=(m,a)=>m==='boss'?(a===3?'seal':'boss'):(m==='fight'||m==='elite')?(a===3?'heart':'fight'):m==='none'?null:'map';
  function el(k){if(!TR[k]){const a=new Audio('snd/mus_'+k+'.mp3');a.loop=true;a.preload='auto';a.volume=0;TR[k]=a;}return TR[k];}
  function step(){const tgt=meta.mus&&!document.hidden?want:null;let busy=false;if(tgt)el(tgt);
   for(const k in TR){const a=TR[k],goal=k===tgt?MV:0;if(a.volume<goal){a.volume=Math.min(goal,a.volume+.04);busy=true;}else if(a.volume>goal){a.volume=Math.max(0,a.volume-.05);busy=true;}
@@ -76,7 +76,7 @@ const MUS=(()=>{const TR={},MV=.5;let want=null,cur=null,iv=null,blocked=false;
   if(!busy||blocked){clearInterval(iv);iv=null;}}
  function kick(){if(!iv)iv=setInterval(step,60);}
  function hush(){for(const k in TR){TR[k].pause();TR[k].volume=0;}}
- return{set(m){want=trackOf(m);kick();},kick,hush,unblock(){blocked=false;kick();}};})();
+ return{set(m,a){want=trackOf(m,a);kick();},kick,hush,unblock(){blocked=false;kick();}};})();
 /* أصوات الوحوش المسجّلة */
 const VO={};
 function vo(n){if(!VO[n]){const a=new Audio('snd/sfx_'+n+'.mp3');a.preload='auto';a.preservesPitch=false;a.webkitPreservesPitch=false;VO[n]=a;}return VO[n];}
@@ -84,7 +84,7 @@ function voice(n,v=1,r=1){if(!meta.snd||document.hidden||window.FAST)return;try{
 document.addEventListener('pointerdown',()=>{if(meta.snd||meta.mus)boot();MUS.unblock();},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden)MUS.hush();else MUS.kick();});
 window.onHide=()=>{MUS.hush();for(const k in VO)VO[k].pause();if(ac)ac.suspend();};window.onShow=()=>{if(ac)ac.resume();MUS.kick();};
-return{boot,set(m,a=0){act=a;MUS.set(m);},refresh(){MUS.kick();},voice,pre(l){if(!window.FAST)l.forEach(vo);},
+return{boot,set(m,a=0){act=a;MUS.set(m,a);},refresh(){MUS.kick();},voice,pre(l){if(!window.FAST)l.forEach(vo);},
  sfx(k,a){if(meta.snd&&!document.hidden&&boot()&&SF[k])SF[k](a);},keys:Object.keys(SF),
  _t:{init,sched,go(m,a){mode=m;act=a;step=0;nextT=.05;mbus.gain.value=VOL;},next:()=>nextT,all:SF,ctx:c=>{ac=c;}}};
 })();

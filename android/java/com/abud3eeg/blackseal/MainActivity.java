@@ -46,7 +46,8 @@ public class MainActivity extends Activity {
     setContentView(w);
     w.loadUrl("file:///android_asset/index.html");
   }
-  class Bridge { @JavascriptInterface public void update(final String url) { startUpdate(url); } }
+  class Bridge { @JavascriptInterface public void update(final String url) { startUpdate(url); }
+    @JavascriptInterface public void copy(final String t) { runOnUiThread(new Runnable() { public void run() { try { android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); cm.setPrimaryClip(android.content.ClipData.newPlainText("blackseal", t)); } catch (Throwable e) {} } }); } }
   private void js(final String s) { runOnUiThread(new Runnable() { public void run() { try { w.evaluateJavascript(s, null); } catch (Throwable e) {} } }); }
   private static final String ACT_INSTALL = "com.abud3eeg.blackseal.INSTALL";
   /* ينزّل ملف التحديث داخل اللعبة ثم يسلّمه لمثبّت النظام */

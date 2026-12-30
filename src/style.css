@@ -222,3 +222,17 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .it .im.npc{width:58px;height:58px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--copper)}
 .nw{text-align:right}.nw h3{font:700 19px/1.6 Ruqaa;color:var(--copper);margin-top:10px}.nw ul{padding:0 20px 0 0;margin:6px 0}.nw li{font-size:15.5px;line-height:1.7;margin-bottom:8px;color:#d8dccb}
 .un{font-size:13.5px;color:var(--dim);margin:-4px 0 4px;text-align:center}
+
+/* v2.1 */
+.foe[data-pv]::after{content:attr(data-pv);position:absolute;z-index:6;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;direction:rtl;font:700 22px/1 Plex,sans-serif;color:#ffd9c9;background:rgba(120,24,24,.92);padding:7px 13px;border-radius:14px;box-shadow:0 0 0 2px #f08a70,0 4px 14px rgba(0,0,0,.6);pointer-events:none}
+.foe.pvk[data-pv]::after{background:rgba(20,16,12,.94);color:#ffe9a8;box-shadow:0 0 0 2px var(--copper),0 4px 14px rgba(0,0,0,.6)}
+.foe.bossd.dead{transition:opacity .7s 2.1s,transform 2.6s}.foe.bossd.dead .bd{animation:bdie 2.5s forwards}
+@keyframes bdie{0%{filter:brightness(3.4)}8%{filter:brightness(1);transform:translateX(-7px)}16%{transform:translateX(7px)}24%{filter:brightness(2.6);transform:translateX(-6px)}32%{filter:brightness(1);transform:translateX(6px)}44%{filter:brightness(3);transform:translateX(-4px) scale(1.04)}56%{filter:brightness(.9);transform:translateX(4px) scale(1.06)}70%{filter:brightness(4) saturate(0);transform:scale(1.1)}100%{filter:brightness(0) blur(7px);transform:scale(1.18,.7) translateY(30px)}}
+.arena.bquake{animation:bq 1.9s}@keyframes bq{0%,100%{transform:none}10%,30%,50%,70%{transform:translate(-4px,2px)}20%,40%,60%,80%{transform:translate(4px,-2px)}90%{transform:translate(-2px,1px)}}
+.finscr{padding:0!important}.fin{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#000}
+.fin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:finz 9s ease-out forwards}@keyframes finz{from{transform:scale(1.25)}to{transform:scale(1)}}
+.fin .ff{position:absolute;inset:0;background:#fff;animation:finf 1.8s ease-out forwards;pointer-events:none}@keyframes finf{0%{opacity:1}100%{opacity:0}}
+.fin .ft{position:relative;padding:60px 22px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88) 38%);text-align:center}.fin .ft p{font:700 21px/1.7 Ruqaa;color:#f3e6c0;opacity:0;animation:finp 1.2s forwards;margin:6px 0}.fin .ft p:nth-child(1){animation-delay:1.2s}.fin .ft p:nth-child(2){animation-delay:3.4s}.fin .ft p:nth-child(3){animation-delay:5.8s;font-size:30px;color:#ffd27a}@keyframes finp{to{opacity:1}}
+.fin .btn{position:relative;margin:0 22px 22px;opacity:0;animation:finp .8s 7s forwards}
+.wimg{height:34%;border-radius:4px 16px 4px 16px;box-shadow:0 0 0 2px var(--copper);margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.fin>img,.arena.bquake{animation:none}}
