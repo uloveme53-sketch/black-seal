@@ -241,7 +241,7 @@ const E={
  golem:{name:'حارس الحديد',hp:[172,182],elite:true,mv:[{b:20},{a:18,v:1},{a:26},{s:3,b:10}],seq:true},
  wisp:{name:'شبح الشمع',hp:[60,68],mv:[{a:8,t:2},{a:12,w:1},{v:2,b:10}]},
  husk:{name:'درع أجوف',hp:[88,96],mv:[{a:18},{b:16,s:2},{a:9,t:2}],seq:true},
- sentinel:{name:'رقيب الحجر',hp:[110,120],mv:[{b:18,s:2},{a:22},{a:10,t:2}],seq:true},
+ sentinel:{name:'رقيب الحجر',hp:[110,120],mv:[{b:18,s:1},{a:19},{a:8,t:2}],seq:true},
  warden:{name:'سجّان الختم',hp:[200,210],elite:true,mv:[{a:16,v:2},{b:18,s:3},{a:10,t:3},{a:32}],seq:true},
  seal:{name:'الختم الأسود',hp:[380,380],boss:true,lock:true,mv:[{a:18,j:1},{a:9,t:3},{s:3,b:24},{a:15,w:2,v:2},{h:25,b:12},{a:36}],seq:true},
  ghoul:{name:'غول القبور',hp:[30,36],mv:[{a:7},{a:4,t:2},{a:5,h:5}]},
@@ -271,6 +271,7 @@ const E={
 };
 /* v3.4: تخفيف الضربات المفاجئة التي ظهرت في إحصائيات اللاعب */
 E.ghost.mv=[{a:5,t:3},{w:1,v:1},{a:12}];E.stag.mv=[{a:11,v:1},{s:3,b:10},{a:6,t:3},{a:19}];E.king.hp=[118,118];E.king.mv=[{a:9,j:1},{a:5,t:3},{b:12,s:2},{a:16}];
+E.wisp.mv=[{a:7,t:2},{a:12,w:1},{v:1,b:10}];
 E.king.mech='skill';E.mother.mech='regen';E.hydra.mech='enrage';E.reaper.mech='enrage';E.bearer.mech='echo';E.queen.mech='thorns';
 const MECH={skill:'كلما لعبت بطاقة مهارة يأخذ درع 2.',regen:'إن مرّت جولة لم تخسر فيها صحة تستعيد 6.',enrage:'حين تنزل صحته إلى النصف تزداد قوته 2.',echo:'كل صدى تخرجه يعطيه درع 2.',thorns:'كل بطاقة هجوم تلعبها تردّ عليك ضرر 1.'};
 const ACTS=[
