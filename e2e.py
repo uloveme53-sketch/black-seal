@@ -22,7 +22,7 @@ with sync_playwright() as p:
         x=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5,has_touch=True,is_mobile=True);g=x.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)));g.goto('file:///home/claude/game/dist/index.html');return g
     g=pg();print('god',g.evaluate(BOT,{'n':12,'god':True}),g.er[:5]);print('normal',g.evaluate(BOT,{'n':25,'god':False}),g.er[:5])
     # لمس وسحب حقيقي
-    g=pg();g.evaluate("()=>{meta.tut2=true;ACT.start();run.act=1;run.floor=3;run.pend={k:'fight'};for(let i=0;i<80;i++){fight('fight');if(c.en.length===2&&c.hand.some(x=>x.id==='strike'))break}}");g.wait_for_timeout(400)
+    g=pg();g.evaluate("()=>{meta.tut2=true;meta.in={blood:1,bone:1,shadow:1,seer:1,mage:1};ACT.start();run.act=1;run.floor=3;run.pend={k:'fight'};for(let i=0;i<80;i++){fight('fight');if(c.en.length===2&&c.hand.some(x=>x.id==='strike'))break}}");g.wait_for_timeout(400)
     S=lambda n:g.screenshot(path='/home/claude/vid/'+n+'.png')
     S('t1');q=g.evaluate("()=>{const u=c.hand.find(x=>x.id==='strike').u,r=document.querySelector(`.card[data-u=\"${u}\"]`).getBoundingClientRect(),f=document.querySelector('.foe[data-i=\"1\"]').getBoundingClientRect();return{x:r.left+18,y:r.top+80,fx:f.left+f.width/2,fy:f.top+250,hp:c.en.map(e=>e.hp),n:c.hand.length}}")
     g.mouse.move(q['x'],q['y']);g.mouse.down();g.mouse.move(q['x']+20,q['y']-60,steps=4);g.mouse.move(q['fx'],q['fy'],steps=6);S('t2');g.mouse.up();g.wait_for_timeout(180);S('t3');g.wait_for_timeout(700)
@@ -33,6 +33,6 @@ with sync_playwright() as p:
     g.tap('[data-a=end]');g.wait_for_timeout(3500);print('turn',g.evaluate("()=>[c.turn,run.hp,busy]"))
     g.reload();g.wait_for_timeout(300);S('t4');g.tap('[data-a=cont]');g.wait_for_timeout(300);print('resumed',g.evaluate("()=>[!!c,run.pend]"),'back',g.evaluate("()=>[onBack(),!!document.querySelector('.ov'),onBack(),!!document.querySelector('.ov')]"),g.er)
     for n,(w,h) in {'v1':(320,568),'v2':(360,640),'v3':(412,915),'v4':(800,1100)}.items():
-        g=pg(w,h);g.evaluate("()=>{meta.tut2=true;ACT.start();run.relics=['skull'];run.act=2;run.floor=3;run.pend={k:'fight'};for(let i=0;i<60;i++){fight('fight');if(c.en.length===2)break}c.last='shadow';c.en[0].poison=4;c.block=5;draw()}");g.wait_for_timeout(600);S(n)
+        g=pg(w,h);g.evaluate("()=>{meta.tut2=true;meta.in={blood:1,bone:1,shadow:1,seer:1,mage:1};ACT.start();run.relics=['skull'];run.act=2;run.floor=3;run.pend={k:'fight'};for(let i=0;i<60;i++){fight('fight');if(c.en.length===2)break}c.last='shadow';c.en[0].poison=4;c.block=5;draw()}");g.wait_for_timeout(600);S(n)
         g.evaluate("()=>{c=null;run.pend={k:'reward',type:'boss',w:G.rewards(run,'boss')};reward()}");g.wait_for_timeout(200);S(n+'r');print(n,g.er)
     b.close()
