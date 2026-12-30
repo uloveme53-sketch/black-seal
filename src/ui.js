@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.11',REPO='uloveme53-sketch/black-seal';
+const VER='3.11.1',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.11':['القائمة الرئيسية بشكل جديد: حامل الختم في قاعته، عنوان كبير، وزر الجولة واضح وتحته البطاقات وطريقة اللعب والإعدادات.','الإعدادات صارت مفاتيح تشغيل مقسّمة إلى الصوت واللعب والمعلومات، وأزرار الجولة ثابتة تحت.','كل القوائم بأسلوب واحد: البطاقات، طريقة اللعب، المواهب، الإحصائيات، سجل التحديثات، وسجل القصة.','الأزرار والنوافذ والتنبيهات توحّدت مع أسلوب شاشة اختيار البطل.'],
+const NEWS={'3.11.1':['الضربات عليك صارت أوضح: رقم الخسارة أكبر، والوميض الأحمر أقوى.','بعد دور الأعداء يطلع لك سطر «خسرت كذا صحة هذا الدور»، عشان ما تنزل صحتك وأنت ما تدري.','تنبيه لما تنزل صحتك تحت الثلث.'],
+'3.11':['القائمة الرئيسية بشكل جديد: حامل الختم في قاعته، عنوان كبير، وزر الجولة واضح وتحته البطاقات وطريقة اللعب والإعدادات.','الإعدادات صارت مفاتيح تشغيل مقسّمة إلى الصوت واللعب والمعلومات، وأزرار الجولة ثابتة تحت.','كل القوائم بأسلوب واحد: البطاقات، طريقة اللعب، المواهب، الإحصائيات، سجل التحديثات، وسجل القصة.','الأزرار والنوافذ والتنبيهات توحّدت مع أسلوب شاشة اختيار البطل.'],
 '3.10.2':['مشاهد جديدة بنفس الأسلوب للأبطال الخمسة في شاشة الاختيار: السيّاف، ناسج السم، والعرّافة صار لهم مشاهد كاملة مثل عبايد والساحر.','صور الأبطال الصغيرة صارت من نفس المشاهد، وصورة عبايد داخل القتال تحدّثت لشكله الجديد.'],
 '3.10.1':['إصلاح السحب في شاشة اختيار البطل: كان يشتغل لاتجاه واحد ومن فوق صورة البطل فقط. الحين يشتغل يمين ويسار ومن أي مكان في الشاشة، حتى فوق الأزرار وصف الأبطال.','السحب صار يلقط أسرع: يبدّل البطل وإصبعك يتحرك، بدون ما تنتظر ترفعه.'],
 '3.10':['تحسينات شاشة اختيار البطل: شريحتان منفصلتان للختم والدور، وتوهج بلون البطل خلف اسمه.','صف الأبطال صار مثل مجموعة بطاقات متقاربة، والمختار أكبر وتحته خط ضوء.','زر التأكيد بتدرج وتوهج، وأسفل الشاشة يأخذ ألوان مشهد البطل.','غبار وشرر يتحرك فوق المشهد بلون كل بطل.','لوحة اللعنة والتحديات: اسم كل تحدٍّ فوق وصفه، وتوهج على المستوى المختار.'],
@@ -374,7 +375,7 @@ async function tryPlay(u,i){
   G.play(run,c,u,i);sfx('card');if(d.type==='atk')anim($('.plr'),'atk',520);draw();fly=null;$('.stamp')?.classList.add('thud');
   await events();if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('play',wE);}
 }
-function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),950);}
+function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(cls==='sumh'?0:Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),cls==='sumh'?2400:950);}
 function anim(el,k,ms){if(!el)return;el.classList.remove(k);el.offsetWidth;el.classList.add(k);setTimeout(()=>el.classList.remove(k),ms);}
 async function events(){
   const L=c.ev;c.ev=[];
@@ -387,7 +388,7 @@ async function events(){
       case'st':pop(F,`${I(v.s)}${v.n}`,v.s==='str'?'#ee7b63':'#cdb2ea');w=130;break;
       case'eblock':pop(F,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield(F);w=130;break;
       case'eheal':if(v.n)pop(F,`+${v.n}`,'#9bd08a');break;
-      case'phit':if(v.n){pop(me,`-${v.n}`,'#ff8d73');sfx('hurt');vib(40);anim(app,'hurt',450);anim($('.plr'),'hit',420);FX.slash(me,'#ff6a50',v.n>=14);FX.shake();}else if(v.bl){pop(me,'صُدّت','#9ccfe0');sfx('block');}w=190;break;
+      case'phit':if(v.n){pop(me,`-${v.n}`,'#ff6a50','ph');sfx('hurt');vib(40);anim(app,'hurt',450);anim($('.plr'),'hit',420);FX.slash(me,'#ff6a50',v.n>=14);FX.shake();}else if(v.bl){pop(me,'صُدّت','#9ccfe0');sfx('block');}w=190;break;
       case'block':pop(me,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield($('.me .mid'));w=110;break;
       case'heal':pop(me,`+${v.n}`,'#9bd08a');break;
       case'pst':pop(me,`${I(ART.icon[v.s]&&SN[v.s]?v.s:'power')}${v.n}`,v.bad?'#cdb2ea':'#f0b062');sfx(v.bad?'poison':'up');w=130;break;
@@ -412,9 +413,10 @@ ACT.end=async()=>{
   if(!c||busy||c.over)return;busy=true;sel=null;sfx('tap');const C0=c;TUT.hook('end');
   const pr=$$('.pile')[1]?.getBoundingClientRect();if(pr)fly={x:pr.left+pr.width/2,y:pr.top+pr.height/2,r:-40};$('.fight')?.classList.add('ft');
   G.endTurn(run,c);draw();fly=null;await events();await wait(240);
+  const H0=run.hp;
   for(const e of c.en){if(c!==C0)return;if(e.hp<=0)continue;G.enemyAct(run,c,e.i);const p=events();draw();await p;await wait(230);if(c!==C0)return;if(c.over)break;}
   if(c.over){await ended();return;}
-  G.endRound(run,c);$('.fight')?.classList.remove('ft');sfx('turn');const p=events();draw();await p;if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('turn');}
+  G.endRound(run,c);$('.fight')?.classList.remove('ft');sfx('turn');const p=events();draw();await p;if(c!==C0)return;busy=false;if(run.hp<H0&&!c.over&&!window.FAST){const L=H0-run.hp;pop($('.me'),`خسرت ${L} صحة هذا الدور`,'#ffb3a6','sumh');if(run.hp<=run.max*.3)toast(`<b>صحتك منخفضة: ${run.hp} من ${run.max}</b><br>الأعداء ضربوك ${L} في هذا الدور. العب بطاقات درع قبل ما تنهي دورك.`,3200);}if(!(await ended())){draw();TUT.hook('turn');}
 };
 /* ---------- بعد القتال ---------- */
 function reward(){

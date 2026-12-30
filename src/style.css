@@ -608,3 +608,7 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
   #tal .tl li {min-height:44px;padding:6px 0}
   #stats .nw .stat-hero {padding:7px 0}
 }
+.fl.ph{font-size:46px;text-shadow:0 0 18px #c0221c,0 3px 0 #000}
+.fl.sumh{font:700 17px/1.2 Tahoma,Plex,sans-serif;direction:rtl;background:#2a0f0ce6;padding:7px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #e0503c;animation:sumh 2.4s ease-out forwards;text-shadow:none}
+@keyframes sumh{0%{opacity:0;transform:translate(-50%,-10%)}10%,80%{opacity:1;transform:translate(-50%,-150%)}100%{opacity:0;transform:translate(-50%,-190%)}}
+.hurt:after{box-shadow:inset 0 0 110px 30px #d0241c;animation-duration:.6s}
