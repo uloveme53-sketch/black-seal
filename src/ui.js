@@ -1,0 +1,292 @@
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app'),wait=ms=>new Promise(r=>setTimeout(r,ms*(window.FAST?0.02:1)));
+const I=(k)=>`<span class="ico">${ART.icon[k]}</span>`;
+/* ---------- حفظ ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const meta=Object.assign({wins:0,runs:0,maxLv:0,lv:0,snd:true,mus:true,vib:true,seen:[],tut:false,best:''},store.get('bs_meta',{}));
+const saveMeta=()=>store.set('bs_meta',meta);
+let run=null,c=null,busy=false,sel=null,fly=null;
+const save=()=>store.set('bs_run',run);
+function see(id){if(!meta.seen.includes(id)){meta.seen.push(id);saveMeta();}}
+/* ---------- نص البطاقة ---------- */
+const TYPE={atk:'هجوم',skill:'مهارة',power:'قدرة دائمة',junk:'عبء'};
+function fxText(list,d,ctx){
+  const all=d.target==='all'?' للكل':'';
+  const dm=n=>{if(!ctx||!c)return`<b>${n}</b>`;let v=G.atkVal(c,n);if(ctx.e)v=G.onEnemy(ctx.e,v);return`<b class="${v>n?'up':v<n?'dn':''}">${v}</b>`;};
+  return list.map(([o,a,b])=>({dmg:()=>`ضرر ${dm(a)}${b?` × <b>${b}</b>`:''}${all}`,block:()=>`درع <b>${a}</b>`,poison:()=>`سمّ <b>${a}</b>${all}`,weak:()=>`وهن <b>${a}</b>${all}`,vuln:()=>`هشاشة <b>${a}</b>${all}`,str:()=>`قوة <b>${a}</b>`,thorns:()=>`شوك <b>${a}</b>`,draw:()=>`اسحب <b>${a}</b>`,energy:()=>`طاقة <b>+${a}</b>`,heal:()=>`استعد <b>${a}</b> صحة`,hurt:()=>`اخسر <b>${a}</b> صحة`,exe:()=>`ضرر ${dm(a)}</div><div>ضعفه على عدو تحت نصف صحته`,dmgs:()=>`ضرر ${dm(ctx&&c?a+c.str*(b-1):a)}</div><div>القوة تُحسب <b>${b}</b> مرات`,bhand:()=>`درع <b>${a}</b> لكل بطاقة في يدك`,dblk:()=>'ضاعف درعك',siph:()=>`استعد صحة بقدر سمّ العدو</div><div>بحد أقصى <b>${a}</b>`,slam:()=>ctx&&c?`ضرر يساوي درعك (${dm(c.block)})`:'ضرر يساوي درعك',burst:()=>`ضرر يساوي سمّ العدو × <b>${a}</b>`,cata:()=>`سمّ العدو × <b>${a}</b>`,
+   pw:()=>({blood:`صدى الدم أقوى بـ <b>${b}</b>`,shadow:`صدى الظل أقوى بـ <b>${b}</b>`,ossuary:`درع <b>${b}</b> نهاية كل دور`,ivory:'درعك لا يزول بين الأدوار',night:`سمّ <b>${b}</b> للكل كل دور`,black:'كل بطاقة بعد الأولى لها صدى'})[a]})[o]()).map(t=>`<div>${t}</div>`).join('');
+}
+const KW={poison:1,weak:1,vuln:1,str:1,block:1,thorns:1};
+function cardHTML(ci,o={}){
+  const d=G.def(ci),j=d.type==='junk';
+  let t=j?'<div>لا تُلعب</div>':fxText(d.fx,d,o.ctx);
+  if(d.echo)t+=`<div class="ek">صدى: ${fxText(d.echo,d,o.ctx).replace(/<\/?div>/g,'')}</div>`;
+  if(d.exhaust)t+='<div>تحترق بعد لعبها</div>';
+  return`<div class="card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${o.cls||''}" ${o.at||''}><div class="cf"><div class="pic"><img src="img/card_${ci.id}.webp" alt="" draggable="false"></div><div class="nm ${d.name.length>9?'lg':''}">${d.name}</div><div class="tx">${t}</div><div class="ty">${d.seal?ART.icon[d.seal]:''}${TYPE[d.type]}</div></div>${j?'':`<div class="wax">${WAX}<b>${d.cost}</b></div>`}<i class="gem"></i></div>`;
+}
+const WAX=`<svg viewBox="-24 -25 48 48">${ART.P.seal('currentColor','#fff3dc55')}</svg>`;
+/* ---------- إطار ---------- */
+const ACT={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){if(!b.dataset.q)sfx('tap');f(b.dataset.v,b,e);}});
+function screen(html,cls=''){sel=null;fly=null;TUT.clear();$$('#app>:not(#pt)').forEach(e=>e.remove());app.insertAdjacentHTML('beforeend',`<div class="scr ${cls}">${html}</div>`);document.body.className=run?'act'+run.act:'';}
+function topBar(){return`<div class="top"><span class="hp">${I('heal')} <bdi id="thp">${run.hp}/${run.max}</bdi></span><span class="gd">${I('shop')} ${run.gold}</span><span class="sp">${G.ACTS[run.act].name}</span><button data-a="deck" aria-label="مجموعتي">${ART.icon.deck}<i>${run.deck.length}</i></button><button data-a="menu" aria-label="القائمة">${ART.icon.menu}</button></div><div class="rel">${run.relics.map(r=>`<button data-a="relic" data-v="${r}" aria-label="${G.R[r].name}">${ART.relic(r)}</button>`).join('')}</div>`;}
+function hint(k,t){meta.hints=meta.hints||{};if(meta.hints[k]||window.FAST)return;const sc=$('.scr');setTimeout(()=>{if(sc.isConnected&&!TUT.on){meta.hints[k]=1;saveMeta();toast(t,5600);}},600);}
+let tt;function toast(t,ms=2600){$('.toast')?.remove();app.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${t}</div>`);clearTimeout(tt);tt=setTimeout(()=>$('.toast')?.remove(),ms);}
+function overlay(html,id=''){closeOv();app.insertAdjacentHTML('beforeend',`<div class="ov" id="${id}">${html}</div>`);}
+function closeOv(){$('.ov')?.remove();}
+ACT.close=closeOv;
+ACT.relic=v=>toast(`<b>${G.R[v].name}</b><br>${G.R[v].desc}`);
+ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="grid">${sorted(run.deck).map(x=>cardHTML(x)).join('')}</div></div><button class="btn" data-a="close">رجوع</button>`);
+const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
+ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
+/* ---------- التحديث من GitHub ---------- */
+const VER='1.4',REPO='uloveme53-sketch/black-seal';
+const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
+const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
+let upd=null;
+async function checkUpd(manual){
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store'});if(!r.ok)throw 0;
+    const j=await r.json(),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+    upd=a&&newer(j.tag_name,VER)?{v:String(j.tag_name).replace(/^v/,''),url:a.browser_download_url}:null;
+    if(manual)toast(upd?`النسخة ${upd.v} متاحة للتنزيل`:'أنت على آخر نسخة');
+    if($('#set'))ACT.set();else if($('.scr.home')&&!$('.ov')&&upd)home();
+  }catch(e){if(manual)toast('تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.',3600);}
+}
+ACT.upd=()=>checkUpd(true);
+ACT.getupd=()=>{if(upd)location.href=upd.url;};
+/* ---------- الرئيسية ---------- */
+function home(){
+  run=null;c=null;const s=store.get('bs_run',null);
+  AU.set('home');FX.mood('fly');
+  screen(`<div class="hero"><div class="scene">${FX.scene(0)}</div><img class="hb" src="img/mon_bearer.webp" alt=""></div><h1>الختم الأسود</h1>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}${s?'<button class="btn red" data-a="cont">أكمل الجولة</button>':''}<button class="btn ${s?'alt':'red'}" data-a="new">جولة جديدة</button><div class="row"><button class="btn alt" data-a="codex">البطاقات</button><button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="set">الإعدادات</button></div>`,'home');
+}
+ACT.home=home;
+ACT.cont=()=>{run=store.get('bs_run',null);if(!run)return home();G.fixUid(run);resume();};
+ACT.new=()=>{
+  const s=store.get('bs_run',null);
+  overlay(`<h2>جولة جديدة</h2>${s?'<p>بدء جولة جديدة يمسح الجولة المحفوظة.</p>':''}<p>كل فوز يفتح مستوى لعنة أصعب.</p><div class="scroll" style="display:flex;flex-direction:column;gap:9px">${Array.from({length:meta.maxLv+1},(_,i)=>`<button class="it ${i===Math.min(meta.lv,meta.maxLv)?'sel':''}" data-a="lv" data-v="${i}"><div><b>${i?'لعنة '+i:'بلا لعنة'}</b><span>${i?`صحة الأعداء +${i*8}% وضررهم +${i*6}%`:'الصعوبة الأساسية'}</span></div></button>`).join('')}</div><button class="btn red" data-a="start">ابدأ</button><button class="btn alt" data-a="close">رجوع</button>`);
+};
+ACT.lv=(v,b)=>{meta.lv=+v;saveMeta();$$('.it.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
+ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv));run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();map();};
+ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
+ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
+const setRow=(k,t)=>`<button class="it" data-a="tog" data-v="${k}"><div style="flex:1"><b>${t}</b></div><span>${meta[k]?'يعمل':'متوقف'}</span></button>`;
+ACT.set=()=>overlay(`<h2>الإعدادات</h2>${setRow('snd','المؤثرات الصوتية')}${setRow('mus','الموسيقى')}${setRow('vib','الاهتزاز')}<button class="it" data-a="upd"><div style="flex:1"><b>تحقق من التحديث</b></div><span>النسخة ${VER}</span></button>${upd?`<button class="btn" data-a="getupd">نزّل التحديث ${upd.v}</button>`:''}<p style="margin-top:8px">عدد مرات الفوز: ${meta.wins}، عدد الجولات: ${meta.runs}</p><div style="flex:1"></div>${run?'<button class="btn alt" data-a="help">طريقة اللعب</button><button class="btn alt" data-a="home">احفظ واخرج للرئيسية</button><button class="btn alt" data-a="quit">أنهِ الجولة</button>':''}<button class="btn" data-a="close">رجوع</button>`,'set');
+ACT.menu=()=>ACT.set();
+ACT.tog=v=>{meta[v]=!meta[v];saveMeta();AU.boot();AU.refresh();ACT.set();};
+ACT.quit=(v,b)=>{if(b.dataset.s){store.del('bs_run');home();}else{b.dataset.s=1;b.textContent='المس مرة ثانية لمسح الجولة نهائيًا';b.classList.add('red');b.classList.remove('alt');}};
+/* ---------- الخريطة ---------- */
+const NT={fight:'قتال',elite:'نخبة',boss:'زعيم',event:'حدث',shop:'متجر',rest:'راحة',chest:'صندوق'};
+function map(){
+  c=null;run.pend=null;save();AU.set('map',run.act);FX.mood(['ash','spore','ember'][run.act]);const W=100,op=G.options(run),X=n=>n.type==='boss'?50:14+n.x*24+((n.f*7+n.x*5)%5-2)*1.2,Y=f=>f===7?9:95-f*11.6;
+  let ln='',nd='';
+  run.map.forEach((row,f)=>row.forEach(n=>{const done=run.path?.includes(f+':'+n.x);
+    n.next.forEach(x=>{const m=run.map[f+1].find(k=>k.x===x)||run.map[f+1][0];const lit=done&&run.path.includes((f+1)+':'+m.x);ln+=`<line x1="${X(n)}%" y1="${Y(f)}%" x2="${X(m)}%" y2="${Y(f+1)}%" stroke="${lit?'var(--copper)':'var(--line)'}" stroke-width="${lit?3:2}" stroke-dasharray="${lit?'none':'2 7'}" stroke-linecap="round"/>`;});
+    const can=op.includes(n);nd+=`<button class="nd ${n.type} ${can?'can':''} ${done?'done':''}" style="left:${X(n)}%;top:${Y(f)}%" ${can?`data-a="go" data-v="${n.x}"`:'disabled'} aria-label="${NT[n.type]}">${ART.icon[n.type]}</button>`;}));
+  screen(`${topBar()}<div class="map"><div class="in" dir="ltr"><div class="scene ms">${FX.scene(run.act)}</div><svg class="ln">${ln}</svg>${nd}</div></div><div class="leg">${Object.keys(NT).map(k=>`<span>${I(k)} ${NT[k]}</span>`).join('')}</div>`);
+  const m=$('.map');m.scrollTop=run.floor<3?9999:0;hint('map','المس إحدى المحطات المضيئة لتختار طريقك. طريق النخبة أخطر وجائزته تميمة.');
+}
+ACT.go=v=>{
+  const n=G.options(run).find(k=>k.x==v);if(!n)return;
+  run.path=(run.floor<0?[]:run.path||[]);run.floor=n.f;run.lane=n.x;run.path.push(n.f+':'+n.x);
+  const p=run.pend={k:n.type};
+  if(p.k==='shop')p.stock=G.shopStock(run);
+  if(p.k==='event')p.ev=G.pickEvent(run);
+  if(p.k==='chest')p.relic=G.relicChoices(run,1)[0]||null;
+  save();resume();
+};
+function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.mood(['ash','spore','ember'][run.act]);
+  if(['fight','elite','boss'].includes(p.k))return fight(p.k);
+  ({shop,event:event_,rest,chest,reward,act:actEnd})[p.k]();}
+/* ---------- القتال ---------- */
+function fight(type){
+  busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','spore','ember'][run.act]);
+  screen(`${topBar()}<div class="arena"><div class="scene">${FX.scene(run.act)}</div>${c.en.map(e=>`<div class="foe ${IDLE[e.id]||''}" data-i="${e.i}" style="animation-delay:${e.i*160}ms"></div>`).join('')}</div><div class="me"></div><div class="hand" dir="ltr"></div><div class="foot"><button class="pile" data-a="pile" data-v="draw" aria-label="بطاقات السحب"></button><button class="btn" data-a="end" data-q="1">أنهِ الدور</button><button class="pile" data-a="pile" data-v="disc" aria-label="البطاقات الملعوبة"></button></div>`,'fight');
+  c.en.forEach(e=>{$(`.foe[data-i="${e.i}"]`).innerHTML=`<div class="intent"></div><div class="moon"></div><div class="bd"><img class="mi" src="img/mon_${e.id}.webp" alt="" draggable="false"><img class="ma" src="img/atk_${e.id}.webp" alt="" draggable="false"></div><div class="nm">${G.E[e.id].name}</div><div class="hpb"><i class="po"></i><i class="r"></i><b></b></div><div class="sts"></div>`;});
+  $('.hand').innerHTML='';draw();
+  AU.pre([...c.en.map(e=>e.id),...c.en.map(e=>'death_'+DTH[e.id][0])]);if(type!=='fight')setTimeout(()=>{if(c)AU.voice(c.en[0].id,.85,.9);},650);
+  if(type!=='fight')banner(type==='boss'?G.E[c.en[0].id].name:'عدو من النخبة');
+  if(!meta.tut2&&type==='fight')TUT.start();
+}
+const IDLE={ghost:'i-fl',bearer:'i-fl',tree:'i-sw',mother:'i-sw',witch:'i-sw',monk:'i-sw'};
+const DTH={crow:['beast',1.25],wolf:['beast',1],spider:['beast',1.15],stag:['beast',.82],garg:['beast',.9],skel:['undead',1],knight:['undead',.9],king:['big',1.05],ghost:['spirit',1],monk:['spirit',.9],witch:['spirit',1.15],digger:['big',1.2],tree:['big',.95],mother:['spirit',.8],hangman:['big',1.1],bearer:['big',.85]};
+function banner(t){app.insertAdjacentHTML('beforeend',`<div class="ban">${t}</div>`);const b=$$('.ban').pop();setTimeout(()=>b.remove(),1000);}
+const SN={poison:['سمّ','يخصم صحة كل دور ثم ينقص 1'],weak:['وهن','الهجوم أقل بمقدار 25%'],vuln:['هشاشة','الضرر المستلم أكثر بمقدار 50%'],str:['قوة','تزيد ضرر كل ضربة'],block:['درع','يمتص الضرر حتى الدور القادم'],thorns:['شوك','يؤذي من يضربك']};
+ACT.st=v=>toast(SN[v]?`<b>${SN[v][0]}</b><br>${SN[v][1]}`:`<b>قدرة دائمة</b><br>${fxText([['pw',v,c.pw[v]]],{}).replace(/<\/?div>/g,'')}`);
+const sts=o=>['block','poison','str','weak','vuln','thorns'].filter(k=>o[k]).map(k=>`<button class="st-${k}" data-a="st" data-v="${k}" data-q="1">${I(k)}${o[k]}</button>`).join('');
+function intent(e){const m=e.mv,o=[];
+  if(m.a)o.push(`<span class="a">${I('atk')}${G.foeHit(run,c,e)}${m.t?'×'+m.t:''}</span>`);if(m.b)o.push(`<span class="b">${I('block')}${m.b}</span>`);if(m.s)o.push(`<span class="s">${I('str')}${m.s}</span>`);if(m.w)o.push(`<span class="d">${I('weak')}${m.w}</span>`);if(m.v)o.push(`<span class="d">${I('vuln')}${m.v}</span>`);if(m.j)o.push(`<span class="d">${I('wound')}${m.j}</span>`);if(m.h)o.push(`<span class="h">${I('heal')}${m.h}</span>`);return o.join('');}
+ACT.intent=v=>{const e=c.en[v],m=e.mv,o=[];if(m.a)o.push(`يهجم بضرر ${G.foeHit(run,c,e)}${m.t?` × ${m.t}`:''}`);if(m.b)o.push(`يأخذ درع ${m.b}`);if(m.s)o.push(`يزيد قوته ${m.s}`);if(m.h)o.push(`يستعيد ${m.h} صحة`);if(m.w)o.push(`يصيبك بوهن ${m.w}`);if(m.v)o.push(`يصيبك بهشاشة ${m.v}`);if(m.j)o.push(`يضيف ${m.j===1?'جرحًا':'جرحين'} لبطاقاتك`);toast(`<b>${G.E[e.id].name}</b><br>${o.join('، ')}`);};
+function draw(){
+  if(!c||!$('.fight'))return;
+  $('#thp').textContent=`${run.hp}/${run.max}`;
+  const tg=sel!==null&&G.def(c.hand.find(x=>x.u===sel)||{id:'wound'}).target!=='self';
+  c.en.forEach(e=>{const el=$(`.foe[data-i="${e.i}"]`);el.classList.toggle('dead',e.hp<=0);el.classList.toggle('tgt',tg&&e.hp>0);
+    $('.intent',el).innerHTML=intent(e);
+    $('.po',el).style.transform=`scaleX(${e.hp/e.max})`;$('.r',el).style.transform=`scaleX(${Math.max(0,e.hp-e.poison)/e.max})`;$('.hpb b',el).textContent=`${e.hp}/${e.max}`;$('.sts',el).innerHTML=sts(e);});
+  const L=c.last,lk=c.locked;
+  $('.me').innerHTML=`<button class="stamp ${L?'on '+L:''}" data-a="seal" data-q="1" aria-label="آخر ختم"><div class="w">${WAX}</div>${L?`<div class="g">${ART.icon[L]}</div>`:''}<em>${lk?`${G.SEAL[lk]} مقفل`:L?'صدى '+G.echoVal(run,c,L):'لا ختم'}</em></button><div class="mid"><div class="hpb"><i class="r" style="transform:scaleX(${run.hp/run.max})"></i><b>${run.hp}/${run.max}</b></div><div class="sts">${sts(c)}${Object.keys(c.pw).map(k=>`<button class="st-power" data-a="st" data-v="${k}" data-q="1">${I('power')}${c.pw[k]>1?c.pw[k]:''}</button>`).join('')}</div></div><div class="enr ${c.energy?'':'no'}" aria-label="الطاقة ${c.energy} من ${c.maxE}">${ART.icon.fire}<b>${c.energy}</b></div>`;
+  const p=$$('.pile');p[0].innerHTML=I('deck')+c.draw.length;p[1].innerHTML='<span class="ico fx">'+ART.icon.deck+'</span>'+c.disc.length;
+  hand();
+}
+ACT.seal=()=>toast(c.locked?`حامل الختم أقفل ختم ${G.SEAL[c.locked]} هذا الدور، فلا صدى له.`:c.last?`آخر ختم: ${G.SEAL[c.last]}. العب بطاقة بنفس الختم ليخرج الصدى.`:'العب بطاقتين متتاليتين بنفس الختم ليخرج الصدى.');
+const hs=()=>{const h=$('.hand'),W=h.clientWidth,w=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')),n=c.hand.length;return{h,W,w,n,H:w*1.5};};
+function hand(){
+  const {h,W,w,n}=hs(),keep=new Set(c.hand.map(x=>x.u+''));
+  $$('.card',h).forEach(el=>{if(!keep.has(el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');el.classList.remove('drag');if(fly){const b=h.getBoundingClientRect();el.style.zIndex=90;el.style.transform=`translate(${fly.x-b.left-w/2}px,${fly.y-b.bottom+w*.22}px) scale(.3) rotate(${fly.r||0}deg)`;}setTimeout(()=>el.remove(),300);}});
+  const gap=Math.min(w+6,(W-w-40)/Math.max(1,n-1)),x0=(W-(gap*(n-1)+w))/2,al=G.alive(c),one=al.length===1?al[0]:null;
+  c.hand.forEach((ci,i)=>{
+    const d=G.def(ci),html=cardHTML(ci,{ctx:{e:d.target!=='self'?one:null}});let el=$(`.card[data-u="${ci.u}"]:not(.gone)`,h);
+    if(!el){h.insertAdjacentHTML('beforeend',html);el=h.lastElementChild;el.dataset.u=ci.u;el.style.transform=`translate(${W}px,60px) rotate(20deg)`;el.offsetWidth;sfx('draw');}
+    else{const t=document.createElement('div');t.innerHTML=html;if(el.dataset.h!==html){el.innerHTML=t.firstChild.innerHTML;}}
+    el.dataset.h=html;
+    const s=sel===ci.u,ok=G.canPlay(c,ci);
+    el.className=`card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${ok?'':'no'} ${ok&&G.willEcho(run,c,d)?'ec':''}`;
+    const k=n>1?(i/(n-1)-.5):0,x=x0+i*gap;
+    if(s){const S=1.65,cx=Math.max(w*S/2+8,Math.min(W-w*S/2-8,x+w/2))-w/2;el.style.transform=`translate(${cx}px,-14px) scale(${S})`;el.style.zIndex=50;}
+    else{el.style.transform=`translate(${x}px,${-6+Math.abs(k)*Math.abs(k)*26}px) rotate(${k*(n>4?9:5)}deg)`;el.style.zIndex=i+1;}
+  });
+  kw();
+}
+function kw(){$('.kw')?.remove();if(sel===null||!c||(dr&&dr.mv)||TUT.on)return;const ci=c.hand.find(x=>x.u===sel);if(!ci)return;const d=G.def(ci),ks=new Set();
+  [...d.fx,...(d.echo||[])].forEach(([o])=>{if(KW[o])ks.add(o);});
+  let h=[...ks].slice(0,3).map(k=>`<div>${I(k)} <b>${SN[k][0]}</b>: ${SN[k][1]}</div>`).join('');
+  if(d.exhaust)h+='<div><b>تحترق</b>: تخرج من هذا القتال بعد لعبها</div>';
+  if(d.type==='power')h+='<div><b>قدرة دائمة</b>: يبقى أثرها حتى نهاية القتال</div>';
+  if(d.seal)h+=`<div>${I(d.seal)} <b>ختم ${G.SEAL[d.seal]}</b>: ${c.locked===d.seal?'مقفل هذا الدور':G.willEcho(run,c,d)?'سيخرج صداه الآن':'صداه '+({blood:'ضرر',bone:'درع',shadow:'سمّ'})[d.seal]+' '+G.echoVal(run,c,d.seal)}</div>`;
+  if(d.cost<0)h='<div>بطاقة عبء: تزحم يدك ولا تُلعب</div>';
+  app.insertAdjacentHTML('beforeend',`<div class="kw">${h}</div>`);}
+/* سحب ولمس */
+let dr=null;
+app.addEventListener('pointerdown',e=>{
+  if(!c||busy||$('.ov'))return;const el=e.target.closest('.hand .card');
+  if(!el){const f=e.target.closest('.foe');if(f){const i=+f.dataset.i;if(sel!==null&&c.en[i].hp>0)tryPlay(sel,i);else if(e.target.closest('.intent')||e.target.closest('.bd'))ACT.intent(i);}else if(sel!==null&&!e.target.closest('button')){sel=null;draw();}return;}
+  const r=app.getBoundingClientRect();dr={u:+el.dataset.u,el,x:e.clientX,y:e.clientY,ox:r.left,mv:false,id:e.pointerId};
+});
+app.addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+  if(!dr.mv){if(Math.hypot(dx,dy)<9)return;dr.mv=true;sel=dr.u;draw();dr.el.classList.add('drag');}
+  const {w,H,h}=hs(),b=h.getBoundingClientRect();
+  dr.el.style.transform=`translate(${e.clientX-b.left-w/2}px,${e.clientY-b.bottom+H*.55}px) scale(1.15)`;
+  const ci=c.hand.find(x=>x.u===dr.u);if(ci&&G.def(ci).target==='one'){const t=near(e.clientX);$$('.foe').forEach(f=>f.classList.toggle('tgt',t&&+f.dataset.i===t.i));}
+});
+function near(x){let b=null,bd=1e9;G.alive(c).forEach(e=>{const r=$(`.foe[data-i="${e.i}"]`).getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;b=e;}});return b;}
+function up(e){
+  if(!dr||e.pointerId!==dr.id)return;const D=dr;dr=null;D.el.classList.remove('drag');
+  if(!c||busy){sel=null;return;}
+  if(D.mv){const top=$('.hand').getBoundingClientRect().top;sel=null;if(e.type==='pointerup'&&e.clientY<top+10)tryPlay(D.u,near(e.clientX)?.i);else draw();return;}
+  if(sel===D.u){const d=G.def(c.hand.find(x=>x.u===D.u));if(d.target==='one'&&G.alive(c).length>1)toast('المس العدو الذي تريده');else tryPlay(D.u,G.alive(c)[0]?.i);}
+  else{sel=D.u;sfx('card');draw();}
+}
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+async function tryPlay(u,i){
+  const ci=c.hand.find(x=>x.u===u);sel=null;if(!ci||busy){draw();return;}
+  const d=G.def(ci);
+  if(d.cost<0){toast('هذه البطاقة لا تُلعب');draw();return;}
+  if(!G.canPlay(c,ci)){toast('طاقتك لا تكفي');draw();return;}
+  busy=true;const C0=c,wE=G.willEcho(run,c,d),T=d.target==='one'?$(`.foe[data-i="${i}"] .bd`):d.target==='all'?$('.arena'):$('.me .mid');if(T){const q=T.getBoundingClientRect();fly={x:q.left+q.width/2,y:q.top+q.height/2};}
+  G.play(run,c,u,i);sfx('card');draw();fly=null;$('.stamp')?.classList.add('thud');
+  await events();if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('play',wE);}
+}
+function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),950);}
+function anim(el,k,ms){if(!el)return;el.classList.remove(k);el.offsetWidth;el.classList.add(k);setTimeout(()=>el.classList.remove(k),ms);}
+async function events(){
+  const L=c.ev;c.ev=[];
+  for(const v of L){const F=v.i!==undefined?$(`.foe[data-i="${v.i}"] .bd`):null,FF=F?.parentElement,me=$('.me');let w=70;
+    switch(v.t){
+      case'hit':if(v.n){pop(F,v.n,v.kind==='poison'?'#b9dc5f':v.kind==='echo'?'#f0b062':'#fff3dc');sfx(v.kind==='poison'?'poison':v.n>=18?'big':'hit');anim(FF,'hit',280);v.kind==='poison'?FX.bubbles(F):FX.slash(F,v.kind==='echo'?'#f0b062':v.kind==='thorns'?'#cbbf93':'#fff3dc',v.n>=18);if(v.n>=18){vib(25);FX.shake();}}else if(v.bl){pop(F,'صُدّت','#9ccfe0');sfx('block');}else w=0;w=w&&150;break;
+      case'die':{sfx('die');const id=c.en[v.i].id;AU.voice('death_'+DTH[id][0],.9,DTH[id][1]);w=240;break;}
+      case'poison':pop(F,`${I('poison')}${v.n}`,'#b9dc5f');sfx('poison');FX.bubbles(F);w=130;break;
+      case'st':pop(F,`${I(v.s)}${v.n}`,v.s==='str'?'#ee7b63':'#cdb2ea');w=130;break;
+      case'eblock':pop(F,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield(F);w=130;break;
+      case'eheal':if(v.n)pop(F,`+${v.n}`,'#9bd08a');break;
+      case'phit':if(v.n){pop(me,`-${v.n}`,'#ff8d73');sfx('hurt');vib(40);anim(app,'hurt',450);FX.slash(me,'#ff6a50',v.n>=14);FX.shake();}else if(v.bl){pop(me,'صُدّت','#9ccfe0');sfx('block');}w=190;break;
+      case'block':pop(me,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield($('.me .mid'));w=110;break;
+      case'heal':pop(me,`+${v.n}`,'#9bd08a');break;
+      case'pst':pop(me,`${I(ART.icon[v.s]&&SN[v.s]?v.s:'power')}${v.n}`,v.bad?'#cdb2ea':'#f0b062');sfx(v.bad?'poison':'up');w=130;break;
+      case'echo':pop($('.stamp'),'صدى',0,'echo');sfx('echo',v.seal);FX.ring($('.stamp'),v.seal);vib(15);w=170;break;
+      case'wound':toast(v.n===1?'دخل جرح إلى بطاقاتك':'دخل جرحان إلى بطاقاتك');break;
+      case'act':{const e=c.en[v.i],at=!!e.mv.a;anim(FF,at?'atk':'cast',at?620:520);AU.voice(e.id,at?.9:.5,at?.95+Math.random()*.1:1.3);w=at?300:280;break;}
+      case'energy':sfx('up');w=40;break;
+      default:w=0;
+    }
+    if(w)await wait(w);
+  }
+}
+async function ended(){
+  if(!c||!c.over)return false;busy=true;draw();
+  const C0=c;await wait(750);if(c!==C0)return true;
+  AU.set('none');if(c.over==='lose'){lose();return true;}
+  const type=run.pend.k;sfx('win');
+  if(type==='boss'&&run.act===G.ACTS.length-1){win();return true;}
+  c=null;run.pend={k:'reward',type,w:G.rewards(run,type)};save();reward();return true;
+}
+ACT.end=async()=>{
+  if(!c||busy||c.over)return;busy=true;sel=null;sfx('tap');const C0=c;TUT.hook('end');
+  const pr=$$('.pile')[1]?.getBoundingClientRect();if(pr)fly={x:pr.left+pr.width/2,y:pr.top+pr.height/2,r:-40};$('.fight')?.classList.add('ft');
+  G.endTurn(run,c);draw();fly=null;await events();await wait(240);
+  for(const e of c.en){if(c!==C0)return;if(e.hp<=0)continue;G.enemyAct(run,c,e.i);const p=events();draw();await p;await wait(230);if(c!==C0)return;if(c.over)break;}
+  if(c.over){await ended();return;}
+  G.endRound(run,c);$('.fight')?.classList.remove('ft');sfx('turn');const p=events();draw();await p;if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('turn');}
+};
+/* ---------- بعد القتال ---------- */
+function reward(){
+  const p=run.pend,w=p.w;w.cards.forEach(x=>see(x.id));AU.set('map',run.act);hint('rw','يمكنك تجاوز البطاقة. مجموعة صغيرة على ختم أو ختمين تُخرج صدى أكثر.');
+  const boss=p.type==='boss';
+  screen(`${topBar()}<div class="scroll" style="display:flex"><div class="cen" style="display:flex;flex-direction:column;margin:auto;width:100%"><h2>${boss?'سقط الزعيم':'انتصرت'}</h2><p>${w.gold} ذهبًا${w.healed?` و${w.healed} صحة`:''}</p>${w.relics.length&&!p.r?`${boss?'<p>اختر تميمة واحدة</p>':''}${w.relics.map(r=>relIt(r,'takeR')).join('')}`:''}${!p.cd?`<p>أضف بطاقة إلى مجموعتك</p><div class="pick">${w.cards.map((x,i)=>cardHTML(x,{at:`data-a="takeC" data-v="${i}" role="button" tabindex="0"`})).join('')}</div>`:''}<button class="btn ${p.cd?'red':'alt'}" data-a="rwdone">${p.cd&&(p.r||!w.relics.length)?'أكمل الطريق':'تجاوز وأكمل'}</button></div></div>`);
+}
+const relIt=(r,a,ex='')=>`<button class="it" data-a="${a}" data-v="${r}"><div class="im">${ART.relic(r)}</div><div style="flex:1"><b>${G.R[r].name}</b><span>${G.R[r].desc}</span></div>${ex}</button>`;
+ACT.takeR=v=>{G.gainRelic(run,v);run.pend.r=1;sfx('up');save();next1();};
+ACT.takeC=v=>{const x=run.pend.w.cards[v];run.deck.push(G.mk(x.id,x.up));run.pend.cd=1;sfx('up');save();next1();};
+function next1(){const p=run.pend;if(p.cd&&(p.r||!p.w.relics.length))ACT.rwdone();else reward();}
+ACT.rwdone=()=>{if(run.pend.type==='boss'){run.pend={k:'act'};save();actEnd();}else map();};
+function actEnd(){screen(`<div class="sm" style="color:var(--copper)">${ART.icon.boss}</div><h2>${G.ACTS[run.act+1].name}</h2><p>${['خلف المقابر ينزل الطريق إلى ماء أسود لا يتحرك.','فوق المستنقع قلعة، وفي أعلاها من يحمل الختم.'][run.act]}</p><p>تستعيد معظم صحتك المفقودة.</p><button class="btn red" data-a="nact">تقدّم</button>`,'cen');}
+ACT.nact=()=>{G.nextAct(run);run.path=[];map();};
+function lose(){sfx('lose');const e=c.en.find(x=>x.hp>0)||c.en[0];const r=run;store.del('bs_run');screen(`<img style="height:36%" src="img/atk_${e.id}.webp" alt=""><h2>انطفأ نورك</h2><p>أسقطك ${G.E[e.id].name} في ${G.ACTS[r.act].name}، بعد أن هزمت ${r.kills} من الأعداء.</p><button class="btn red" data-a="new">جولة جديدة</button><button class="btn alt" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
+function win(){meta.wins++;const l=run.level;if(l>=meta.maxLv&&meta.maxLv<5){meta.maxLv=l+1;meta.lv=meta.maxLv;}saveMeta();store.del('bs_run');screen(`<div class="sm" style="color:var(--blood)">${WAX}</div><h2>انكسر الختم</h2><p>سقط حامل الختم، وبقيت لك ${run.hp} صحة ومجموعة من ${run.deck.length} بطاقة.</p>${l<5?`<p>فُتح لك مستوى لعنة ${l+1}.</p>`:''}<button class="btn red" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
+/* ---------- اختيار بطاقة ---------- */
+let pk=null;
+function pickCard(t,list,fn,back){pk={fn,list,s:null,back};overlay(`<h2>${t}</h2><div class="scroll"><div class="grid">${sorted(list).map(x=>cardHTML(x,{at:`data-a="pk" data-v="${x.u}"`})).join('')||'<p>لا توجد بطاقة مناسبة.</p>'}</div></div><div id="pv" style="display:flex;justify-content:center;gap:14px;align-items:center"></div><div class="row"><button class="btn red" data-a="pkok" disabled>${t}</button>${back?'<button class="btn alt" data-a="close">رجوع</button>':''}</div>`);}
+ACT.pk=(v,b)=>{pk.s=+v;$$('.ov .card.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('[data-a=pkok]').disabled=false;const x=pk.list.find(k=>k.u==v);if(pk.up)$('#pv').innerHTML=cardHTML(x)+'<b>تصبح</b>'+cardHTML({id:x.id,up:true});};
+ACT.pkok=()=>{const x=pk.list.find(k=>k.u===pk.s);if(!x)return;closeOv();sfx('up');const f=pk.fn;pk=null;f(x);};
+function upgradePick(done,back){pickCard('طوّر بطاقة',run.deck.filter(G.canUp),x=>{x.up=true;done();},back);pk.up=true;}
+const delCard=x=>{run.deck=run.deck.filter(k=>k.u!==x.u);};
+/* ---------- أماكن ---------- */
+function rest(){hint('rest','استرح إن كانت صحتك منخفضة قبل الزعيم، وإلا فطوّر أكثر بطاقة تلعبها.');const h=Math.ceil(run.max*.3);screen(`${topBar()}<div class="scr cen" style="position:relative;flex:1"><div class="sm" style="color:#e9a13b">${ART.icon.rest}</div><h2>نار صغيرة</h2><button class="it" data-a="rheal"><div class="im" style="color:#e88a76">${ART.icon.heal}</div><div><b>استرح</b><span>تستعيد ${Math.min(h,run.max-run.hp)} صحة</span></div></button><button class="it" data-a="rup" ${run.deck.some(G.canUp)?'':'disabled'}><div class="im" style="color:var(--copper)">${ART.icon.str}</div><div><b>اشحذ بطاقة</b><span>تختار بطاقة وتطوّرها</span></div></button></div>`);}
+ACT.rheal=()=>{G.heal(run,Math.ceil(run.max*.3));sfx('up');map();};
+ACT.rup=()=>upgradePick(map,true);
+function chest(){const r=run.pend.relic;if(!r){run.gold+=60;return map();}screen(`${topBar()}<div class="scr cen" style="position:relative;flex:1"><div class="sm" style="color:var(--copper)">${ART.icon.chest}</div><h2>صندوق قديم</h2>${relIt(r,'ctake')}<button class="btn alt" data-a="tomap">اتركه</button></div>`);}
+ACT.ctake=v=>{G.gainRelic(run,v);sfx('up');map();};ACT.tomap=map;
+function shop(){hint('shop','حرق بطاقة ضعيفة يقوّي مجموعتك بقدر شراء بطاقة قوية.');const s=run.pend.stock;s.cards.forEach(x=>see(x.c.id));const pr=(p)=>`<div class="pr ${p>run.gold?'no':''}">${p} ذهب</div>`;const st=$('.scroll')?.scrollTop||0;
+  screen(`${topBar()}<h2 style="text-align:center">بائع بلا وجه</h2><div class="scroll"><div class="pick" style="padding:14px 0 18px">${s.cards.map((x,i)=>`<div class="${x.sold?'sold':''}">${cardHTML(x.c,{at:`data-a="buyC" data-v="${i}"`})}${pr(x.price)}</div>`).join('')}</div><div style="display:flex;flex-direction:column;gap:9px">${s.relics.map(x=>`<div class="${x.sold?'sold':''}">${relIt(x.id,'buyR',pr(x.price))}</div>`).join('')}<button class="it" data-a="buyX" ${s.rm||run.gold<s.remove?'disabled':''}><div class="im" style="color:#e88a76">${ART.icon.fire}</div><div style="flex:1"><b>احرق بطاقة</b><span>تختار بطاقة وتحذفها من مجموعتك</span></div>${pr(s.remove)}</button></div></div><button class="btn" data-a="tomap" style="margin-top:12px">غادر</button>`);$('.scroll').scrollTop=st;}
+const pay=p=>{if(run.gold<p){toast('ذهبك لا يكفي');return false;}run.gold-=p;sfx('coin');return true;};
+ACT.buyC=v=>{const x=run.pend.stock.cards[v];if(x.sold||!pay(x.price))return;x.sold=1;run.deck.push(G.mk(x.c.id,x.c.up));save();shop();};
+ACT.buyR=v=>{const x=run.pend.stock.relics.find(k=>k.id===v);if(x.sold||!pay(x.price))return;x.sold=1;G.gainRelic(run,v);save();shop();};
+ACT.buyX=()=>pickCard('احرق بطاقة',run.deck,x=>{const s=run.pend.stock;if(!pay(s.remove))return;delCard(x);run.removes++;s.rm=1;save();shop();},true);
+function event_(){const E=G.EVENTS[run.pend.ev];if(run.pend.pick)return evPick(run.pend.pick);
+  const art={altar:'blood',well:'event',grave:'elite',smith:'atk',hermit:'rest',mirror:'event'}[run.pend.ev];
+  screen(`${topBar()}<div class="scr cen" style="position:relative;flex:1"><div class="sm" style="color:var(--moon)">${ART.icon[art]}</div><h2>${E.name}</h2><p>${E.text}</p>${E.ch.map((x,i)=>`<button class="it" data-a="ev" data-v="${i}" ${x.need&&run.gold<x.need?'disabled':''}><div><b>${x.l}</b><span>${x.d}</span></div></button>`).join('')}</div>`);}
+function evHurt(n){run.hp=Math.max(1,run.hp-n);sfx('hurt');}
+function evPick(k){run.pend.pick=k;save();if(!$('.top'))screen(topBar());
+  if(k==='upgrade')upgradePick(map,false);
+  if(k==='remove')pickCard('اتركها عنده',run.deck,x=>{delCard(x);map();},false);
+  if(k==='copy')pickCard('انسخ بطاقة',run.deck,x=>{run.deck.push(G.mk(x.id,x.up));map();},false);
+  if(k==='rare'){if(!run.pend.opts){run.pend.opts=G.shuf(run,G.POOL.filter(i=>G.C[i].rar==='rare')).slice(0,3).map(i=>G.mk(i));save();}run.pend.opts.forEach(x=>see(x.id));pickCard('خذ بطاقة',run.pend.opts,x=>{run.deck.push(G.mk(x.id));map();},false);}
+  if(!$('.ov [data-a=pk]')){closeOv();map();}}
+ACT.ev=v=>{const f=G.EVENTS[run.pend.ev].ch[v].fx;
+  switch(f){
+    case'altar':{evHurt(9);const r=G.relicChoices(run,1)[0];if(r){G.gainRelic(run,r);map();toast(`<b>${G.R[r].name}</b><br>${G.R[r].desc}`);return;}break;}
+    case'wellpay':run.gold-=40;G.heal(run,28);sfx('up');break;
+    case'welldrink':run.max+=6;run.hp+=6;evHurt(6);break;
+    case'grave':run.gold+=80;run.deck.push(G.mk('curse'));sfx('coin');break;
+    case'bury':G.heal(run,10);sfx('up');break;
+    case'up2':{evHurt(8);const n=G.shuf(run,run.deck.filter(G.canUp)).slice(0,2);n.forEach(x=>x.up=true);map();if(n.length)toast('تطوّرت: '+n.map(x=>G.C[x.id].name).join('، '));return;}
+    case'rare':evHurt(10);return evPick(f);
+    case'upgrade':case'remove':case'copy':return evPick(f);
+    case'gold35':run.gold+=35;sfx('coin');break;
+  }
+  map();};
+/* زر الرجوع في الأندرويد: يرجع true إذا اللعبة تعاملت معه */
+window.onBack=()=>{if($('.ov')){if($('.ov [data-a=close]'))closeOv();return true;}if(sel!==null){sel=null;draw();return true;}if(run){ACT.set();return true;}return false;};
+window.addEventListener('resize',()=>{if(c)hand();});

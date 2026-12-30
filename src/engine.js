@@ -1,0 +1,370 @@
+(function(root){
+'use strict';
+/* ---------- البطاقات ---------- */
+// op: dmg n [times] | block | poison | weak | vuln | str | draw | energy | heal | hurt | thorns | slam | burst x | cata x | pw name n
+const C={};
+function card(id,name,seal,type,rar,cost,target,fx,up,extra){C[id]=Object.assign({id,name,seal,type,rar,cost,target,fx,up},extra||{});}
+const B='blood',N='bone',S='shadow';
+card('strike','طعنة',B,'atk','start',1,'one',[['dmg',6]],{fx:[['dmg',9]]});
+card('guard','صدّ',N,'skill','start',1,'self',[['block',5]],{fx:[['block',8]]});
+card('whisper','همسة سمّ',S,'skill','start',1,'one',[['poison',4]],{fx:[['poison',6]]});
+card('crack','شقّ العظم',N,'atk','start',2,'one',[['dmg',9],['vuln',2]],{fx:[['dmg',12],['vuln',3]]});
+// دم
+card('harvest','حصاد',B,'atk','common',1,'all',[['dmg',7]],{fx:[['dmg',10]]});
+card('fangs','نابان',B,'atk','common',1,'one',[['dmg',4,2]],{fx:[['dmg',6,2]]});
+card('bleed','فصد',B,'skill','common',0,'self',[['hurt',3],['energy',2]],{fx:[['hurt',3],['energy',2],['draw',1]]},{exhaust:true});
+card('lunge','انقضاض',B,'atk','common',1,'one',[['dmg',7]],{fx:[['dmg',9]],echo:[['dmg',8]]},{echo:[['dmg',5]]});
+card('hook','خطّاف',B,'atk','common',1,'one',[['dmg',6],['vuln',1]],{fx:[['dmg',8],['vuln',2]]});
+card('hilt','مقبض السيف',B,'atk','common',1,'one',[['dmg',7],['draw',1]],{fx:[['dmg',10],['draw',1]]});
+card('sip','رشفة',B,'atk','uncommon',2,'one',[['dmg',11],['heal',4]],{fx:[['dmg',15],['heal',6]]},{exhaust:true});
+card('frenzy','هياج',B,'atk','uncommon',1,'one',[['dmg',3,3]],{fx:[['dmg',3,4]]});
+card('oath','عهد الدم',B,'power','uncommon',1,'self',[['str',2]],{fx:[['str',3]]});
+card('butcher','جزّار',B,'atk','uncommon',2,'one',[['dmg',17]],{fx:[['dmg',23]]});
+card('massacre','مذبحة',B,'atk','uncommon',2,'all',[['dmg',11]],{fx:[['dmg',15]]},{echo:[['vuln',1]]});
+card('scythe','منجل الموت',B,'atk','rare',2,'all',[['dmg',10],['heal',6]],{fx:[['dmg',14],['heal',8]]},{exhaust:true});
+card('verdict','حكم الجلّاد',B,'atk','rare',3,'one',[['dmg',32]],{fx:[['dmg',42]]});
+card('bloodmoon','قمر الدم',B,'power','rare',1,'self',[['pw','blood',4]],{fx:[['pw','blood',6]]});
+// عظم
+card('wall','جدار العظام',N,'skill','common',2,'self',[['block',13]],{fx:[['block',18]]});
+card('ram','نطحة',N,'atk','common',1,'one',[['dmg',5],['block',5]],{fx:[['dmg',7],['block',7]]});
+card('splint','جبيرة',N,'skill','common',1,'self',[['block',7]],{fx:[['block',10]]},{echo:[['draw',1]]});
+card('brace','تحصّن',N,'skill','common',0,'self',[['block',4]],{fx:[['block',7]]});
+card('cage','قفص الشوك',N,'power','uncommon',1,'self',[['thorns',3]],{fx:[['thorns',5]]});
+card('crush','سحق',N,'atk','uncommon',1,'one',[['slam']],{cost:0});
+card('marrow','نخاع',N,'skill','uncommon',1,'self',[['block',6],['draw',2]],{fx:[['block',9],['draw',2]]},{exhaust:true});
+card('bury','دفن',N,'skill','uncommon',1,'one',[['block',9],['weak',1]],{fx:[['block',12],['weak',2]]});
+card('ossuary','مدفن',N,'power','uncommon',1,'self',[['pw','ossuary',4]],{fx:[['pw','ossuary',6]]});
+card('fort','حصن الموتى',N,'skill','rare',2,'self',[['block',25]],{fx:[['block',33]]},{exhaust:true});
+card('ivory','جلد العاج',N,'power','rare',3,'self',[['pw','ivory',1]],{cost:2});
+card('rib','ضلع العملاق',N,'atk','rare',2,'one',[['dmg',13],['block',13]],{fx:[['dmg',17],['block',17]]});
+// ظل
+card('dart','شوكة مسمومة',S,'atk','common',0,'one',[['dmg',3],['poison',2]],{fx:[['dmg',4],['poison',3]]});
+card('fog','ضباب',S,'skill','common',1,'all',[['weak',1],['block',6]],{fx:[['weak',2],['block',8]]});
+card('creep','زحف',S,'skill','common',1,'one',[['poison',4]],{fx:[['poison',5]],echo:[['poison',4]]},{echo:[['poison',3]]});
+card('plot','مكيدة',S,'skill','common',1,'self',[['draw',3]],{fx:[['draw',4]]});
+card('plague','وباء',S,'skill','uncommon',2,'all',[['poison',6]],{fx:[['poison',9]]});
+card('raven','عين الغراب',S,'skill','uncommon',0,'self',[['draw',2]],{fx:[['draw',3]]});
+card('burst','تفجّر',S,'atk','uncommon',1,'one',[['burst',2]],{cost:0});
+card('brew','تخمير',S,'skill','uncommon',1,'one',[['cata',2]],{fx:[['cata',3]]},{exhaust:true});
+card('cloak','عباءة الليل',S,'skill','uncommon',1,'all',[['block',7],['poison',2]],{fx:[['block',9],['poison',3]]});
+card('venom','سمّ قديم',S,'power','uncommon',1,'self',[['pw','shadow',2]],{fx:[['pw','shadow',3]]});
+card('night','ليل لا ينتهي',S,'power','rare',1,'self',[['pw','night',2]],{fx:[['pw','night',3]]});
+card('pact','عهد الظل',S,'skill','rare',0,'self',[['hurt',4],['draw',3],['energy',1]],{fx:[['hurt',2],['draw',4],['energy',1]]},{exhaust:true});
+card('blackseal','الختم الأسود',S,'power','rare',3,'self',[['pw','black',1]],{cost:2});
+// v1.3: بطاقات جديدة
+card('cleave','شطر',B,'atk','common',1,'all',[['dmg',5]],{fx:[['dmg',8]]},{echo:[['dmg',3]]});
+card('execute','إجهاز',B,'atk','uncommon',2,'one',[['exe',10]],{fx:[['exe',14]]});
+card('warcry','صرخة حرب',B,'skill','common',0,'self',[['str',1],['draw',1]],{fx:[['str',2],['draw',1]]},{exhaust:true});
+card('heavy','نصل ثقيل',B,'atk','uncommon',2,'one',[['dmgs',12,3]],{fx:[['dmgs',14,4]]});
+card('price','ثمن الدم',B,'atk','common',0,'one',[['hurt',2],['dmg',9]],{fx:[['hurt',2],['dmg',13]]});
+card('rampage','اجتياح',B,'atk','uncommon',1,'one',[['dmg',5,2]],{fx:[['dmg',7,2]]},{echo:[['dmg',5]]});
+card('seeker','قاصد القلب',B,'atk','rare',1,'one',[['dmg',9],['vuln',2],['draw',1]],{fx:[['dmg',12],['vuln',3],['draw',1]]});
+card('spiked','ترس مسنّن',N,'skill','common',1,'self',[['block',6],['thorns',1]],{fx:[['block',8],['thorns',2]]});
+card('bonemeal','رميم',N,'skill','common',1,'self',[['block',5],['heal',2]],{fx:[['block',7],['heal',3]]});
+card('swall','صفّ الدروع',N,'skill','uncommon',2,'self',[['bhand',3]],{fx:[['bhand',4]]});
+card('bash','دفعة الترس',N,'atk','common',1,'one',[['dmg',6],['weak',1]],{fx:[['dmg',8],['weak',2]]});
+card('reinforce','تدعيم',N,'skill','rare',1,'self',[['dblk']],{cost:0},{exhaust:true});
+card('tomb','ضريح',N,'power','uncommon',2,'self',[['thorns',2],['pw','ossuary',3]],{fx:[['thorns',3],['pw','ossuary',4]]});
+card('bstorm','عاصفة عظام',N,'atk','rare',2,'all',[['slam']],{cost:1});
+card('needle','إبرة',S,'atk','common',1,'one',[['dmg',5],['poison',3]],{fx:[['dmg',7],['poison',4]]});
+card('miasma','عفن',S,'skill','common',1,'all',[['poison',3]],{fx:[['poison',4]]},{echo:[['weak',1]]});
+card('sstep','خطوة ظل',S,'skill','common',0,'self',[['block',3],['draw',1]],{fx:[['block',5],['draw',1]]});
+card('wither','ذبول',S,'skill','uncommon',1,'one',[['weak',2],['vuln',2]],{fx:[['weak',3],['vuln',3]]});
+card('siphon','امتصاص',S,'skill','uncommon',1,'one',[['siph',6]],{fx:[['siph',9]]},{exhaust:true});
+card('nightmare','كابوس',S,'skill','rare',2,'one',[['poison',5],['cata',2]],{fx:[['poison',8],['cata',2]]},{exhaust:true});
+card('ritual','طقس الظلام',S,'power','uncommon',1,'self',[['pw','night',1],['pw','shadow',1]],{fx:[['pw','night',2],['pw','shadow',1]]});
+card('wound','جرح',null,'junk','junk',-1,'self',[],null);
+card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
+const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
+
+function def(ci){ // ci={id,up}
+  const c=C[ci.id]; if(!ci.up||!c.up) return c;
+  return Object.assign({},c,c.up,{name:c.name+'+'});
+}
+const SEAL={blood:'الدم',bone:'العظم',shadow:'الظل'};
+
+/* ---------- التمائم ---------- */
+const R={
+ skull:{name:'جمجمة غراب',desc:'اسحب بطاقتين إضافيتين في أول دور.'},
+ heart:{name:'قلب حديد',desc:'صحتك القصوى +12.'},
+ candle:{name:'شمعة سوداء',desc:'طاقة إضافية في أول دور.'},
+ fang:{name:'ناب الذئب',desc:'تبدأ كل قتال بقوة 1.'},
+ ribs:{name:'درع الأضلاع',desc:'تبدأ كل قتال بدرع 8.'},
+ vial:{name:'قارورة المستنقع',desc:'يبدأ كل عدو بسمّ 3.'},
+ redwax:{name:'شمع أحمر',desc:'صدى الدم أقوى بـ 2.'},
+ whitewax:{name:'شمع أبيض',desc:'صدى العظم أقوى بـ 2.'},
+ darkwax:{name:'شمع بنفسجي',desc:'صدى الظل أقوى بـ 1.'},
+ coin:{name:'عملة الميت',desc:'الذهب من القتال يزيد بمقدار النصف.'},
+ bread:{name:'خبز يابس',desc:'تستعيد 5 صحة بعد كل قتال.'},
+ mirror:{name:'مرآة مشروخة',desc:'تبدأ كل قتال بشوك 2.'},
+ glass:{name:'ساعة رملية',desc:'طاقة إضافية كل ثالث دور.'},
+ crown:{name:'تاج مكسور',desc:'طاقة إضافية في كل دور.',boss:true},
+ book:{name:'كتاب مقفل',desc:'اسحب بطاقة إضافية في كل دور.',boss:true},
+ ink:{name:'محبرة الختم',desc:'أول بطاقة في كل دور لها صدى دائمًا.',boss:true},
+};
+
+/* ---------- الأعداء ---------- */
+// move: {a:dmg,t:times,b:block,s:str,w:weak,v:vuln,j:wounds,h:heal}
+const E={
+ crow:{name:'غراب الجيف',hp:[24,29],mv:[{a:3,t:2},{a:7},{a:4,w:1}]},
+ skel:{name:'حارس القبر',hp:[34,40],mv:[{a:8},{b:7,s:1},{a:5,b:5}]},
+ wolf:{name:'ذئب أجرب',hp:[28,33],mv:[{a:7},{a:3,t:3},{s:2}]},
+ monk:{name:'ناسك مجنون',hp:[36,42],mv:[{s:2},{a:6},{a:8}],seq:true,loop:1},
+ digger:{name:'حفّار القبور',hp:[74,80],elite:true,mv:[{a:14},{a:7,v:2},{b:10,s:2}],seq:true},
+ king:{name:'ملك الجيف',hp:[125,125],boss:true,mv:[{a:9,j:1},{a:5,t:3},{b:12,s:2},{a:18}],seq:true},
+ spider:{name:'عنكبوت الأكفان',hp:[40,46],mv:[{a:9,w:1},{a:5,t:2},{b:8,j:1}]},
+ witch:{name:'ساحرة المستنقع',hp:[52,58],mv:[{a:11},{v:2,w:1},{h:8,b:8},{a:7,j:1}]},
+ tree:{name:'شجرة المشنقة',hp:[64,72],mv:[{b:10,s:2},{a:14},{a:6,t:2}],seq:true},
+ stag:{name:'الأيل الأسود',hp:[118,126],elite:true,mv:[{a:11,v:1},{s:3,b:10},{a:7,t:3},{a:20}],seq:true},
+ mother:{name:'سيدة المستنقع',hp:[210,210],boss:true,mv:[{a:13,w:2},{j:2,b:14},{a:7,t:3},{s:3,h:12},{a:24}],seq:true},
+ knight:{name:'فارس بلا رأس',hp:[76,84],mv:[{a:16},{b:14,s:2},{a:8,t:2},{a:11,v:1}]},
+ ghost:{name:'طيف نائح',hp:[56,62],mv:[{a:6,t:3},{w:2,v:2},{a:14}]},
+ garg:{name:'غرغول',hp:[70,78],mv:[{b:16,s:2},{a:17},{a:10,b:8}],seq:true},
+ hangman:{name:'الجلّاد',hp:[170,180],elite:true,mv:[{a:15,v:2},{b:15,s:3},{a:9,t:3},{a:28}],seq:true},
+ bearer:{name:'حامل الختم',hp:[300,300],boss:true,lock:true,mv:[{a:16,j:1},{a:8,t:3},{s:3,b:20},{a:14,w:2},{a:30}],seq:true},
+};
+const ACTS=[
+ {name:'المقابر',easy:[['crow'],['skel'],['wolf']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow']],elite:['digger'],boss:['king']},
+ {name:'المستنقع',easy:[['spider'],['witch']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel']],elite:['stag'],boss:['mother']},
+ {name:'القلعة',easy:[['knight'],['ghost']],hard:[['ghost','ghost'],['garg','spider'],['knight','monk'],['garg','ghost']],elite:['hangman'],boss:['bearer']},
+];
+const FLOORS=8;
+
+/* ---------- عشوائية محفوظة ---------- */
+function rnd(r){r.seed=(r.seed+0x6D2B79F5)|0;let t=r.seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
+const ri=(r,a,b)=>a+Math.floor(rnd(r)*(b-a+1));
+const pick=(r,a)=>a[Math.floor(rnd(r)*a.length)];
+function shuf(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(r)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- الجولة ---------- */
+let uid=1;
+const mk=(id,up)=>({id,up:!!up,u:uid++});
+function newRun(seed,level){
+  const run={v:1,seed:seed|0,level:level||0,hp:72,max:72,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
+  ['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'].forEach(i=>run.deck.push(mk(i)));
+  run.map=genMap(run); return run;
+}
+function fixUid(run){run.deck.forEach(c=>{if(c.u>=uid)uid=c.u+1;});}
+function genMap(run){
+  const L=4,g=[];for(let f=0;f<FLOORS-1;f++)g.push({});
+  const starts=shuf(run,[0,1,2,3]);
+  for(let p=0;p<4;p++){
+    let x=p<3?starts[p]:pick(run,starts.slice(0,3));
+    for(let f=0;f<FLOORS-1;f++){
+      const n=g[f][x]=g[f][x]||{f,x,next:[]};
+      if(f===FLOORS-2){n.next=[0];break;}
+      let nx=Math.max(0,Math.min(L-1,x+ri(run,-1,1)));
+      // منع تقاطع الطرق
+      if(nx!==x){const o=g[f][nx];if(o&&o.next.includes(x))nx=x;}
+      if(!n.next.includes(nx))n.next.push(nx);
+      x=nx;
+    }
+  }
+  const map=g.map((row,f)=>Object.values(row).map(n=>{n.type=nodeType(run,f);return n;}));
+  // ضمان متجر ونخبة في كل فصل
+  const mid=map.slice(2,6).flat();
+  if(!mid.some(n=>n.type==='shop'))pick(run,mid).type='shop';
+  const late=map.slice(3,6).flat().filter(n=>n.type!=='shop');
+  if(!late.some(n=>n.type==='elite')&&late.length)pick(run,late).type='elite';
+  map.push([{f:FLOORS-1,x:0,type:'boss',next:[]}]);
+  return map;
+}
+function nodeType(run,f){
+  if(f===0)return'fight'; if(f===FLOORS-2)return'rest';
+  const r=rnd(run);
+  if(f===1)return r<.65?'fight':'event';
+  if(r<.42)return'fight'; if(r<.64)return'event'; if(r<.76)return'shop';
+  if(f>=3){if(r<.92)return'elite';return'chest';}
+  return r<.88?'fight':'chest';
+}
+function options(run){
+  if(run.floor<0)return run.map[0];
+  if(run.floor>=FLOORS-1)return[];
+  const cur=run.map[run.floor].find(n=>n.x===run.lane);
+  return run.map[run.floor+1].filter(n=>cur.next.includes(n.x));
+}
+const has=(run,id)=>run.relics.includes(id);
+function enemiesFor(run,type){
+  const a=ACTS[run.act]; if(type==='boss')return a.boss; if(type==='elite')return a.elite;
+  return pick(run,run.floor<=1?a.easy:a.hard);
+}
+
+/* ---------- القتال ---------- */
+function startCombat(run,type){
+  const k=1+run.level*.08;
+  const c={type,turn:0,energy:0,maxE:3+(has(run,'crown')?1:0),block:0,str:0,weak:0,vuln:0,thorns:0,pw:{},last:null,played:0,locked:null,
+    draw:[],hand:[],disc:[],exh:[],en:[],ev:[],over:null};
+  c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
+  enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
+    c.en.push({id,i,hp,max:hp,block:0,str:0,weak:0,vuln:0,poison:has(run,'vial')?3:0,mi:-1,hist:[],mv:null});});
+  if(has(run,'fang'))c.str+=1; if(has(run,'mirror'))c.thorns+=2;
+  c.en.forEach(e=>nextMove(run,c,e));
+  startTurn(run,c);
+  if(has(run,'ribs'))c.block+=8;
+  return c;
+}
+function nextMove(run,c,e){
+  const d=E[e.id];
+  if(d.seq){e.mi=e.mi+1; if(e.mi>=d.mv.length)e.mi=d.loop||0;}
+  else{let n,g=0;do{n=Math.floor(rnd(run)*d.mv.length);}while(++g<20&&e.hist[0]===n&&(e.hist[1]===n||!d.mv[n].a));e.hist=[n,e.hist[0]];e.mi=n;}
+  e.mv=d.mv[e.mi];
+}
+const alive=c=>c.en.filter(e=>e.hp>0);
+const ev=(c,o)=>c.ev.push(o);
+function startTurn(run,c){
+  c.turn++; c.energy=c.maxE; c.last=null; c.played=0;
+  if(!c.pw.ivory)c.block=0;
+  if(c.turn===1&&has(run,'candle'))c.energy++;
+  if(c.turn%3===0&&has(run,'glass'))c.energy++;
+  c.locked=alive(c).some(e=>E[e.id].lock)?pick(run,[B,N,S]):null;
+  if(c.pw.night)alive(c).forEach(e=>addPoison(c,e,c.pw.night));
+  drawCards(run,c,5+(has(run,'book')?1:0)+(c.turn===1&&has(run,'skull')?2:0));
+}
+function drawCards(run,c,n){
+  for(let i=0;i<n;i++){
+    if(c.hand.length>=9)return;
+    if(!c.draw.length){if(!c.disc.length)return;c.draw=shuf(run,c.disc);c.disc=[];ev(c,{t:'shuffle'});}
+    c.hand.push(c.draw.pop()); ev(c,{t:'draw'});
+  }
+}
+function atkVal(c,base){let n=base+c.str;if(c.weak>0)n*=.75;return Math.max(0,Math.floor(n));}
+function onEnemy(e,n){return e.vuln>0?Math.floor(n*1.5):n;}
+function hitEnemy(run,c,e,n,kind){
+  if(e.hp<=0)return; let v=kind==='poison'?n:onEnemy(e,n);
+  let bl=0; if(kind!=='poison'){bl=Math.min(e.block,v);e.block-=bl;v-=bl;}
+  e.hp=Math.max(0,e.hp-v); ev(c,{t:'hit',i:e.i,n:v,bl,kind});
+  if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;}
+  if(!alive(c).length)c.over='win';
+}
+function addPoison(c,e,n){if(e.hp<=0||n<=0)return;e.poison+=n;ev(c,{t:'poison',i:e.i,n});}
+function hurtPlayer(run,c,n,raw){
+  let bl=0;if(!raw){bl=Math.min(c.block,n);c.block-=bl;n-=bl;}
+  run.hp=Math.max(0,run.hp-n);ev(c,{t:'phit',n,bl});
+  if(run.hp===0)c.over='lose';
+}
+function heal(run,n,c){const h=Math.min(n,run.max-run.hp);run.hp+=h;if(c&&h)ev(c,{t:'heal',n:h});return h;}
+function apply(run,c,list,target,d){
+  const tg=()=>d.target==='all'?alive(c):(target&&target.hp>0?[target]:[]);
+  for(const [op,a,b] of list){
+    if(c.over)return;
+    switch(op){
+      case'dmg':for(let k=0;k<(b||1);k++)tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,a)));break;
+      case'exe':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,a)*(e.hp*2<=e.max?2:1)));break;
+      case'dmgs':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,a+c.str*(b-1))));break;
+      case'bhand':{const n=a*c.hand.length;c.block+=n;ev(c,{t:'block',n});break;}
+      case'dblk':{const n=c.block;c.block+=n;if(n)ev(c,{t:'block',n});break;}
+      case'siph':tg().forEach(e=>heal(run,Math.min(a,e.poison),c));break;
+      case'slam':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,c.block)));break;
+      case'burst':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,e.poison*a)));break;
+      case'cata':tg().forEach(e=>addPoison(c,e,e.poison*(a-1)));break;
+      case'block':c.block+=a;ev(c,{t:'block',n:a});break;
+      case'poison':tg().forEach(e=>addPoison(c,e,a));break;
+      case'weak':tg().forEach(e=>{e.weak+=a;ev(c,{t:'st',i:e.i,s:'weak',n:a});});break;
+      case'vuln':tg().forEach(e=>{e.vuln+=a;ev(c,{t:'st',i:e.i,s:'vuln',n:a});});break;
+      case'str':c.str+=a;ev(c,{t:'pst',s:'str',n:a});break;
+      case'thorns':c.thorns+=a;ev(c,{t:'pst',s:'thorns',n:a});break;
+      case'draw':drawCards(run,c,a);break;
+      case'energy':c.energy+=a;ev(c,{t:'energy',n:a});break;
+      case'heal':heal(run,a,c);break;
+      case'hurt':hurtPlayer(run,c,a,true);break;
+      case'pw':c.pw[a]=(c.pw[a]||0)+b;ev(c,{t:'pst',s:a,n:b});break;
+    }
+  }
+}
+function echoVal(run,c,seal){
+  if(seal===B)return 3+(c.pw.blood||0)+(has(run,'redwax')?2:0);
+  if(seal===N)return 3+(has(run,'whitewax')?2:0);
+  return 2+(c.pw.shadow||0)+(has(run,'darkwax')?1:0);
+}
+function willEcho(run,c,d){
+  if(!d.seal||c.locked===d.seal)return false;
+  if(c.last===null)return has(run,'ink')&&c.played===0;
+  return c.last===d.seal||!!c.pw.black;
+}
+function canPlay(c,ci){const d=def(ci);return!c.over&&d.cost>=0&&d.cost<=c.energy;}
+function play(run,c,u,ti){
+  const ix=c.hand.findIndex(x=>x.u===u);if(ix<0)return false;
+  const ci=c.hand[ix],d=def(ci);if(!canPlay(c,ci))return false;
+  let target=d.target==='one'?c.en[ti]:null;
+  if(d.target==='one'&&(!target||target.hp<=0))target=alive(c)[0];
+  const echo=willEcho(run,c,d);
+  c.energy-=d.cost;c.hand.splice(ix,1);
+  apply(run,c,d.fx,target,d);
+  if(echo&&!c.over){
+    ev(c,{t:'echo',seal:d.seal});
+    const n=echoVal(run,c,d.seal);
+    if(d.seal===B){const e=target&&target.hp>0?target:pick(run,alive(c));if(e)hitEnemy(run,c,e,n,'echo');}
+    else if(d.seal===N){c.block+=n;ev(c,{t:'block',n});}
+    else{const e=target&&target.hp>0?target:pick(run,alive(c));if(e)addPoison(c,e,n);}
+    if(d.echo&&!c.over)apply(run,c,d.echo,target,d);
+  }
+  c.last=d.seal;c.played++;
+  if(d.type==='power'){}else if(d.exhaust)c.exh.push(ci);else c.disc.push(ci);
+  return true;
+}
+function endTurn(run,c){
+  if(c.over)return;
+  if(c.pw.ossuary){c.block+=c.pw.ossuary;ev(c,{t:'block',n:c.pw.ossuary});}
+  c.disc.push(...c.hand);c.hand=[];
+  if(c.weak>0)c.weak--;
+  c.preVuln=c.vuln>0;
+}
+function foeHit(run,c,e){const m=e.mv;let n=m.a+e.str;if(e.weak>0)n*=.75;n*=1+run.level*.06;if(c.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
+function enemyAct(run,c,i){
+  const e=c.en[i];if(!e||e.hp<=0||c.over)return;
+  e.block=0;
+  if(e.poison>0){hitEnemy(run,c,e,e.poison,'poison');e.poison--;if(e.hp<=0)return;}
+  const m=e.mv;ev(c,{t:'act',i});
+  if(m.a){for(let k=0;k<(m.t||1);k++){hurtPlayer(run,c,foeHit(run,c,e));if(c.over)return;
+    if(c.thorns){hitEnemy(run,c,e,c.thorns,'thorns');if(e.hp<=0)return;}}}
+  if(m.b){e.block+=m.b;ev(c,{t:'eblock',i,n:m.b});}
+  if(m.s){e.str+=m.s;ev(c,{t:'st',i,s:'str',n:m.s});}
+  if(m.h){const h=Math.min(m.h,e.max-e.hp);e.hp+=h;ev(c,{t:'eheal',i,n:h});}
+  if(m.w){c.weak+=m.w;ev(c,{t:'pst',s:'weak',n:m.w,bad:1});}
+  if(m.v){c.vuln+=m.v;ev(c,{t:'pst',s:'vuln',n:m.v,bad:1});}
+  if(m.j){for(let k=0;k<m.j;k++)c.disc.push(mk('wound'));ev(c,{t:'wound',n:m.j});}
+}
+function endRound(run,c){
+  if(c.over)return;
+  alive(c).forEach(e=>{if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;nextMove(run,c,e);});
+  if(c.preVuln&&c.vuln>0)c.vuln--;
+  startTurn(run,c);
+}
+
+/* ---------- الجوائز ---------- */
+function rollCard(run,ex,boost){
+  let r=rnd(run)-(boost||0),rar=r<.06?'rare':r<.38?'uncommon':'common';
+  const p=POOL.filter(i=>C[i].rar===rar&&!ex.includes(i));return pick(run,p);
+}
+function cardChoices(run,n,boost){const o=[];while(o.length<n)o.push(rollCard(run,o,boost));return o.map(id=>({id,up:rnd(run)<run.act*.15}));}
+function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}
+function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}}
+function rewards(run,type){
+  let g=type==='boss'?90:type==='elite'?ri(run,35,45):ri(run,15,24);
+  if(has(run,'coin'))g=Math.floor(g*1.5);
+  run.gold+=g; let healed=has(run,'bread')?heal(run,5):0;
+  const w={gold:g,healed,cards:cardChoices(run,3,type==='boss'?1:type==='elite'?.12:0),relics:[]};
+  if(type==='boss')w.cards=(()=>{const p=shuf(run,POOL.filter(i=>C[i].rar==='rare')).slice(0,3);return p.map(id=>({id,up:false}));})();
+  if(type==='elite')w.relics=relicChoices(run,1);
+  if(type==='boss')w.relics=relicChoices(run,3,true);
+  return w;
+}
+function nextAct(run){run.act++;run.floor=-1;run.lane=-1;heal(run,Math.ceil((run.max-run.hp)*.7));run.map=genMap(run);}
+function shopStock(run){
+  const cs=cardChoices(run,5,.1).map(c=>({c,price:{common:45,uncommon:70,rare:130}[C[c.id].rar]+ri(run,-6,8)+(c.up?20:0)}));
+  const rs=relicChoices(run,2).map(id=>({id,price:ri(run,130,160)}));
+  return{cards:cs,relics:rs,remove:60+run.removes*25};
+}
+const EVENTS={
+ altar:{name:'مذبح منسي',text:'حجر أسود بارد، وفوقه وعاء ينتظر قطرات.',ch:[{l:'انزف في الوعاء',d:'تخسر 9 صحة وتأخذ تميمة',fx:'altar'},{l:'ابتعد',d:'لا يحدث شيء'}]},
+ well:{name:'بئر بلا قاع',text:'يصعد من البئر صوت يشبه صوتك.',ch:[{l:'ارمِ 40 ذهبًا',d:'تستعيد 28 صحة',fx:'wellpay',need:40},{l:'اشرب من مائه',d:'صحتك القصوى +6 وتخسر 6 صحة',fx:'welldrink'},{l:'ابتعد',d:'لا يحدث شيء'}]},
+ grave:{name:'قبر مفتوح',text:'التراب ما زال رطبًا، وشيء يلمع في الأسفل.',ch:[{l:'انبش',d:'تأخذ 80 ذهبًا وتدخل لعنة مجموعتك',fx:'grave'},{l:'أعد التراب',d:'تستعيد 10 صحة',fx:'bury'}]},
+ smith:{name:'حدّاد بلا ظل',text:'يطرق على سندان لا يصدر صوتًا، ثم يمد يده نحو بطاقاتك.',ch:[{l:'أعطه بطاقة',d:'تختار بطاقة وتطوّرها',fx:'upgrade'},{l:'أعطه دمك',d:'تخسر 8 صحة وتتطوّر بطاقتان عشوائيتان',fx:'up2'}]},
+ hermit:{name:'ناسك الطريق',text:'يقول: ما تحمله أثقل مما تحتاجه.',ch:[{l:'اترك بطاقة عنده',d:'تختار بطاقة وتحذفها',fx:'remove'},{l:'خذ ما يحمله',d:'تخسر 10 صحة وتختار بطاقة نادرة',fx:'rare'}]},
+ mirror:{name:'مرآة في الغابة',text:'انعكاسك يحمل البطاقات نفسها، لكنه يبتسم.',ch:[{l:'مدّ يدك',d:'تختار بطاقة وتنسخها',fx:'copy'},{l:'اكسرها',d:'تأخذ 35 ذهبًا',fx:'gold35'}]},
+};
+function pickEvent(run){let p=Object.keys(EVENTS).filter(k=>!run.events.includes(k));if(!p.length){run.events=[];p=Object.keys(EVENTS);}const k=pick(run,p);run.events.push(k);return k;}
+const canUp=ci=>!!C[ci.id].up&&!ci.up;
+const API={C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+if(typeof module!=='undefined')module.exports=API;else root.G=API;
+})(this);
