@@ -114,6 +114,18 @@ card('triad','ثالوث',B,'atk','uncommon',1,'one',[['dmg',7]],{fx:[['dmg',10]
 card('thread','خيط المصير',N,'skill','uncommon',1,'self',[['block',4],['energy',1]],{fx:[['block',7],['energy',1]]},{exhaust:true,...HV});
 card('fate','قدر محتوم',B,'atk','rare',2,'all',[['dmg',9]],{fx:[['dmg',12]]},{echo:[['dmg',9]],...HV});
 card('vision','رؤيا',S,'power','rare',1,'self',[['pw','shadow',1],['pw','blood',2]],{fx:[['pw','shadow',2],['pw','blood',3]]},HV);
+// v2.2: السحر والاستدعاءات
+const SUM={hound:{name:'كلب الدم',desc:'يعضّ عدوًا عشوائيًا بضرر 6'},imp:{name:'عفريت النار',desc:'يحرق كل الأعداء بضرر 5'},skel:{name:'هيكل حارس',desc:'يعطيك درع 5'},bgolem:{name:'غولم العظام',desc:'يعطيك درع 4 ويضرب عدوًا عشوائيًا بضرر 6'},sraven:{name:'غراب الظل',desc:'يسمّم عدوًا عشوائيًا بسمّ 3'},wraith:{name:'شبح الضباب',desc:'يصيب كل الأعداء بوهن 1 وهشاشة 2'}};
+card('hound','كلب الدم',B,'skill','uncommon',1,'self',[['sum','hound',3]],{fx:[['sum','hound',4]]},{exhaust:true});
+card('imp','عفريت النار',B,'skill','rare',2,'self',[['sum','imp',3]],{fx:[['sum','imp',4]]},{exhaust:true});
+card('meteor','نيزك',B,'atk','rare',3,'all',[['dmg',22]],{fx:[['dmg',29]]});
+card('skel','هيكل حارس',N,'skill','common',1,'self',[['sum','skel',3]],{fx:[['sum','skel',4]]},{exhaust:true});
+card('bgolem','غولم العظام',N,'skill','rare',2,'self',[['sum','bgolem',3]],{fx:[['sum','bgolem',4]]},{exhaust:true});
+card('mend','تجبير سحري',N,'skill','uncommon',1,'self',[['heal',5]],{fx:[['heal',7]]},{exhaust:true});
+card('bspear','رمح العظم',N,'atk','common',1,'one',[['dmg',8]],{fx:[['dmg',11]]},{echo:[['block',3]]});
+card('sraven','غراب الظل',S,'skill','common',1,'self',[['sum','sraven',3]],{fx:[['sum','sraven',4]]},{exhaust:true});
+card('wraith','شبح الضباب',S,'skill','rare',2,'self',[['sum','wraith',3]],{fx:[['sum','wraith',4]]},{exhaust:true});
+card('hex','لعنة سوداء',S,'skill','uncommon',1,'one',[['poison',3],['vuln',2]],{fx:[['poison',5],['vuln',2]]});
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
@@ -348,6 +360,7 @@ function apply(run,c,list,target,d){
       case'draw':drawCards(run,c,a);break;
       case'energy':c.energy+=a;ev(c,{t:'energy',n:a});break;
       case'heal':heal(run,a,c);break;
+      case'sum':{c.sum=c.sum||[];const o=c.sum.find(s=>s.id===a);if(o)o.t=Math.max(o.t,b);else{if(c.sum.length>=3)c.sum.shift();c.sum.push({id:a,t:b});}ev(c,{t:'sum',id:a});break;}
       case'hurt':hurtPlayer(run,c,a,true);break;
       case'pw':c.pw[a]=(c.pw[a]||0)+b;ev(c,{t:'pst',s:a,n:b});break;
     }
@@ -384,8 +397,20 @@ function play(run,c,u,ti){
   if(d.type==='power'){}else if(d.exhaust)c.exh.push(ci);else c.disc.push(ci);
   return true;
 }
+function sumAct(run,c){if(!c.sum||!c.sum.length)return;
+  for(const s of c.sum){if(c.over)break;const A=alive(c);if(!A.length)break;ev(c,{t:'sumact',id:s.id});
+    switch(s.id){
+      case'hound':hitEnemy(run,c,pick(run,A),6,'sum');break;
+      case'imp':A.forEach(e=>hitEnemy(run,c,e,5,'sum'));break;
+      case'skel':c.block+=5;ev(c,{t:'block',n:5});break;
+      case'bgolem':c.block+=4;ev(c,{t:'block',n:4});hitEnemy(run,c,pick(run,A),6,'sum');break;
+      case'sraven':addPoison(c,pick(run,A),3);break;
+      case'wraith':A.forEach(e=>{e.weak+=1;e.vuln+=2;ev(c,{t:'st',i:e.i,s:'weak',n:1});ev(c,{t:'st',i:e.i,s:'vuln',n:2});});break;}
+    s.t--;}
+  c.sum=c.sum.filter(s=>s.t>0);}
 function endTurn(run,c){
   if(c.over)return;
+  sumAct(run,c);if(c.over)return;
   if(c.pw.ossuary){c.block+=c.pw.ossuary;ev(c,{t:'block',n:c.pw.ossuary});}
   c.disc.push(...c.hand);c.hand=[];
   if(c.weak>0)c.weak--;
@@ -455,6 +480,6 @@ const EVENTS={
 };
 function pickEvent(run){let p=Object.keys(EVENTS).filter(k=>!run.events.includes(k));if(!p.length){run.events=[];p=Object.keys(EVENTS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
-const API={pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+const API={SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
 })(this);
