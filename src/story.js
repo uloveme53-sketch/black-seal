@@ -46,24 +46,26 @@ function storyEv(E,ch){run.fl=run.fl||{};let note='';
     case's_aid':{evHurt(7);const R=rivalOf(),P=Object.keys(G.C).filter(k=>G.C[k].hero===R&&G.C[k].rar!=='rare');const id=P[Math.floor(Math.random()*P.length)];if(id){run.deck.push(G.mk(id));see(id);note=`أخذت بطاقة: <b>${G.C[id].name}</b>`;}run.fl.kind=1;break;}
     case's_loot':run.gold+=50;run.fl.cruel=(run.fl.cruel||0)+1;sfx('coin');break;}
   run.pend.done=1;save();dialog(ch.r?[{w:evWho(E),t:ch.r}]:[]).then(()=>{map();if(note)toast(note,3600);});}
-let dlgRes=null,dlgQ=[],dlgT=null,dlgFull='';
-function dlgShow(){const L=dlgQ[0];if(!L){$('.dlg')?.remove();const f=dlgRes;dlgRes=null;if(f)f();return;}
+let dlgRes=null,dlgQ=[],dlgT=null,dlgFull='',voA=null;
+function voStop(){if(voA){try{voA.pause();}catch(e){}voA=null;}}
+function voPlay(k){voStop();if(!k||!meta.snd||meta.vo===false||window.FAST)return;try{voA=new Audio('snd/vo_'+k+'.mp3');voA.volume=1;const p=voA.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function dlgShow(){const L=dlgQ[0];if(!L){voStop();$('.dlg')?.remove();const f=dlgRes;dlgRes=null;if(f)f();return;}
   const H=run&&run.hero||meta.hero||'blood';const isH=L.w==='h',nar=L.w==='n',np=L.w.startsWith('npc:')?L.w.slice(4):null,oh=L.w.startsWith('hero:')?L.w.slice(5):null;
   const img=nar?'':`<img class="dp ${isH||np||oh?'':'foe'}" src="img/${isH?'hero_'+H:np?'npc_'+np:oh?'hero_'+oh:'mon_'+L.w}.webp" alt="">`;
   const nm=nar?'':isH?G.HERO[H].name:np?STORY.npc[np]:oh?G.HERO[oh].name+' الجريح':G.E[L.w].name;
   $('.dlg')?.remove();app.insertAdjacentHTML('beforeend',`<div class="dlg ${nar?'nar':isH?'me':'en'}" data-a="dnext" data-q="1">${img}<div class="db">${nm?`<b>${nm}</b>`:''}<p id="dtx"></p></div><button class="dskip" data-a="dskip" data-q="1">تخطَّ</button><i class="dmore">▼</i></div>`);
-  dlgFull=L.t;let i=0;clearInterval(dlgT);const el=$('#dtx');dlgT=setInterval(()=>{i+=2;el.textContent=dlgFull.slice(0,i);if(i>=dlgFull.length){clearInterval(dlgT);dlgT=null;$('.dlg')?.classList.add('done');}},28);}
+  voPlay(L.v);dlgFull=L.t;let i=0;clearInterval(dlgT);const el=$('#dtx');dlgT=setInterval(()=>{i+=2;el.textContent=dlgFull.slice(0,i);if(i>=dlgFull.length){clearInterval(dlgT);dlgT=null;$('.dlg')?.classList.add('done');}},28);}
 ACT.dnext=()=>{if(!$('.dlg'))return;if(dlgT){clearInterval(dlgT);dlgT=null;$('#dtx').textContent=dlgFull;$('.dlg').classList.add('done');return;}sfx('card');dlgQ.shift();dlgShow();};
 ACT.dskip=()=>{clearInterval(dlgT);dlgT=null;dlgQ=[];dlgShow();};
 function dialog(lines){if(window.FAST||!lines.length)return Promise.resolve();return new Promise(res=>{dlgRes=res;dlgQ=lines.slice();dlgShow();});}
-function bossLines(id){const S=STORY.boss[id];if(!S)return[];const H=run.hero||'blood';const o=S.say.map(t=>({w:id,t}));
-  if(id==='seal'&&run.fl&&run.fl.heard)o.push({w:id,t:'وقد أصغيت إليّ مرة على الطريق. نصفك لي بالفعل.'});if(S.re[H])o.push({w:'h',t:S.re[H]});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e});if(S.last)o.push({w:'h',t:S.last});if(run.fl&&run.fl.ally)o.push({w:'npc:prisoner',t:'قلت لك: لن تقف وحدك.'});return o;}
+function bossLines(id){const S=STORY.boss[id];if(!S)return[];const H=run.hero||'blood';const V=id==='seal';const o=S.say.map((t,i)=>({w:id,t,v:V?'seal_s'+i:null}));
+  if(id==='seal'&&run.fl&&run.fl.heard)o.push({w:id,t:'وقد أصغيت إليّ مرة على الطريق. نصفك لي بالفعل.',v:'seal_h'});if(S.re[H])o.push({w:'h',t:S.re[H]});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e,v:V?'seal_e_'+H:null});if(S.last)o.push({w:'h',t:S.last});if(run.fl&&run.fl.ally)o.push({w:'npc:prisoner',t:'قلت لك: لن تقف وحدك.'});return o;}
 async function bossTalk(){if(!c||window.FAST)return;const id=c.en[0].id,H=run.hero||'blood',k=H+':'+id;meta.dl=meta.dl||{};
   if(meta.dl[k]){if(STORY.bark[id])setTimeout(()=>{if(c)toast(`<b>${G.E[id].name}</b><br>${STORY.bark[id]}`,2800);},1100);return;}
   const C0=c;busy=true;await new Promise(r=>setTimeout(r,1150));if(c!==C0)return;await dialog(bossLines(id));meta.dl[k]=1;saveMeta();if(c===C0){busy=false;draw();}}
 async function heroIntro(){const H=run.hero||'blood';meta.in=meta.in||{};if(meta.in[H]||window.FAST||!STORY.intro[H])return;
   screen(`<div class="fin"><img src="img/intro_${H}.webp" alt=""><div class="ff" style="background:#000"></div></div>`,'finscr');AU.set('map',0);
-  await new Promise(r=>setTimeout(r,900));await dialog(STORY.intro[H].map(t=>({w:'n',t})));meta.in[H]=1;saveMeta();}
+  await new Promise(r=>setTimeout(r,900));await dialog(STORY.intro[H].map((t,i)=>({w:'n',t,v:'in_'+H+'_'+i})));meta.in[H]=1;saveMeta();}
 
 /* v2.7: النهايات وسجل القصة */
 Object.assign(STORY,{end:{
@@ -81,5 +83,7 @@ async function heroEnding(){if(window.FAST||!run)return;const H=run.hero||'blood
 ACT.story=()=>{const HK=Object.keys(G.HERO),BK=Object.keys(STORY.boss);let got=0,all=0;
   const sec=HK.map(h=>{const I=(meta.in||{})[h],E=(meta.end||{})[h];all+=2+BK.length;if(I)got++;if(E)got++;
     const bs=BK.map(b=>{const s=(meta.dl||{})[h+':'+b];if(s)got++;const S=STORY.boss[b];return s?`<li><b>${G.E[b].name}</b>: «${S.say[0]}»<br><i>${G.HERO[h].name}: «${S.re[h]}»</i></li>`:`<li class="lk"><b>${G.E[b].name}</b>: لم تلتقِ به بهذا البطل</li>`;}).join('');
-    return `<h3>${G.HERO[h].name}</h3>${I?`<p>${STORY.intro[h].join(' ')}</p>`:'<p class="lk">المقدمة: العب به لتعرف لماذا نزل.</p>'}<ul>${bs}</ul>${E?`<p class="en"><b>النهاية</b> (وصلت إليها ${E.n} مرة): ${STORY.end[h].join(' ')}</p>${Object.keys(STORY.endv).filter(k=>E.v[k]).map(k=>`<p class="en">${STORY.endv[k]}</p>`).join('')}<p class="lk">خواتيم مكتشفة: ${Object.keys(STORY.endv).filter(k=>E.v[k]).length} من ${Object.keys(STORY.endv).length}</p>`:'<p class="lk">النهاية: اكسر الختم الأسود بهذا البطل.</p>'}`;}).join('');
+    return `<h3>${G.HERO[h].name}</h3>${I?`<p>${STORY.intro[h].join(' ')}</p><button class="it" data-a="reintro" data-v="${h}" style="min-height:40px;margin:4px 0"><div style="flex:1"><b style="font-size:16px">أعد المقدمة بالصوت</b></div></button>`:'<p class="lk">المقدمة: العب به لتعرف لماذا نزل.</p>'}<ul>${bs}</ul>${E?`<p class="en"><b>النهاية</b> (وصلت إليها ${E.n} مرة): ${STORY.end[h].join(' ')}</p>${Object.keys(STORY.endv).filter(k=>E.v[k]).map(k=>`<p class="en">${STORY.endv[k]}</p>`).join('')}<p class="lk">خواتيم مكتشفة: ${Object.keys(STORY.endv).filter(k=>E.v[k]).length} من ${Object.keys(STORY.endv).length}</p>`:'<p class="lk">النهاية: اكسر الختم الأسود بهذا البطل.</p>'}`;}).join('');
   overlay(`<h2>سجل القصة</h2><p style="text-align:center;color:var(--copper)">اكتشفت ${got} من ${all}</p><div class="scroll nw stl">${sec}</div><button class="btn" data-a="close">رجوع</button>`,'story');};
+
+ACT.reintro=v=>{closeOv();const keep=meta.hero;meta.in=meta.in||{};delete meta.in[v];const fake={hero:v};const R=run;run=fake;heroIntro().then(()=>{run=R;meta.hero=keep;home();});};
