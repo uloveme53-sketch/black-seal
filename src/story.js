@@ -30,18 +30,34 @@ const STORY={
    end:{blood:'أخوك صار أنا. احملني تكن معه إلى الأبد.',bone:'كل قفل كان حارسًا يومًا ما.',shadow:'خذها. ألف عام بلا موت... وبلا حياة.',seer:'لا شيء بعدها. أنا البطاقة الأخيرة.',mage:'لا يُمحى شيء. لكنك تستطيع أن تحمله بدل أن تندم عليه.'},
    last:'لا. جئت لأكسرك.'}},
  bark:{king:'وجه جديد لمملكتي.',reaper:'القبر الفارغ ما زال ينتظرك.',mother:'عدت إليّ يا صغيري.',hydra:'ششش... رجع الطعام.',bearer:'ما زلت تحاول؟',queen:'أنت مرة أخرى، بلا اسم لي.',seal:'عدت. كنت أعرف أنك ستعود.'}};
+Object.assign(STORY,{npc:{merchant:'بائع بلا وجه',crone:'العرّافة العجوز',prisoner:'سجين الختم'},
+ merchant:{blood:'سيف مثل سيفك مرّ من هنا قبل ثلاثة شتاءات. اشترى، ولم يرجع ليبيع.',bone:'حارس؟ ظننتكم انقرضتم. بضاعتي لا تسأل عن القسم، تسأل عن الذهب.',shadow:'رائحة السمّ تسبقك. عندي ما يؤخّره، لا ما يشفيه.',seer:'لا تقرئي طالعي يا عرّافة. بعته منذ زمن.',mage:'أعرف صوت تلك العصا. الشقّ بدأ من عندك، أليس كذلك؟'},
+ mgen:['الذهب لا يصدأ هنا. أنفقه قبل أن يأخذه غيري من جيبك.','كل ما تراه أُخذ من أحد لم يعد يحتاجه.','ما زلت حيًّا؟ إذن ما زلت زبونًا.'],
+ mcruel:'رأيتك على الطريق تأخذ ممن لا يقدر أن يمنعك. لا أحكم على أحد. أنا أبيع فقط.',
+ crone:{blood:'بطاقاتك تبكي أخًا. أشتريها، لكني لا أشتري الحزن.',bone:'ورق قديم مثل قسمك. هاته.',shadow:'لا تلمسني بتلك اليد. ضع البطاقة على الطاولة.',seer:'أختي في الصنعة. تعرفين أن البطاقة التي تُباع ترجع يومًا.',mage:'ساحر يبيع ورقه؟ تغيّر الزمن فعلًا.'}});
+const rivalOf=()=>{const K=Object.keys(G.HERO),i=K.indexOf(run.hero||'blood');return K[(i+2)%K.length];};
+const evWho=E=>E.npc==='rival'?'hero:'+rivalOf():E.npc==='seal'?'seal':'npc:'+E.npc;
+function storyEv(E,ch){run.fl=run.fl||{};let note='';
+  switch(ch.fx){
+    case's_free':evHurt(6);run.fl.ally=1;break;
+    case's_rob':run.gold+=45;run.fl.cruel=(run.fl.cruel||0)+1;sfx('coin');break;
+    case's_listen':run.fl.heard=1;run.deck.push(G.mk('curse'));sfx('up');break;
+    case's_deaf':run.max+=4;run.hp+=4;run.fl.deaf=1;sfx('up');break;
+    case's_aid':{evHurt(7);const R=rivalOf(),P=Object.keys(G.C).filter(k=>G.C[k].hero===R&&G.C[k].rar!=='rare');const id=P[Math.floor(Math.random()*P.length)];if(id){run.deck.push(G.mk(id));see(id);note=`أخذت بطاقة: <b>${G.C[id].name}</b>`;}run.fl.kind=1;break;}
+    case's_loot':run.gold+=50;run.fl.cruel=(run.fl.cruel||0)+1;sfx('coin');break;}
+  run.pend.done=1;save();dialog(ch.r?[{w:evWho(E),t:ch.r}]:[]).then(()=>{map();if(note)toast(note,3600);});}
 let dlgRes=null,dlgQ=[],dlgT=null,dlgFull='';
 function dlgShow(){const L=dlgQ[0];if(!L){$('.dlg')?.remove();const f=dlgRes;dlgRes=null;if(f)f();return;}
-  const H=run&&run.hero||meta.hero||'blood';const isH=L.w==='h',nar=L.w==='n';
-  const img=nar?'':`<img class="dp ${isH?'':'foe'}" src="img/${isH?'hero_'+H:'mon_'+L.w}.webp" alt="">`;
-  const nm=nar?'':isH?G.HERO[H].name:G.E[L.w].name;
+  const H=run&&run.hero||meta.hero||'blood';const isH=L.w==='h',nar=L.w==='n',np=L.w.startsWith('npc:')?L.w.slice(4):null,oh=L.w.startsWith('hero:')?L.w.slice(5):null;
+  const img=nar?'':`<img class="dp ${isH||np||oh?'':'foe'}" src="img/${isH?'hero_'+H:np?'npc_'+np:oh?'hero_'+oh:'mon_'+L.w}.webp" alt="">`;
+  const nm=nar?'':isH?G.HERO[H].name:np?STORY.npc[np]:oh?G.HERO[oh].name+' الجريح':G.E[L.w].name;
   $('.dlg')?.remove();app.insertAdjacentHTML('beforeend',`<div class="dlg ${nar?'nar':isH?'me':'en'}" data-a="dnext" data-q="1">${img}<div class="db">${nm?`<b>${nm}</b>`:''}<p id="dtx"></p></div><button class="dskip" data-a="dskip" data-q="1">تخطَّ</button><i class="dmore">▼</i></div>`);
   dlgFull=L.t;let i=0;clearInterval(dlgT);const el=$('#dtx');dlgT=setInterval(()=>{i+=2;el.textContent=dlgFull.slice(0,i);if(i>=dlgFull.length){clearInterval(dlgT);dlgT=null;$('.dlg')?.classList.add('done');}},28);}
 ACT.dnext=()=>{if(!$('.dlg'))return;if(dlgT){clearInterval(dlgT);dlgT=null;$('#dtx').textContent=dlgFull;$('.dlg').classList.add('done');return;}sfx('card');dlgQ.shift();dlgShow();};
 ACT.dskip=()=>{clearInterval(dlgT);dlgT=null;dlgQ=[];dlgShow();};
 function dialog(lines){if(window.FAST||!lines.length)return Promise.resolve();return new Promise(res=>{dlgRes=res;dlgQ=lines.slice();dlgShow();});}
 function bossLines(id){const S=STORY.boss[id];if(!S)return[];const H=run.hero||'blood';const o=S.say.map(t=>({w:id,t}));
-  if(S.re[H])o.push({w:'h',t:S.re[H]});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e});if(S.last)o.push({w:'h',t:S.last});return o;}
+  if(id==='seal'&&run.fl&&run.fl.heard)o.push({w:id,t:'وقد أصغيت إليّ مرة على الطريق. نصفك لي بالفعل.'});if(S.re[H])o.push({w:'h',t:S.re[H]});const e=S.end&&(S.end[H]||S.end._);if(e)o.push({w:id,t:e});if(S.last)o.push({w:'h',t:S.last});if(run.fl&&run.fl.ally)o.push({w:'npc:prisoner',t:'قلت لك: لن تقف وحدك.'});return o;}
 async function bossTalk(){if(!c||window.FAST)return;const id=c.en[0].id,H=run.hero||'blood',k=H+':'+id;meta.dl=meta.dl||{};
   if(meta.dl[k]){if(STORY.bark[id])setTimeout(()=>{if(c)toast(`<b>${G.E[id].name}</b><br>${STORY.bark[id]}`,2800);},1100);return;}
   const C0=c;busy=true;await new Promise(r=>setTimeout(r,1150));if(c!==C0)return;await dialog(bossLines(id));meta.dl[k]=1;saveMeta();if(c===C0){busy=false;draw();}}

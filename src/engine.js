@@ -139,6 +139,7 @@ card('phoenix','عنقاء العظام',N,'skill','rare',2,'self',[['sum','phoe
 card('spirit','ميثاق الأرواح',S,'power','rare',1,'self',[['pw','spirit',2]],{fx:[['pw','spirit',3]]},HM);
 // v2.5: استدعاءات أكثر
 Object.assign(SUM,{bknight:{name:'فارس الدم',desc:'يضرب عدوًا عشوائيًا بضرر 9'},bats:{name:'سرب خفافيش',desc:'يعضّ عدوًا عشوائيًا بضرر 3 ويعيد لك 1 صحة'},warlord:{name:'أمير الحرب',desc:'يزيد قوتك 1'},totem:{name:'طوطم الدم',desc:'ضرر 2 لكل الأعداء وهشاشة 1 لعدو عشوائي'},archer:{name:'رامي العظام',desc:'يرمي أضعف عدو بضرر 5'},turtle:{name:'سلحفاة الضريح',desc:'تعطيك درع 3 وشوك 1'},priest:{name:'كاهن العظام',desc:'يعيد لك 2 صحة ويعطيك درع 4'},spider:{name:'عنكبوت الظل',desc:'يسمّم كل الأعداء بسمّ 2'},owl:{name:'بومة الليل',desc:'تعطيك طاقة إضافية في دورك القادم'},djinn:{name:'مارد الظل',desc:'ضرر 6 ووهن 1 لكل الأعداء'}});
+SUM.ally={name:'السجين المحرَّر',desc:'يضرب عدوًا عشوائيًا بضرر 7'};
 const smn=(id,seal,rar,cost,t)=>card(id,SUM[id].name,seal,'skill',rar,cost,'self',[['sum',id,t]],{fx:[['sum',id,t+1]]},{exhaust:true});
 smn('bknight',B,'uncommon',2,2);smn('bats',B,'common',1,3);smn('warlord',B,'rare',2,3);smn('totem',B,'uncommon',1,3);
 smn('archer',N,'common',1,3);smn('turtle',N,'uncommon',2,3);smn('priest',N,'rare',2,3);
@@ -308,6 +309,7 @@ function startCombat(run,type){
   c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
   enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
     c.en.push({id,i,hp,max:hp,block:0,str:0,weak:has(run,'whet')?1:0,vuln:has(run,'bell')?1:0,poison:(has(run,'vial')?3:0)+(has(run,'h_shadow')?2:0),mi:-1,hist:[],mv:null});});
+  if(run.fl){if(run.fl.heard)c.str+=1;if(run.fl.ally&&type==='boss')c.sum=[{id:'ally',t:4}];}
   c.pr=has(run,'ring');if(has(run,'fang'))c.str+=1;if(has(run,'sigil'))c.str+=1;if(has(run,'idol')&&type!=='fight')c.str+=2;if(has(run,'scale'))c.thorns+=1; if(has(run,'mirror'))c.thorns+=2;
   c.en.forEach(e=>nextMove(run,c,e));
   startTurn(run,c);
@@ -434,6 +436,7 @@ function sumAct(run,c,keep){if(!c.sum||!c.sum.length)return;const sp=c.pw.spirit
       case'spider':A.forEach(e=>addPoison(c,e,2));break;
       case'owl':c.bE=(c.bE||0)+1;break;
       case'djinn':A.forEach(e=>{hitEnemy(run,c,e,6+sp,'sum');if(e.hp>0){e.weak+=1;ev(c,{t:'st',i:e.i,s:'weak',n:1});}});break;
+      case'ally':hitEnemy(run,c,pick(run,A),7+sp,'sum');break;
       case'fam':hitEnemy(run,c,pick(run,A),4+sp,'sum');break;
       case'storm':A.forEach(e=>hitEnemy(run,c,e,4+sp,'sum'));c.block+=2;ev(c,{t:'block',n:2});break;
       case'phoenix':heal(run,3,c);hitEnemy(run,c,pick(run,A),3+sp,'sum');break;
@@ -511,10 +514,13 @@ const EVENTS={
  scribe:{name:'ناسخ أعمى',text:'يكتب بلا توقف على رقّ لا ينتهي، ويمدّ يده نحوك.',ch:[{l:'أعطه بطاقة ينسخها',d:'تختار بطاقة وتنسخها',fx:'copy'},{l:'دعه يصحّح بطاقة',d:'تختار بطاقة وتطوّرها',fx:'upgrade'}]},
  pyre:{name:'محرقة',text:'نار هادئة تحرق ما يُرمى فيها ولا تترك رمادًا.',ch:[{l:'ارمِ بطاقة',d:'تختار بطاقة وتحذفها',fx:'remove'},{l:'تدفّأ قربها',d:'تستعيد 10 صحة',fx:'bury'}]},
  knight:{name:'فارس يحتضر',text:'مسنود إلى جدار، وسيفه ما زال في يده.',ch:[{l:'خذ ما يحمله',d:'تخسر 10 صحة وتختار بطاقة نادرة',fx:'rare'},{l:'خذ كيس نقوده',d:'تأخذ 40 ذهبًا',fx:'gold40'},{l:'ابتعد',d:'لا يحدث شيء'}]},
+ prisoner:{name:'سجين الختم',text:'فارس مقيّد بسلاسل مختومة بالشمع الأسود.',npc:'prisoner',say:['لا تقترب... أو اقترب. لم أعد أفرّق.','نزلتُ قبلك لأكسره. الختم لا يقتل من يفشل، بل يحتفظ به.'],ch:[{l:'اكسر سلاسله',d:'تخسر 6 صحة، ويقاتل معك في معارك الزعماء',fx:'s_free',r:'دَيني عندك. حين تقف أمام زعيم، لن تقف وحدك.'},{l:'خذ ما معه واتركه',d:'تأخذ 45 ذهبًا',fx:'s_rob',r:'خذه. الذهب لا ينفع من لا يخرج من هنا.'}]},
+ voice:{name:'همس تحت الأرض',text:'صوت يخرج من شقّ في الحجر، ويعرف اسمك.',npc:'seal',say:['أسمع خطواتك منذ أول قبر. تعبت، أليس كذلك؟','دعني أحمل عنك بعض التعب. لا أطلب شيئًا... الآن.'],ch:[{l:'أصغِ إليه',d:'قوة 1 في بداية كل قتال، وتدخل لعنة مجموعتك',fx:'s_listen',r:'جيد. من يسمعني مرة، يسمعني دائمًا.'},{l:'سدّ أذنيك وامضِ',d:'صحتك القصوى +4',fx:'s_deaf',r:'ستعود. كلكم تعودون.'}]},
+ rival:{name:'جريح على الطريق',text:'مسافر مثلك نزل إلى الختم، وسقط قبل أن يصل.',npc:'rival',say:['لا ترفع سلاحك. لم يبقَ فيّ ما يستحق.','كلانا نزل للسبب نفسه: شيء فقدناه، وصوت وعدنا به.'],ch:[{l:'ضمّد جراحه',d:'تخسر 7 صحة، ويعطيك بطاقة من بطاقاته',fx:'s_aid',r:'خذ هذه. كانت تنفعني، ولعلها تنفعك أكثر.'},{l:'خذ زاده وامضِ',d:'تأخذ 50 ذهبًا',fx:'s_loot',r:'هكذا إذن. الختم لا يحتاج أن يغيّرنا، نحن نتغيّر وحدنا.'}]},
  forge:{name:'فرن مهجور',text:'ما زال في قاعه جمر أحمر.',ch:[{l:'أشعله بيدك',d:'تخسر 6 صحة وتتطوّر 3 بطاقات عشوائية',fx:'up3'},{l:'نقّب في الرماد',d:'تأخذ 40 ذهبًا',fx:'gold40'}]},
  mirror:{name:'مرآة في الغابة',text:'انعكاسك يحمل البطاقات نفسها، لكنه يبتسم.',ch:[{l:'مدّ يدك',d:'تختار بطاقة وتنسخها',fx:'copy'},{l:'اكسرها',d:'تأخذ 35 ذهبًا',fx:'gold35'}]},
 };
-function pickEvent(run){let p=Object.keys(EVENTS).filter(k=>!run.events.includes(k));if(!p.length){run.events=[];p=Object.keys(EVENTS);}const k=pick(run,p);run.events.push(k);return k;}
+function pickEvent(run){const st=['prisoner','voice','rival'].filter(k=>!run.events.includes(k));if(st.length&&run.floor>=1&&rnd(run)<.4){const k=pick(run,st);run.events.push(k);return k;}const NS=k=>!EVENTS[k].npc;let p=Object.keys(EVENTS).filter(k=>NS(k)&&!run.events.includes(k));if(!p.length){run.events=run.events.filter(k=>!NS(k));p=Object.keys(EVENTS).filter(NS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
 const API={SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
