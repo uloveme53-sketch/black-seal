@@ -417,3 +417,4 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 #hsel .hch span{display:flex;flex-direction:column;gap:2px;line-height:1.45}
 #hsel .hch{min-height:60px;padding:8px 0}
 @media(max-height:680px){#hsel .hrc.sel{transform:translateY(-4px) scale(1.14)}#hsel .hss{gap:6px;padding-top:5px;padding-bottom:7px}#hsel .hch{min-height:52px;padding:5px 0}#hsel .hsheet{gap:8px}}
+#hsel,#hsel *{touch-action:pan-y}#hsel .hsheet,#hsel .hsheet *{touch-action:auto}#hsel{overscroll-behavior:none;user-select:none;-webkit-user-select:none}

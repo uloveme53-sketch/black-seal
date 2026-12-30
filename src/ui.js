@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.10',REPO='uloveme53-sketch/black-seal';
+const VER='3.10.1',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.10':['تحسينات شاشة اختيار البطل: شريحتان منفصلتان للختم والدور، وتوهج بلون البطل خلف اسمه.','صف الأبطال صار مثل مجموعة بطاقات متقاربة، والمختار أكبر وتحته خط ضوء.','زر التأكيد بتدرج وتوهج، وأسفل الشاشة يأخذ ألوان مشهد البطل.','غبار وشرر يتحرك فوق المشهد بلون كل بطل.','لوحة اللعنة والتحديات: اسم كل تحدٍّ فوق وصفه، وتوهج على المستوى المختار.'],
+const NEWS={'3.10.1':['إصلاح السحب في شاشة اختيار البطل: كان يشتغل لاتجاه واحد ومن فوق صورة البطل فقط. الحين يشتغل يمين ويسار ومن أي مكان في الشاشة، حتى فوق الأزرار وصف الأبطال.','السحب صار يلقط أسرع: يبدّل البطل وإصبعك يتحرك، بدون ما تنتظر ترفعه.'],
+'3.10':['تحسينات شاشة اختيار البطل: شريحتان منفصلتان للختم والدور، وتوهج بلون البطل خلف اسمه.','صف الأبطال صار مثل مجموعة بطاقات متقاربة، والمختار أكبر وتحته خط ضوء.','زر التأكيد بتدرج وتوهج، وأسفل الشاشة يأخذ ألوان مشهد البطل.','غبار وشرر يتحرك فوق المشهد بلون كل بطل.','لوحة اللعنة والتحديات: اسم كل تحدٍّ فوق وصفه، وتوهج على المستوى المختار.'],
 '3.9.1':['إصلاح: زر «أنهِ الجولة» كان ينزل تحت الشاشة في الإعدادات وما يبان. الحين قائمة الإعدادات تتمرّر والأزرار ثابتة تحت.'],
 '3.9':['شاشة اختيار البطل بتصميم جديد كليًا: كل بطل مرسوم داخل مشهده الخاص، وألوان الشاشة وزر التأكيد تتبدّل مع كل بطل.','واجهة عصرية نظيفة: اسم كبير، أشرطة رفيعة للصحة والهجوم والدفاع، وقدرة البطل في لوح واحد.','اللعنة والتحديات صارت في لوحة تفتح من تحت: اختر مستوى اللعنة بلمسة، وشغّل التحديات بمفاتيح.','اسحب يمين ويسار أو المس صور الأبطال لتبدّل بينهم.'],
 '3.8.1':['بطل جديد مكان حارس العظام: عبايد، بثوبه ودرعه وجنبيّته الفضية على حزامه.','رسوم جديدة له: واقف، يهجم بالجنبية، صورته، ومشهد بدايته ونهايته. قدراته وبطاقاته وقصته مثل ما هي.'],
@@ -157,7 +158,13 @@ ACT.new=()=>{
 <div class="hbot"><div class="hros">${HK().map(x=>`<button class="hrc ${x===k?'sel':''}" data-a="hero" data-v="${x}" style="--c:${HCOL[x]}"><img src="img/th_${x}.webp" alt=""><span>${G.HERO[x].name}</span></button>`).join('')}</div><div class="hpls">${hPills()}</div>${s?'<p class="hwarn">تأكيدك يمسح الجولة المحفوظة.</p>':''}<button class="hgo" data-a="start">تأكيد</button></div>
 <div class="hdim" data-a="hoptx"></div><div class="hsheet">${hSheet()}</div>`,'hsel');
   const o=$('#hsel');o.style.setProperty('--hc',HCOL[k]);o.style.setProperty('--hb',HBTN[k]);$('.hamb',o).style.backgroundImage=`url(img/sc_${k}.webp)`;hParts(o);
-  let x0=null;const st=$('.hsc',o);o.addEventListener('pointerdown',e=>{x0=e.target.closest('.hbot,.hsheet,.htop,.hdim')?null:e.clientX;});o.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>45)ACT.hnav(d>0?1:-1);});
+  let sw=null,swT=0;const ok=e=>!e.target.closest('.hsheet,.hdim')&&!o.classList.contains('opt');
+  const mv=(x,y,e)=>{if(!sw)return;const dx=x-sw.x,dy=y-sw.y;if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2){sw=null;swT=Date.now();if(e&&e.cancelable)e.preventDefault();ACT.hnav(dx>0?1:-1);}};
+  o.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&ok(e)?{x:t.clientX,y:t.clientY}:null;},{passive:true});
+  o.addEventListener('touchmove',e=>{const t=e.touches[0];mv(t.clientX,t.clientY,e);},{passive:false});
+  o.addEventListener('touchend',e=>{const t=e.changedTouches[0];mv(t.clientX,t.clientY);sw=null;});o.addEventListener('touchcancel',()=>{sw=null;});
+  o.addEventListener('mousedown',e=>{if(ok(e))sw={x:e.clientX,y:e.clientY};});o.addEventListener('mousemove',e=>{if(e.buttons)mv(e.clientX,e.clientY);});o.addEventListener('mouseup',()=>{sw=null;});
+  o.addEventListener('click',e=>{if(Date.now()-swT<350){e.stopPropagation();e.preventDefault();}},true);
 };
 function hShow(k,dir){
   const o=$('#hsel');if(!o){meta.hero=k;saveMeta();return;}
