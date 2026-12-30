@@ -305,7 +305,7 @@ function shuf(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(r)*(i+1)
 let uid=1;
 const mk=(id,up)=>({id,up:!!up,u:uid++});
 const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'],desc:'أكثر الأبطال صحة، بمجموعة متوازنة بين الهجوم والدفاع.'},
- bone:{name:'حارس العظام',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
+ bone:{name:'عبايد',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
  shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']},
  seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']},
  mage:{name:'الساحر',hp:54,relic:'h_mage',deck:['strike','strike','guard','guard','guard','whisper','spark','spark','fam','aegis']}};
