@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 BOT='''async(cfg)=>{window.FAST=1;const log={wins:0,loses:0,scr:{},fights:0};const Z=ms=>new Promise(r=>setTimeout(r,ms));meta.tut2=true;meta.snd=false;meta.mus=false;
 for(let g=0;g<cfg.n;g++){ACT.start();let idle=0,last='';
  for(let s=0;s<6000;s++){
-  if(!run){const w=!!document.querySelector('.scr h2')?.textContent.includes('انكسر');log[w?'wins':'loses']++;break;}
+  if(!run){const w=!!document.querySelector('.scr h2')?.textContent.match(/انكسر|سقط حامل/);log[w?'wins':'loses']++;break;}
   if(cfg.god){run.hp=run.max;}
   if(c){ if(busy){await Z(1);if(++idle>4000)return{stuck:'busy',log};continue;} idle=0;
     if(cfg.god){c.str=Math.max(c.str,14);}

@@ -41,7 +41,7 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='1.7.1',REPO='uloveme53-sketch/black-seal';
+const VER='1.8',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
@@ -74,7 +74,7 @@ ACT.new=()=>{
 };
 ACT.hero=v=>{meta.hero=v;saveMeta();ACT.new();};
 ACT.lv=(v,b)=>{meta.lv=+v;saveMeta();$$('.it.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
-ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood');run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();map();};
+ACT.start=()=>{run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood',meta.wins>0?4:3);run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();map();};
 ACT.codex=()=>{const ids=['strike','guard','whisper','crack',...G.POOL];overlay(`<h2>البطاقات</h2><p>اكتشفت ${ids.filter(i=>meta.seen.includes(i)).length} من ${ids.length}</p><div class="scroll">${['blood','bone','shadow'].map(s=>`<h3>ختم ${G.SEAL[s]}</h3><div class="grid">${ids.filter(i=>G.C[i].seal===s).map(i=>cardHTML({id:i},{cls:meta.seen.includes(i)?'':'lk'})).join('')}</div>`).join('')}</div><button class="btn" data-a="close">رجوع</button>`);};
 ACT.help=()=>overlay(`<h2>طريقة اللعب</h2><div class="scroll hp"><h3>الدور</h3><p>تسحب 5 بطاقات ومعك 3 طاقات. اسحب البطاقة للأعلى لتلعبها، أو المسها مرة لتكبر ثم مرة ثانية. مع أكثر من عدو أفلتها فوق من تريده.</p><h3>شكل البطاقة</h3><div class="pick" style="--cw:88px;padding:8px 0 4px">${cardHTML({id:'butcher'})}${cardHTML({id:'wall'})}${cardHTML({id:'night'})}</div><p>الهجوم حادّ الزوايا، والمهارة مستديرة الأعلى، والقدرة الدائمة مقوّسة وتبقى طوال القتال. الرقم على الختم الشمعي هو التكلفة، ولون النافذة هو الختم، والجوهرة في الأسفل تدل على الندرة.</p><h3>الصدى</h3><p>العب بطاقتين متتاليتين بالختم نفسه فيخرج صدى إضافي بلا تكلفة. البطاقة التي ستُخرج صدى يحيط بها إطار نحاسي.</p><p>${I('blood')} الدم: ضرر 3</p><p>${I('bone')} العظم: درع 3</p><p>${I('shadow')} الظل: سمّ 2</p><h3>نيّة العدو</h3><p>فوق كل عدو ما سيفعله في دوره. المس النيّة لتقرأها بالكلمات.</p><p>${I('atk')} هجوم بقيمته &nbsp; ${I('block')} تحصّن &nbsp; ${I('str')} تقوية &nbsp; ${I('weak')} ${I('vuln')} إضعافك &nbsp; ${I('wound')} جروح في بطاقاتك</p><h3>الحالات</h3><p>${I('block')} درع: يمتص الضرر ويزول مع بداية دورك.</p><p>${I('poison')} سمّ: يخصم صحة كل دور ثم ينقص 1، ويتجاوز الدرع.</p><p>${I('weak')} وهن: الهجوم أقل بمقدار 25%.</p><p>${I('vuln')} هشاشة: الضرر المستلم أكثر بمقدار 50%.</p><p>${I('str')} قوة: تزيد ضرر كل ضربة.</p><p>${I('thorns')} شوك: يؤذي من يضربك.</p><h3>الطريق</h3><p>${I('fight')} قتال &nbsp; ${I('elite')} نخبة أخطر وجائزتها تميمة &nbsp; ${I('event')} حدث فيه اختيار &nbsp; ${I('shop')} متجر &nbsp; ${I('rest')} راحة أو تطوير بطاقة &nbsp; ${I('chest')} تميمة مجانية &nbsp; ${I('boss')} زعيم الفصل</p><h3>نصائح</h3><p>مجموعة صغيرة مركّزة على ختم أو ختمين تُخرج صدى أكثر من مجموعة كبيرة مشتتة. احرق الطعنات والصدّات الأولى حين تجد أفضل منها.</p></div><div class="row"><button class="btn" data-a="close">فهمت</button><button class="btn alt" data-a="retut">أعد الشرح التفاعلي</button></div>`);
 const setRow=(k,t)=>`<button class="it" data-a="tog" data-v="${k}"><div style="flex:1"><b>${t}</b></div><span>${meta[k]?'يعمل':'متوقف'}</span></button>`;
@@ -85,7 +85,7 @@ ACT.quit=(v,b)=>{if(b.dataset.s){store.del('bs_run');home();}else{b.dataset.s=1;
 /* ---------- الخريطة ---------- */
 const NT={fight:'قتال',elite:'نخبة',boss:'زعيم',event:'حدث',shop:'متجر',rest:'راحة',chest:'صندوق'};
 function map(){
-  c=null;run.pend=null;save();AU.set('map',run.act);FX.mood(['ash','spore','ember'][run.act]);const W=100,op=G.options(run),X=n=>n.type==='boss'?50:14+n.x*24+((n.f*7+n.x*5)%5-2)*1.2,Y=f=>f===7?9:95-f*11.6;
+  c=null;run.pend=null;save();AU.set('map',run.act);FX.mood(['ash','spore','ember','ember'][run.act]);const W=100,op=G.options(run),X=n=>n.type==='boss'?50:14+n.x*24+((n.f*7+n.x*5)%5-2)*1.2,Y=f=>f===7?9:95-f*11.6;
   let ln='',nd='';
   run.map.forEach((row,f)=>row.forEach(n=>{const done=run.path?.includes(f+':'+n.x);
     n.next.forEach(x=>{const m=run.map[f+1].find(k=>k.x===x)||run.map[f+1][0];const lit=done&&run.path.includes((f+1)+':'+m.x);ln+=`<line x1="${X(n)}%" y1="${Y(f)}%" x2="${X(m)}%" y2="${Y(f+1)}%" stroke="${lit?'var(--copper)':'var(--line)'}" stroke-width="${lit?3:2}" stroke-dasharray="${lit?'none':'2 7'}" stroke-linecap="round"/>`;});
@@ -102,12 +102,12 @@ ACT.go=v=>{
   if(p.k==='chest')p.relic=G.relicChoices(run,1)[0]||null;
   save();resume();
 };
-function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.mood(['ash','spore','ember'][run.act]);
+function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.mood(['ash','spore','ember','ember'][run.act]);
   if(['fight','elite','boss'].includes(p.k))return fight(p.k);
   ({shop,event:event_,rest,chest,reward,act:actEnd})[p.k]();}
 /* ---------- القتال ---------- */
 function fight(type){
-  busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','spore','ember'][run.act]);
+  busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','spore','ember','ember'][run.act]);
   screen(`${topBar()}<div class="arena"><div class="scene">${FX.scene(run.act)}</div><div class="plr"><img class="mi" src="img/hs_${run.hero||'blood'}.webp" alt=""><img class="ma" src="img/ha_${run.hero||'blood'}.webp" alt=""></div>${c.en.map(e=>`<div class="foe ${IDLE[e.id]||''}" data-i="${e.i}" style="animation-delay:${e.i*160}ms"></div>`).join('')}</div><div class="me"></div><div class="hand" dir="ltr"></div><div class="foot"><button class="pile" data-a="pile" data-v="draw" aria-label="بطاقات السحب"></button><button class="btn" data-a="end" data-q="1">أنهِ الدور</button><button class="pile" data-a="pile" data-v="disc" aria-label="البطاقات الملعوبة"></button></div>`,'fight');
   c.en.forEach(e=>{$(`.foe[data-i="${e.i}"]`).innerHTML=`<div class="intent"></div><div class="moon"></div><div class="bd"><img class="mi" src="img/mon_${e.id}.webp" alt="" draggable="false"><img class="ma" src="img/atk_${e.id}.webp" alt="" draggable="false"></div><div class="nm">${G.E[e.id].name}</div><div class="hpb"><i class="po"></i><i class="r"></i><b></b></div><div class="sts"></div>`;});
   $('.hand').innerHTML='';draw();
@@ -115,8 +115,8 @@ function fight(type){
   if(type!=='fight')banner(type==='boss'?G.E[c.en[0].id].name:'عدو من النخبة');
   if(!meta.tut2&&type==='fight')TUT.start();
 }
-const IDLE={bat:'i-fl',reaper:'i-fl',hydra:'i-sw',queen:'i-sw',ghost:'i-fl',bearer:'i-fl',tree:'i-sw',mother:'i-sw',witch:'i-sw',monk:'i-sw'};
-const DTH={ghoul:['beast',.9],bat:['beast',1.35],toad:['beast',.8],bogman:['big',1.1],jester:['spirit',1.2],reaper:['spirit',.8],hydra:['beast',.7],queen:['spirit',.85],crow:['beast',1.25],wolf:['beast',1],spider:['beast',1.15],stag:['beast',.82],garg:['beast',.9],skel:['undead',1],knight:['undead',.9],king:['big',1.05],ghost:['spirit',1],monk:['spirit',.9],witch:['spirit',1.15],digger:['big',1.2],tree:['big',.95],mother:['spirit',.8],hangman:['big',1.1],bearer:['big',.85]};
+const IDLE={wisp:'i-fl',sentinel:'i-fl',seal:'i-fl',shaman:'i-sw',bat:'i-fl',reaper:'i-fl',hydra:'i-sw',queen:'i-sw',ghost:'i-fl',bearer:'i-fl',tree:'i-sw',mother:'i-sw',witch:'i-sw',monk:'i-sw'};
+const DTH={butcher:['big',1.15],shaman:['spirit',.95],golem:['big',.9],wisp:['spirit',1.25],husk:['undead',.85],sentinel:['big',1],warden:['big',.8],seal:['big',.7],ghoul:['beast',.9],bat:['beast',1.35],toad:['beast',.8],bogman:['big',1.1],jester:['spirit',1.2],reaper:['spirit',.8],hydra:['beast',.7],queen:['spirit',.85],crow:['beast',1.25],wolf:['beast',1],spider:['beast',1.15],stag:['beast',.82],garg:['beast',.9],skel:['undead',1],knight:['undead',.9],king:['big',1.05],ghost:['spirit',1],monk:['spirit',.9],witch:['spirit',1.15],digger:['big',1.2],tree:['big',.95],mother:['spirit',.8],hangman:['big',1.1],bearer:['big',.85]};
 function banner(t){app.insertAdjacentHTML('beforeend',`<div class="ban">${t}</div>`);const b=$$('.ban').pop();setTimeout(()=>b.remove(),1000);}
 const SN={poison:['سمّ','يخصم صحة كل دور ثم ينقص 1'],weak:['وهن','الهجوم أقل بمقدار 25%'],vuln:['هشاشة','الضرر المستلم أكثر بمقدار 50%'],str:['قوة','تزيد ضرر كل ضربة'],block:['درع','يمتص الضرر حتى الدور القادم'],thorns:['شوك','يؤذي من يضربك']};
 ACT.st=v=>toast(SN[v]?`<b>${SN[v][0]}</b><br>${SN[v][1]}`:`<b>قدرة دائمة</b><br>${fxText([['pw',v,c.pw[v]]],{}).replace(/<\/?div>/g,'')}`);
@@ -225,7 +225,7 @@ async function ended(){
   const C0=c;await wait(750);if(c!==C0)return true;
   AU.set('none');if(c.over==='lose'){lose();return true;}
   const type=run.pend.k;sfx('win');
-  if(type==='boss'&&run.act===G.ACTS.length-1){win();return true;}
+  if(type==='boss'&&run.act>=(run.last??2)){win();return true;}
   c=null;run.pend={k:'reward',type,w:G.rewards(run,type)};save();reward();return true;
 }
 ACT.end=async()=>{
@@ -247,10 +247,10 @@ ACT.takeR=v=>{G.gainRelic(run,v);run.pend.r=1;sfx('up');save();next1();};
 ACT.takeC=v=>{const x=run.pend.w.cards[v];run.deck.push(G.mk(x.id,x.up));run.pend.cd=1;sfx('up');save();next1();};
 function next1(){const p=run.pend;if(p.cd&&(p.r||!p.w.relics.length))ACT.rwdone();else reward();}
 ACT.rwdone=()=>{if(run.pend.type==='boss'){run.pend={k:'act'};save();actEnd();}else map();};
-function actEnd(){screen(`<div class="sm" style="color:var(--copper)">${ART.icon.boss}</div><h2>${G.ACTS[run.act+1].name}</h2><p>${['خلف المقابر ينزل الطريق إلى ماء أسود لا يتحرك.','فوق المستنقع قلعة، وفي أعلاها من يحمل الختم.'][run.act]}</p><p>تستعيد معظم صحتك المفقودة.</p><button class="btn red" data-a="nact">تقدّم</button>`,'cen');}
+function actEnd(){screen(`<div class="sm" style="color:var(--copper)">${ART.icon.boss}</div><h2>${G.ACTS[run.act+1].name}</h2><p>${['خلف المقابر ينزل الطريق إلى ماء أسود لا يتحرك.','فوق المستنقع قلعة، وفي أعلاها من يحمل الختم.','سقط حامله، لكن الختم لم ينكسر. انشقّت الأرض تحته وظهر درج ينزل إلى قلبه.'][run.act]}</p><p>تستعيد معظم صحتك المفقودة.</p><button class="btn red" data-a="nact">تقدّم</button>`,'cen');}
 ACT.nact=()=>{G.nextAct(run);run.path=[];map();};
 function lose(){sfx('lose');const e=c.en.find(x=>x.hp>0)||c.en[0];const r=run;store.del('bs_run');screen(`<img style="height:36%" src="img/atk_${e.id}.webp" alt=""><h2>انطفأ نورك</h2><p>أسقطك ${G.E[e.id].name} في ${G.ACTS[r.act].name}، بعد أن هزمت ${r.kills} من الأعداء.</p><button class="btn red" data-a="new">جولة جديدة</button><button class="btn alt" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
-function win(){meta.wins++;const l=run.level;if(l>=meta.maxLv&&meta.maxLv<5){meta.maxLv=l+1;meta.lv=meta.maxLv;}saveMeta();store.del('bs_run');screen(`<div class="sm" style="color:var(--blood)">${WAX}</div><h2>انكسر الختم</h2><p>سقط حامل الختم، وبقيت لك ${run.hp} صحة ومجموعة من ${run.deck.length} بطاقة.</p>${l<5?`<p>فُتح لك مستوى لعنة ${l+1}.</p>`:''}<button class="btn red" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
+function win(){meta.wins++;const l=run.level;if(l>=meta.maxLv&&meta.maxLv<5){meta.maxLv=l+1;meta.lv=meta.maxLv;}saveMeta();store.del('bs_run');screen(`<div class="sm" style="color:var(--blood)">${WAX}</div><h2>${(run.last??2)>=3?'انكسر الختم':'سقط حامل الختم'}</h2><p>${(run.last??2)>=3?'تحطّم الختم الأسود':'انتهت الجولة'}، وبقيت لك ${run.hp} صحة ومجموعة من ${run.deck.length} بطاقة.</p>${(run.last??2)>=3?'<p>ذاب الشمع الأسود وسكت الصوت الذي كان يناديك. ما كان مختومًا تحرّر، وأنت أول من يخرج من القلب حيًّا.</p>':(meta.wins===1?'<p>لكن الختم نفسه لم ينكسر. في جولتك القادمة ينفتح فصل رابع: قلب الختم.</p>':'')}${l<5?`<p>فُتح لك مستوى لعنة ${l+1}.</p>`:''}<button class="btn red" data-a="home">الرئيسية</button>`,'cen');c=null;run=null;}
 /* ---------- اختيار بطاقة ---------- */
 let pk=null;
 function pickCard(t,list,fn,back){pk={fn,list,s:null,back};overlay(`<h2>${t}</h2><div class="scroll"><div class="grid">${sorted(list).map(x=>cardHTML(x,{at:`data-a="pk" data-v="${x.u}"`})).join('')||'<p>لا توجد بطاقة مناسبة.</p>'}</div></div><div id="pv" style="display:flex;justify-content:center;gap:14px;align-items:center"></div><div class="row"><button class="btn red" data-a="pkok" disabled>${t}</button>${back?'<button class="btn alt" data-a="close">رجوع</button>':''}</div>`);}

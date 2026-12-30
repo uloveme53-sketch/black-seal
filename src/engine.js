@@ -93,6 +93,19 @@ card('backstab','طعنة غادرة',S,'atk','uncommon',0,'one',[['dmg',6],['po
 card('toxin','سمّ مركّز',S,'skill','uncommon',1,'one',[['poison',7]],{fx:[['poison',10]]},HS);
 card('epidemic','جائحة',S,'skill','rare',2,'all',[['cata',2]],{cost:1},{exhaust:true,...HS});
 card('shroud','كفن الدخان',S,'skill','uncommon',1,'self',[['block',6],['draw',2]],{fx:[['block',9],['draw',2]]},HS);
+// v1.8: بطاقات عامة جديدة
+card('gash','شقّ',B,'atk','common',1,'one',[['dmg',7],['vuln',1]],{fx:[['dmg',10],['vuln',1]]});
+card('reap','حصاد',B,'atk','uncommon',1,'all',[['dmg',6]],{fx:[['dmg',9]]},{echo:[['heal',3]]});
+card('horn','نفير',B,'skill','common',0,'all',[['vuln',1],['draw',1]],{fx:[['vuln',2],['draw',1]]},{exhaust:true});
+card('colossus','ضربة الجبّار',B,'atk','rare',2,'one',[['dmgs',12,3]],{fx:[['dmgs',16,3]]});
+card('crossarm','تصالب',N,'skill','common',1,'self',[['bhand',2]],{fx:[['bhand',3]]});
+card('shatter','تهشيم',N,'atk','uncommon',2,'one',[['dmg',12],['block',8]],{fx:[['dmg',16],['block',10]]});
+card('fortify','تحصين',N,'skill','uncommon',2,'self',[['block',10],['thorns',2]],{fx:[['block',14],['thorns',3]]});
+card('ossify','تعظّم',N,'power','rare',1,'self',[['pw','ossuary',3],['thorns',1]],{fx:[['pw','ossuary',5],['thorns',1]]});
+card('bite','عضّة أفعى',S,'atk','common',1,'one',[['dmg',3,2],['poison',2]],{fx:[['dmg',4,2],['poison',3]]});
+card('rot','تعفّن',S,'skill','uncommon',1,'one',[['poison',4],['weak',1]],{fx:[['poison',6],['weak',2]]});
+card('haze','ضباب خانق',S,'skill','uncommon',1,'all',[['weak',2]],{fx:[['weak',2],['vuln',1]]});
+card('drain','نزف الظل',S,'atk','rare',2,'one',[['dmg',10],['siph',8]],{fx:[['dmg',14],['siph',10]]});
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
@@ -129,12 +142,27 @@ const R={
  leech:{name:'علقة',desc:'تستعيد 3 صحة كلما سقط عدو.'},
  ring:{name:'خاتم السمّ',desc:'كل سمّ تضعه يزيد 1.'},
  bell:{name:'جرس المقبرة',desc:'يبدأ كل عدو بهشاشة 1.'},
+ chalice:{name:'كأس النذر',desc:'صحتك القصوى +8، وتستعيد 2 صحة بعد كل قتال.'},
+ whet:{name:'حجر المسنّ',desc:'يبدأ كل عدو بضعف 1.'},
+ buckler:{name:'ترس صدئ',desc:'درع 3 في بداية كل دور.'},
+ idol:{name:'صنم الحرب',desc:'قوة 2 في قتال النخب والزعماء.'},
+ dice:{name:'نرد عظمي',desc:'8 ذهب كلما سقط عدو.'},
+ scale:{name:'ميزان الموتى',desc:'تبدأ كل قتال بدرع 5 وشوك 1.'},
+ sigil:{name:'ختم مكسور',desc:'تبدأ كل قتال بقوة 1 ودرع 6.',boss:true},
  ink:{name:'محبرة الختم',desc:'أول بطاقة في كل دور لها صدى دائمًا.',boss:true},
 };
 
 /* ---------- الأعداء ---------- */
 // move: {a:dmg,t:times,b:block,s:str,w:weak,v:vuln,j:wounds,h:heal}
 const E={
+ butcher:{name:'قصّاب المقبرة',hp:[78,84],elite:true,mv:[{a:12},{a:6,t:2},{s:2,b:8}],seq:true},
+ shaman:{name:'كاهن الوحل',hp:[120,128],elite:true,mv:[{w:2,b:10},{a:14},{a:7,t:3},{s:3,h:10}],seq:true},
+ golem:{name:'حارس الحديد',hp:[172,182],elite:true,mv:[{b:20},{a:18,v:1},{a:26},{s:3,b:10}],seq:true},
+ wisp:{name:'شبح الشمع',hp:[60,68],mv:[{a:8,t:2},{a:12,w:1},{v:2,b:10}]},
+ husk:{name:'درع أجوف',hp:[88,96],mv:[{a:18},{b:16,s:2},{a:9,t:2}],seq:true},
+ sentinel:{name:'رقيب الحجر',hp:[110,120],mv:[{b:18,s:2},{a:22},{a:10,t:2}],seq:true},
+ warden:{name:'سجّان الختم',hp:[200,210],elite:true,mv:[{a:16,v:2},{b:18,s:3},{a:10,t:3},{a:32}],seq:true},
+ seal:{name:'الختم الأسود',hp:[380,380],boss:true,lock:true,mv:[{a:18,j:1},{a:9,t:3},{s:3,b:24},{a:15,w:2,v:2},{h:25,b:12},{a:36}],seq:true},
  ghoul:{name:'غول القبور',hp:[30,36],mv:[{a:7},{a:4,t:2},{a:5,h:5}]},
  bat:{name:'خفاش الدم',hp:[20,25],mv:[{a:3,t:2},{a:5,w:1},{a:4,v:1}]},
  toad:{name:'ضفدع المستنقع',hp:[58,66],mv:[{a:12},{b:9,j:1},{a:6,t:2}]},
@@ -161,9 +189,10 @@ const E={
  bearer:{name:'حامل الختم',hp:[300,300],boss:true,lock:true,mv:[{a:16,j:1},{a:8,t:3},{s:3,b:20},{a:14,w:2},{a:30}],seq:true},
 };
 const ACTS=[
- {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],boss:['king'],boss2:['reaper']},
- {name:'المستنقع',easy:[['spider'],['witch'],['toad']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel'],['bogman'],['toad','bat']],elite:['stag'],boss:['mother'],boss2:['hydra']},
- {name:'القلعة',easy:[['knight'],['ghost'],['jester']],hard:[['ghost','ghost'],['garg','spider'],['knight','monk'],['garg','ghost'],['jester','ghost'],['jester','bogman']],elite:['hangman'],boss:['bearer'],boss2:['queen']},
+ {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],elite2:['butcher'],boss:['king'],boss2:['reaper']},
+ {name:'المستنقع',easy:[['spider'],['witch'],['toad']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel'],['bogman'],['toad','bat']],elite:['stag'],elite2:['shaman'],boss:['mother'],boss2:['hydra']},
+ {name:'القلعة',easy:[['knight'],['ghost'],['jester']],hard:[['ghost','ghost'],['garg','spider'],['knight','monk'],['garg','ghost'],['jester','ghost'],['jester','bogman']],elite:['hangman'],elite2:['golem'],boss:['bearer'],boss2:['queen']},
+ {name:'قلب الختم',easy:[['wisp'],['husk']],hard:[['husk','wisp'],['sentinel'],['wisp','wisp'],['husk','husk'],['sentinel','wisp']],elite:['warden'],boss:['seal']},
 ];
 const FLOORS=8;
 
@@ -179,9 +208,9 @@ const mk=(id,up)=>({id,up:!!up,u:uid++});
 const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'],desc:'أكثر الأبطال صحة، بمجموعة متوازنة بين الهجوم والدفاع.'},
  bone:{name:'حارس العظام',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
  shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']}};
-function newRun(seed,level,hero){
+function newRun(seed,level,hero,acts){
   const H=HERO[hero]||HERO.blood;
-  const run={v:1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
+  const run={v:1,last:(acts||3)-1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
   H.deck.forEach(i=>run.deck.push(mk(i)));if(H.relic)run.relics.push(H.relic);
   run.map=genMap(run); return run;
 }
@@ -226,7 +255,7 @@ function options(run){
 }
 const has=(run,id)=>run.relics.includes(id);
 function enemiesFor(run,type){
-  const a=ACTS[run.act]; if(type==='boss')return a.boss2&&rnd(run)<.5?a.boss2:a.boss; if(type==='elite')return a.elite;
+  const a=ACTS[run.act]; if(type==='boss')return a.boss2&&rnd(run)<.5?a.boss2:a.boss; if(type==='elite')return a.elite2&&rnd(run)<.5?a.elite2:a.elite;
   return pick(run,run.floor<=1?a.easy:a.hard);
 }
 
@@ -237,11 +266,11 @@ function startCombat(run,type){
     draw:[],hand:[],disc:[],exh:[],en:[],ev:[],over:null};
   c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
   enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
-    c.en.push({id,i,hp,max:hp,block:0,str:0,weak:0,vuln:has(run,'bell')?1:0,poison:(has(run,'vial')?3:0)+(has(run,'h_shadow')?2:0),mi:-1,hist:[],mv:null});});
-  c.pr=has(run,'ring');if(has(run,'fang'))c.str+=1; if(has(run,'mirror'))c.thorns+=2;
+    c.en.push({id,i,hp,max:hp,block:0,str:0,weak:has(run,'whet')?1:0,vuln:has(run,'bell')?1:0,poison:(has(run,'vial')?3:0)+(has(run,'h_shadow')?2:0),mi:-1,hist:[],mv:null});});
+  c.pr=has(run,'ring');if(has(run,'fang'))c.str+=1;if(has(run,'sigil'))c.str+=1;if(has(run,'idol')&&type!=='fight')c.str+=2;if(has(run,'scale'))c.thorns+=1; if(has(run,'mirror'))c.thorns+=2;
   c.en.forEach(e=>nextMove(run,c,e));
   startTurn(run,c);
-  if(has(run,'ribs'))c.block+=8;if(has(run,'h_bone'))c.block+=3;
+  if(has(run,'ribs'))c.block+=8;if(has(run,'sigil'))c.block+=6;if(has(run,'scale'))c.block+=5;if(has(run,'h_bone'))c.block+=3;
   return c;
 }
 function nextMove(run,c,e){
@@ -255,6 +284,7 @@ const ev=(c,o)=>c.ev.push(o);
 function startTurn(run,c){
   c.turn++; c.energy=c.maxE; c.last=null; c.played=0;
   if(!c.pw.ivory)c.block=0;
+  if(has(run,'buckler'))c.block+=3;
   if(c.turn===1&&has(run,'candle'))c.energy++;
   if(c.turn%3===0&&has(run,'glass'))c.energy++;
   c.locked=alive(c).some(e=>E[e.id].lock)?pick(run,[B,N,S]):null;
@@ -274,7 +304,7 @@ function hitEnemy(run,c,e,n,kind){
   if(e.hp<=0)return; let v=kind==='poison'?n:onEnemy(e,n);
   let bl=0; if(kind!=='poison'){bl=Math.min(e.block,v);e.block-=bl;v-=bl;}
   e.hp=Math.max(0,e.hp-v); ev(c,{t:'hit',i:e.i,n:v,bl,kind});
-  if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;if(has(run,'leech'))heal(run,3,c);}
+  if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;if(has(run,'leech'))heal(run,3,c);if(has(run,'dice'))run.gold+=8;}
   if(!alive(c).length)c.over='win';
 }
 function addPoison(c,e,n){if(e.hp<=0||n<=0)return;if(c.pr)n+=1;e.poison+=n;ev(c,{t:'poison',i:e.i,n});}
@@ -380,11 +410,11 @@ function rollCard(run,ex,boost){
 }
 function cardChoices(run,n,boost){const o=[];while(o.length<n)o.push(rollCard(run,o,boost));return o.map(id=>({id,up:rnd(run)<run.act*.15}));}
 function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!R[k].hero&&!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}
-function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}}
+function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}if(id==='chalice'){run.max+=8;run.hp+=8;}}
 function rewards(run,type){
   let g=type==='boss'?90:type==='elite'?ri(run,35,45):ri(run,15,24);
   if(has(run,'coin'))g=Math.floor(g*1.5);if(has(run,'tooth'))g+=12;
-  run.gold+=g; let healed=has(run,'bread')?heal(run,5):0;
+  run.gold+=g; let healed=(has(run,'bread')?heal(run,5):0)+(has(run,'chalice')?heal(run,2):0);
   const w={gold:g,healed,cards:cardChoices(run,3,type==='boss'?1:type==='elite'?.12:0),relics:[]};
   if(type==='boss')w.cards=(()=>{const p=shuf(run,pool(run).filter(i=>C[i].rar==='rare')).slice(0,3);return p.map(id=>({id,up:false}));})();
   if(type==='elite')w.relics=relicChoices(run,1);

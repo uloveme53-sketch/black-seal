@@ -17,12 +17,12 @@ function fight(run,type){const c=G.startCombat(run,type);
   }
   if(!c.over)c.over='lose';return c;}
 const val={common:1,uncommon:2,rare:3};
-function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4]);let turns=0,fights=0;
+function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4],+process.argv[5]||3);let turns=0,fights=0;
   for(;;){const o=G.options(run);
     const pref=n=>({fight:3,event:3,shop:run.gold>90?4:1,rest:run.hp<run.max*.6?6:2,elite:run.hp>run.max*.7?5:0,chest:6,boss:1})[n.type];
     const n=o.sort((a,b)=>pref(b)-pref(a))[0];run.floor=n.f;run.lane=n.x;
     if(['fight','elite','boss'].includes(n.type)){const c=fight(run,n.type);turns+=c.turn;fights++;if(c.over==='lose')return{win:0,act:run.act,f:n.f,at:c.en.map(e=>e.id).join('+'),turns,fights};
-      if(n.type==='boss'&&run.act===2)return{win:1,act:3,hp:run.hp,turns,fights,deck:run.deck.length};
+      if(n.type==='boss'&&run.act>=run.last)return{win:1,act:3,hp:run.hp,turns,fights,deck:run.deck.length};
       const w=G.rewards(run,n.type);if(w.relics[0])G.gainRelic(run,w.relics[0]);
       const k=w.cards.sort((a,b)=>val[G.C[b.id].rar]-val[G.C[a.id].rar])[0];if(run.deck.length<22)run.deck.push(G.mk(k.id,k.up));
       if(n.type==='boss')G.nextAct(run);}

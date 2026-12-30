@@ -214,3 +214,6 @@ body{--bg:url(img/bg0.webp)}body.act1{--bg:url(img/bg1.webp)}body.act2{--bg:url(
 @keyframes pcut{0%{opacity:0;transform:translate(-44px,34px) scale(.9)}22%{opacity:1}55%{opacity:1;transform:translate(48px,-36px) scale(1.12)}100%{opacity:0;transform:translate(74px,-54px) scale(1.16)}}
 .plr.hit{animation:pflash .42s both}
 @keyframes pflash{0%{opacity:0;transform:translateX(-16px)}22%{opacity:1;filter:brightness(2.2) saturate(2)}60%{opacity:1}100%{opacity:0;transform:translateX(-6px)}}
+
+/* v1.8: الفصل الرابع */
+body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e2b31;--moon:#c8473c;--bg:url(img/bg3.webp)}
