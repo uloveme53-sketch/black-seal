@@ -126,6 +126,17 @@ card('bspear','رمح العظم',N,'atk','common',1,'one',[['dmg',8]],{fx:[['dm
 card('sraven','غراب الظل',S,'skill','common',1,'self',[['sum','sraven',3]],{fx:[['sum','sraven',4]]},{exhaust:true});
 card('wraith','شبح الضباب',S,'skill','rare',2,'self',[['sum','wraith',3]],{fx:[['sum','wraith',4]]},{exhaust:true});
 card('hex','لعنة سوداء',S,'skill','uncommon',1,'one',[['poison',3],['vuln',2]],{fx:[['poison',5],['vuln',2]]});
+// v2.3: مجموعة الساحر
+const HM={hero:'mage'};
+Object.assign(SUM,{fam:{name:'تابع صغير',desc:'يخدش عدوًا عشوائيًا بضرر 4'},storm:{name:'عنصر العاصفة',desc:'يصعق كل الأعداء بضرر 4 ويعطيك درع 2'},phoenix:{name:'عنقاء العظام',desc:'تعيد لك 3 صحة وتحرق عدوًا عشوائيًا بضرر 3'}});
+card('spark','شرارة',B,'atk','common',0,'one',[['dmg',4]],{fx:[['dmg',6]]},HM);
+card('fam','تابع صغير',S,'skill','common',1,'self',[['sum','fam',3]],{fx:[['sum','fam',4]]},{exhaust:true,...HM});
+card('aegis','درع أثيري',N,'skill','common',1,'self',[['sblk',5,3]],{fx:[['sblk',7,4]]},HM);
+card('command','أمر الساحر',B,'skill','uncommon',1,'self',[['cmd']],{cost:0},HM);
+card('bolt','صاعقة',B,'atk','uncommon',2,'one',[['sdmg',10,4]],{fx:[['sdmg',13,5]]},HM);
+card('storm','عنصر العاصفة',B,'skill','rare',2,'self',[['sum','storm',3]],{fx:[['sum','storm',4]]},{exhaust:true,...HM});
+card('phoenix','عنقاء العظام',N,'skill','rare',2,'self',[['sum','phoenix',3]],{fx:[['sum','phoenix',4]]},{exhaust:true,...HM});
+card('spirit','ميثاق الأرواح',S,'power','rare',1,'self',[['pw','spirit',2]],{fx:[['pw','spirit',3]]},HM);
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
@@ -155,6 +166,7 @@ const R={
  crown:{name:'تاج مكسور',desc:'طاقة إضافية في كل دور.',boss:true},
  book:{name:'كتاب مقفل',desc:'اسحب بطاقة إضافية في كل دور.',boss:true},
  h_bone:{name:'عهد الحارس',desc:'تبدأ كل قتال بدرع 3.',hero:true},
+ h_mage:{name:'عصا الساحر',desc:'كل مخلوق تستدعيه يبقى دورًا إضافيًا.',hero:true},
  h_seer:{name:'عين العرّافة',desc:'أول صدى في كل دور يعطيك درع 3.',hero:true},
  h_shadow:{name:'قارورة الناسج',desc:'يبدأ كل عدو بسمّ 2.',hero:true},
  tooth:{name:'سنّ ذهبي',desc:'12 ذهبًا إضافيًا بعد كل قتال.'},
@@ -229,7 +241,8 @@ const mk=(id,up)=>({id,up:!!up,u:uid++});
 const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'],desc:'أكثر الأبطال صحة، بمجموعة متوازنة بين الهجوم والدفاع.'},
  bone:{name:'حارس العظام',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
  shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']},
- seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']}};
+ seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']},
+ mage:{name:'الساحر',hp:54,relic:'h_mage',deck:['strike','strike','guard','guard','guard','whisper','spark','spark','fam','aegis']}};
 function newRun(seed,level,hero,acts){
   const H=HERO[hero]||HERO.blood;
   const run={v:1,last:(acts||3)-1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
@@ -360,7 +373,10 @@ function apply(run,c,list,target,d){
       case'draw':drawCards(run,c,a);break;
       case'energy':c.energy+=a;ev(c,{t:'energy',n:a});break;
       case'heal':heal(run,a,c);break;
-      case'sum':{c.sum=c.sum||[];const o=c.sum.find(s=>s.id===a);if(o)o.t=Math.max(o.t,b);else{if(c.sum.length>=3)c.sum.shift();c.sum.push({id:a,t:b});}ev(c,{t:'sum',id:a});break;}
+      case'sblk':{const n=a+b*(c.sum?c.sum.length:0);c.block+=n;ev(c,{t:'block',n});break;}
+      case'sdmg':{const n=a+b*(c.sum?c.sum.length:0);tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,n)));break;}
+      case'cmd':sumAct(run,c,true);break;
+      case'sum':{c.sum=c.sum||[];const T=b+(has(run,'h_mage')?1:0);const o=c.sum.find(s=>s.id===a);if(o)o.t=Math.max(o.t,T);else{if(c.sum.length>=3)c.sum.shift();c.sum.push({id:a,t:T});}ev(c,{t:'sum',id:a});break;}
       case'hurt':hurtPlayer(run,c,a,true);break;
       case'pw':c.pw[a]=(c.pw[a]||0)+b;ev(c,{t:'pst',s:a,n:b});break;
     }
@@ -397,16 +413,19 @@ function play(run,c,u,ti){
   if(d.type==='power'){}else if(d.exhaust)c.exh.push(ci);else c.disc.push(ci);
   return true;
 }
-function sumAct(run,c){if(!c.sum||!c.sum.length)return;
+function sumAct(run,c,keep){if(!c.sum||!c.sum.length)return;const sp=c.pw.spirit||0;
   for(const s of c.sum){if(c.over)break;const A=alive(c);if(!A.length)break;ev(c,{t:'sumact',id:s.id});
     switch(s.id){
-      case'hound':hitEnemy(run,c,pick(run,A),6,'sum');break;
-      case'imp':A.forEach(e=>hitEnemy(run,c,e,5,'sum'));break;
+      case'hound':hitEnemy(run,c,pick(run,A),6+sp,'sum');break;
+      case'fam':hitEnemy(run,c,pick(run,A),4+sp,'sum');break;
+      case'storm':A.forEach(e=>hitEnemy(run,c,e,4+sp,'sum'));c.block+=2;ev(c,{t:'block',n:2});break;
+      case'phoenix':heal(run,3,c);hitEnemy(run,c,pick(run,A),3+sp,'sum');break;
+      case'imp':A.forEach(e=>hitEnemy(run,c,e,5+sp,'sum'));break;
       case'skel':c.block+=5;ev(c,{t:'block',n:5});break;
-      case'bgolem':c.block+=4;ev(c,{t:'block',n:4});hitEnemy(run,c,pick(run,A),6,'sum');break;
+      case'bgolem':c.block+=4;ev(c,{t:'block',n:4});hitEnemy(run,c,pick(run,A),6+sp,'sum');break;
       case'sraven':addPoison(c,pick(run,A),3);break;
       case'wraith':A.forEach(e=>{e.weak+=1;e.vuln+=2;ev(c,{t:'st',i:e.i,s:'weak',n:1});ev(c,{t:'st',i:e.i,s:'vuln',n:2});});break;}
-    s.t--;}
+    if(!keep)s.t--;}
   c.sum=c.sum.filter(s=>s.t>0);}
 function endTurn(run,c){
   if(c.over)return;
