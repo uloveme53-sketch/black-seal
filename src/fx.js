@@ -56,5 +56,7 @@ const SEALC={blood:'#d8432f',bone:'#e6d9b8',shadow:'#9a86dc'};
 function ring(el,seal){if(!el)return;const p=at(el);[0,130].forEach(d=>add(`<i class="vfx rg" style="left:${p.x}px;top:${p.y}px;border-color:${SEALC[seal]||'#c9964f'};animation-delay:${d}ms"></i>`,800));
  const a=$('.arena');if(a){const q=at(a);add(`<div class="vfx eg" style="left:${q.x}px;top:${q.y}px;color:${SEALC[seal]}">${ART.icon[seal]||''}</div>`,700);}}
 function shake(){app.classList.remove('shk');app.offsetWidth;app.classList.add('shk');setTimeout(()=>app.classList.remove('shk'),320);}
-return{scene,init,mood,slash,bubbles,shield,ring,shake};
+function burst(el,seal){if(!el||window.FAST)return;const p=at(el),col=SEALC[seal]||'#c9964f',n=seal==='shadow'?7:11;for(let i=0;i<n;i++){const a=Math.random()*6.283,d=(seal==='shadow'?26:46)+Math.random()*(seal==='shadow'?34:58),s=seal==='blood'?4+Math.random()*7:seal==='bone'?5+Math.random()*8:22+Math.random()*26;
+  add(`<i class="vfx bu bu-${seal}" style="left:${p.x+(Math.random()-.5)*p.w*.3}px;top:${p.y+(Math.random()-.5)*p.h*.25}px;width:${s}px;height:${seal==='bone'?s*.45:s}px;background:${col};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+(seal==='blood'?26:0)}px;--rt:${Math.random()*540-270}deg;animation-delay:${i*12}ms"></i>`,760);}}
+return{scene,init,mood,slash,bubbles,shield,ring,shake,burst};
 })();

@@ -294,3 +294,19 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .fog{translate:calc(var(--tx,0)*-18px) 0}
 #pv .card{cursor:pointer}#pv .card.sel{box-shadow:0 0 0 3px #fff3c0,0 0 18px #f1cf78}
 @media (prefers-reduced-motion:reduce){.scr:before,.arena .foe,.fog{transform:none;translate:none}}
+
+/* v3.5: وحوش حيّة ومؤثرات */
+.foe .mi{animation:idl2 5.4s ease-in-out infinite}.foe:nth-child(odd) .mi{animation-duration:6.7s;animation-delay:-2.1s}
+@keyframes idl2{0%,100%{rotate:-.7deg;translate:0 0}28%{rotate:.2deg;translate:2.5px -3px}55%{rotate:.9deg;translate:-2px 0}80%{rotate:0deg;translate:1px -1.5px}}
+.foe .bd:after{animation:shp 3.6s ease-in-out infinite}@keyframes shp{50%{transform:scaleX(1.12);opacity:.75}}
+.foe.thr .bd{animation-duration:2.3s}.foe.thr .moon{animation:thr 1.5s ease-in-out infinite}@keyframes thr{0%,100%{opacity:.55}50%{opacity:1;box-shadow:0 0 44px 10px #c8301e66}}
+.foe.thr .intent{animation:thi 1.5s ease-in-out infinite}@keyframes thi{50%{box-shadow:0 0 0 2px #e0503c,0 0 14px #e0503c99}}
+.foe.tw .mi{animation:tw .9s ease-in-out}@keyframes tw{0%{translate:0 0;scale:1}30%{translate:0 9px;scale:1.07}48%{translate:0 5px;scale:1.05;rotate:-1.6deg}66%{rotate:1.4deg}100%{translate:0 0;scale:1}}
+.bu{border-radius:50%;opacity:0;animation:bu .7s cubic-bezier(.15,.6,.3,1) forwards;transform:translate(-50%,-50%)}
+.bu-bone{border-radius:2px;clip-path:polygon(0 50%,35% 0,100% 30%,70% 100%,15% 85%)}
+.bu-shadow{filter:blur(7px);animation-name:bus;animation-duration:.75s}
+@keyframes bu{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rt)) scale(1)}}
+@keyframes bus{0%{opacity:.75;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) - 20px)) scale(1.5)}}
+#app.rflash:after{content:"";position:absolute;inset:0;z-index:119;pointer-events:none;background:radial-gradient(circle at 50% 45%,#ffe9a855,#f1cf7800 60%);animation:rfl .7s ease-out forwards}@keyframes rfl{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.scr{animation:scrin .24s ease-out}@keyframes scrin{from{opacity:0;transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){.foe .mi,.foe .bd:after,.foe.thr .moon,.scr{animation:none}}

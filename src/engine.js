@@ -514,7 +514,11 @@ function endRound(run,c){
 /* ---------- الجوائز ---------- */
 function rollCard(run,ex,boost){
   let r=rnd(run)-(boost||0),rar=r<.06?'rare':r<.38?'uncommon':'common';
-  const p=pool(run).filter(i=>C[i].rar===rar&&!ex.includes(i));return pick(run,p);
+  const p=pool(run).filter(i=>C[i].rar===rar&&!ex.includes(i));
+  /* v3.5: المكافآت تميل لبطلك ولما في مجموعتك */
+  const h=run.hero||'blood',main={blood:B,bone:N,shadow:S}[h],cnt={};run.deck.forEach(d=>{const s=C[d.id].seal;if(s)cnt[s]=(cnt[s]||0)+1;});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const w=p.map(i=>{const c=C[i];let x=1;if(c.hero===h)x*=1.4;if(main&&main!==B&&c.seal===main)x*=1.1;if(h==='mage'&&c.fx.some(f=>f[0]==='sum'))x*=1.4;if(top&&c.seal===top)x*=1.1;return x;});
+  let t=rnd(run)*w.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){t-=w[i];if(t<=0)return p[i];}return p[p.length-1];
 }
 function cardChoices(run,n,boost){const o=[];while(o.length<n)o.push(rollCard(run,o,boost));return o.map(id=>({id,up:rnd(run)<run.act*.15}));}
 function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!R[k].hero&&!!R[k].boss===!!boss&&!has(run,k)));return p.slice(0,n);}

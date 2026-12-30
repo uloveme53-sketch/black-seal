@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.4',REPO='uloveme53-sketch/black-seal';
+const VER='3.5',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.4':['موازنة على لعبك الفعلي، من 9 جولات سجّلتها الإحصائيات.','الطيف النائح: كان يقتل من الدور الثاني في القلعة. خفّ ضرره، وصار يضعفك أقل (وهن 1 وهشاشة 1 بدل 2 و2).','ملك الجيف والأيل الأسود: أخفّ قليلًا.','14 بطاقة لم تكن تُؤخذ أبدًا صارت أقوى: ضباب، شوكة مسمومة، فصد، نطحة، زحف، خطّاف، تهشيم، كابوس، تحصّن، انقضاض، عفن، ترس مسنّن، تصالب، والختم الأسود (صار بطاقتين بدل ثلاث).'],
+const NEWS={'3.5':['وحوش حيّة: كل وحش يتمايل ويتحرك وهو واقف، وكل فترة يتحفّز نحوك. والذي ينوي الهجوم يتوهّج بالأحمر ويتنفس أسرع.','مؤثر لكل ختم: بطاقات الدم ترشّ قطرات، العظم يتطاير شظايا، والظل يخرج دخانًا.','البطاقات النادرة: يظهر اسمها ووميض ذهبي حين تلعبها.','انتقال ناعم بين الشاشات.','المكافآت تميل لبطلك: بطاقاته الخاصة وختمه وما يشبه مجموعتك تظهر أكثر.'],
+'3.4':['موازنة على لعبك الفعلي، من 9 جولات سجّلتها الإحصائيات.','الطيف النائح: كان يقتل من الدور الثاني في القلعة. خفّ ضرره، وصار يضعفك أقل (وهن 1 وهشاشة 1 بدل 2 و2).','ملك الجيف والأيل الأسود: أخفّ قليلًا.','14 بطاقة لم تكن تُؤخذ أبدًا صارت أقوى: ضباب، شوكة مسمومة، فصد، نطحة، زحف، خطّاف، تهشيم، كابوس، تحصّن، انقضاض، عفن، ترس مسنّن، تصالب، والختم الأسود (صار بطاقتين بدل ثلاث).'],
 '3.3':['تطوير بفرعين: حين تطوّر بطاقة تختار بين نسختين، واحدة علامتها + والثانية علامتها ◆. غالبًا واحدة أقوى أرقامًا والثانية أرخص أو تسحب بطاقة.','خلفيات بعمق: الخلفية والوحوش والضباب تتحرك بسرعات مختلفة حين تميل الجوال. تقدر تطفئها من الإعدادات.','مطر في المستنقع، وضباب يتحرك في كل الفصول.','أصوات للأبطال: كل بطل يردّ على الزعماء بصوته، والعرّافة بصوت نسائي.'],
 '3.2':['واجهة جديدة: إطارات ذهبية معدنية للبطاقات، وشريط اسم غامق بحروف ذهبية.','خريطة مرسومة: المحطات صارت مربعات ذهبية فوق لوحة الفصل، بمسار متصل واضح.','أزرار وقوائم موحّدة الشكل في كل الشاشات.'],
 '3.1.1':['تغيير الخط: خط العناوين وأسماء البطاقات صار خطًا واضحًا مستقيمًا بدل خط الرقعة.'],
@@ -187,7 +188,7 @@ function draw(){
   if(!c||!$('.fight'))return;clearPv();
   $('#thp').textContent=`${run.hp}/${run.max}`;
   const tg=sel!==null&&G.def(c.hand.find(x=>x.u===sel)||{id:'wound'}).target!=='self';
-  c.en.forEach(e=>{const el=$(`.foe[data-i="${e.i}"]`);el.classList.toggle('dead',e.hp<=0);el.classList.toggle('tgt',tg&&e.hp>0);
+  c.en.forEach(e=>{const el=$(`.foe[data-i="${e.i}"]`);el.classList.toggle('dead',e.hp<=0);el.classList.toggle('thr',e.hp>0&&!!(e.mv&&e.mv.a));el.classList.toggle('tgt',tg&&e.hp>0);
     $('.intent',el).innerHTML=intent(e);
     $('.po',el).style.transform=`scaleX(${e.hp/e.max})`;$('.r',el).style.transform=`scaleX(${Math.max(0,e.hp-e.poison)/e.max})`;$('.hpb b',el).textContent=`${e.hp}/${e.max}`;$('.sts',el).innerHTML=sts(e);});
   const L=c.last,lk=c.locked;
@@ -250,7 +251,7 @@ async function tryPlay(u,i){
   const d=G.def(ci);
   if(d.cost<0){toast('هذه البطاقة لا تُلعب');draw();return;}
   if(!G.canPlay(c,ci)){toast('طاقتك لا تكفي');draw();return;}
-  busy=true;AU.voice('c_'+(d.fx&&d.fx.some(f=>f[0]==='sum')?'sum':d.type==='atk'?'atk':d.type==='power'?'power':'skill'),.5);const C0=c,wE=G.willEcho(run,c,d),T=d.target==='one'?$(`.foe[data-i="${i}"] .bd`):d.target==='all'?$('.arena'):$('.me .mid');if(T){const q=T.getBoundingClientRect();fly={x:q.left+q.width/2,y:q.top+q.height/2};}
+  busy=true;AU.voice('c_'+(d.fx&&d.fx.some(f=>f[0]==='sum')?'sum':d.type==='atk'?'atk':d.type==='power'?'power':'skill'),.5);const C0=c,wE=G.willEcho(run,c,d),T=d.target==='one'?$(`.foe[data-i="${i}"] .bd`):d.target==='all'?$('.arena'):$('.me .mid');if(T){const q=T.getBoundingClientRect();fly={x:q.left+q.width/2,y:q.top+q.height/2};}if(T&&d.seal&&d.type!=='power'&&d.target!=='self')setTimeout(()=>{if(c)FX.burst(T,d.seal);},150);if(d.rar==='rare'&&!window.FAST){banner(d.name);app.classList.remove('rflash');app.offsetWidth;app.classList.add('rflash');setTimeout(()=>app.classList.remove('rflash'),700);}
   G.play(run,c,u,i);sfx('card');if(d.type==='atk')anim($('.plr'),'atk',520);draw();fly=null;$('.stamp')?.classList.add('thud');
   await events();if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('play',wE);}
 }
@@ -364,3 +365,6 @@ ACT.ev=v=>{const f=G.EVENTS[run.pend.ev].ch[v].fx;if(f&&f.startsWith('s_'))retur
 /* زر الرجوع في الأندرويد: يرجع true إذا اللعبة تعاملت معه */
 window.onBack=()=>{if($('.ov')){if($('.ov [data-a=close]'))closeOv();return true;}if(sel!==null){sel=null;draw();return true;}if(run){ACT.set();return true;}return false;};
 window.addEventListener('resize',()=>{if(c)hand();});
+
+/* v3.5: وحوش حيّة: تحفّز عشوائي */
+setInterval(()=>{try{if(!c||busy||document.hidden||window.FAST||$('.ov')||$('.dlg'))return;const A=[...$$('.foe:not(.dead)')];if(!A.length)return;const f=A[Math.floor(Math.random()*A.length)];f.classList.remove('tw');f.offsetWidth;f.classList.add('tw');setTimeout(()=>f.classList.remove('tw'),900);}catch(e){}},4300);
