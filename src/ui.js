@@ -41,7 +41,7 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='1.7',REPO='uloveme53-sketch/black-seal';
+const VER='1.7.1',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
@@ -192,7 +192,7 @@ async function tryPlay(u,i){
   if(d.cost<0){toast('هذه البطاقة لا تُلعب');draw();return;}
   if(!G.canPlay(c,ci)){toast('طاقتك لا تكفي');draw();return;}
   busy=true;const C0=c,wE=G.willEcho(run,c,d),T=d.target==='one'?$(`.foe[data-i="${i}"] .bd`):d.target==='all'?$('.arena'):$('.me .mid');if(T){const q=T.getBoundingClientRect();fly={x:q.left+q.width/2,y:q.top+q.height/2};}
-  G.play(run,c,u,i);sfx('card');if(d.type==='atk')anim($('.plr'),'atk',440);draw();fly=null;$('.stamp')?.classList.add('thud');
+  G.play(run,c,u,i);sfx('card');if(d.type==='atk')anim($('.plr'),'atk',520);draw();fly=null;$('.stamp')?.classList.add('thud');
   await events();if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('play',wE);}
 }
 function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),950);}
@@ -207,7 +207,7 @@ async function events(){
       case'st':pop(F,`${I(v.s)}${v.n}`,v.s==='str'?'#ee7b63':'#cdb2ea');w=130;break;
       case'eblock':pop(F,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield(F);w=130;break;
       case'eheal':if(v.n)pop(F,`+${v.n}`,'#9bd08a');break;
-      case'phit':if(v.n){pop(me,`-${v.n}`,'#ff8d73');sfx('hurt');vib(40);anim(app,'hurt',450);anim($('.plr'),'hit',320);FX.slash(me,'#ff6a50',v.n>=14);FX.shake();}else if(v.bl){pop(me,'صُدّت','#9ccfe0');sfx('block');}w=190;break;
+      case'phit':if(v.n){pop(me,`-${v.n}`,'#ff8d73');sfx('hurt');vib(40);anim(app,'hurt',450);anim($('.plr'),'hit',420);FX.slash(me,'#ff6a50',v.n>=14);FX.shake();}else if(v.bl){pop(me,'صُدّت','#9ccfe0');sfx('block');}w=190;break;
       case'block':pop(me,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield($('.me .mid'));w=110;break;
       case'heal':pop(me,`+${v.n}`,'#9bd08a');break;
       case'pst':pop(me,`${I(ART.icon[v.s]&&SN[v.s]?v.s:'power')}${v.n}`,v.bad?'#cdb2ea':'#f0b062');sfx(v.bad?'poison':'up');w=130;break;

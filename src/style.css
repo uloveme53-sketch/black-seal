@@ -206,3 +206,11 @@ body{--bg:url(img/bg0.webp)}body.act1{--bg:url(img/bg1.webp)}body.act2{--bg:url(
 .plr .ma{opacity:0}.plr.atk .mi{opacity:0}.plr.atk .ma{opacity:1}
 .plr.atk{animation:patk .44s cubic-bezier(.3,0,.3,1)}@keyframes patk{40%{transform:translate(36px,-24px) scale(1.14)}}
 .plr.hit{animation:phit .32s}@keyframes phit{30%{transform:translateX(-11px) rotate(-3deg);filter:brightness(2.2) saturate(2)}}
+
+/* v1.7.1: البطل لا يقف في الساحة، يظهر لحظة الهجوم ولحظة الإصابة فقط */
+.arena{padding-left:0}
+.plr{opacity:0;animation:none;left:-4%;bottom:4px;width:48%;height:62%}
+.plr.atk{animation:pcut .52s cubic-bezier(.2,.7,.3,1) both}
+@keyframes pcut{0%{opacity:0;transform:translate(-44px,34px) scale(.9)}22%{opacity:1}55%{opacity:1;transform:translate(48px,-36px) scale(1.12)}100%{opacity:0;transform:translate(74px,-54px) scale(1.16)}}
+.plr.hit{animation:pflash .42s both}
+@keyframes pflash{0%{opacity:0;transform:translateX(-16px)}22%{opacity:1;filter:brightness(2.2) saturate(2)}60%{opacity:1}100%{opacity:0;transform:translateX(-6px)}}
