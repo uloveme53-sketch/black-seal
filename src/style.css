@@ -198,3 +198,11 @@ body{--bg:url(img/bg0.webp)}body.act1{--bg:url(img/bg1.webp)}body.act2{--bg:url(
 .hrs{display:flex;gap:8px;flex:none}.hr{flex:1;min-width:0;border-radius:3px 12px 3px 12px;overflow:hidden;background:#0a1213;box-shadow:inset 0 0 0 1.5px var(--line);padding-bottom:7px;text-align:center}
 .hr img{width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%}.hr b{display:block;font:700 16px/1.5 Ruqaa;padding-top:3px}.hr span{font-size:12.5px;color:var(--dim)}
 .hr.sel{box-shadow:0 0 0 2.5px var(--copper)}.hd{color:var(--copper);min-height:3em;flex:none}
+
+/* v1.7: البطل في القتال */
+.arena{padding-left:20%}
+.plr{position:absolute;left:-12px;bottom:30px;width:36%;height:54%;z-index:4;pointer-events:none;transform-origin:50% 100%;animation:br 3.6s ease-in-out infinite}
+.plr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:0 100%;filter:drop-shadow(0 0 8px #000d)}
+.plr .ma{opacity:0}.plr.atk .mi{opacity:0}.plr.atk .ma{opacity:1}
+.plr.atk{animation:patk .44s cubic-bezier(.3,0,.3,1)}@keyframes patk{40%{transform:translate(36px,-24px) scale(1.14)}}
+.plr.hit{animation:phit .32s}@keyframes phit{30%{transform:translateX(-11px) rotate(-3deg);filter:brightness(2.2) saturate(2)}}

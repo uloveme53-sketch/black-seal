@@ -1,5 +1,13 @@
 package com.abud3eeg.blackseal;
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.pm.PackageInstaller;
+import android.os.Build;
+import android.webkit.JavascriptInterface;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.WebViewClient;
@@ -34,8 +42,48 @@ public class MainActivity extends Activity {
         return false;
       }
     });
+    w.addJavascriptInterface(new Bridge(), "Native");
     setContentView(w);
     w.loadUrl("file:///android_asset/index.html");
+  }
+  class Bridge { @JavascriptInterface public void update(final String url) { startUpdate(url); } }
+  private void js(final String s) { runOnUiThread(new Runnable() { public void run() { try { w.evaluateJavascript(s, null); } catch (Throwable e) {} } }); }
+  private static final String ACT_INSTALL = "com.abud3eeg.blackseal.INSTALL";
+  /* ينزّل ملف التحديث داخل اللعبة ثم يسلّمه لمثبّت النظام */
+  private void startUpdate(final String url) {
+    if (!url.startsWith("https://github.com/uloveme53-sketch/black-seal/")) { js("onUpd(-1)"); return; }
+    new Thread(new Runnable() { public void run() {
+      PackageInstaller.Session ses = null;
+      try {
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        con.setInstanceFollowRedirects(true); con.setConnectTimeout(15000); con.setReadTimeout(30000);
+        con.setRequestProperty("Accept-Encoding", "identity");
+        int code = con.getResponseCode(); if (code != 200) throw new Exception("http " + code);
+        long total = con.getContentLength();
+        PackageInstaller pi = getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        sp.setAppPackageName(getPackageName());
+        ses = pi.openSession(pi.createSession(sp));
+        InputStream in = con.getInputStream();
+        OutputStream out = ses.openWrite("base.apk", 0, total > 0 ? total : -1);
+        byte[] buf = new byte[65536]; long done = 0; int n, last = -1;
+        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); done += n; if (total > 0) { int p = (int) (done * 99 / total); if (p != last) { last = p; js("onUpd(" + p + ")"); } } }
+        ses.fsync(out); out.close(); in.close();
+        if (done < 1000000) throw new Exception("short");
+        Intent it = new Intent(MainActivity.this, MainActivity.class).setAction(ACT_INSTALL);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0);
+        PendingIntent pe = PendingIntent.getActivity(MainActivity.this, 7, it, fl);
+        js("onUpd(100)");
+        ses.commit(pe.getIntentSender()); ses.close();
+      } catch (Throwable e) { if (ses != null) try { ses.abandon(); } catch (Throwable x) {} js("onUpd(-1)"); }
+    } }).start();
+  }
+  @Override protected void onNewIntent(Intent in) {
+    super.onNewIntent(in);
+    if (!ACT_INSTALL.equals(in.getAction())) return;
+    int st = in.getIntExtra(PackageInstaller.EXTRA_STATUS, -99);
+    if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) { try { startActivity((Intent) in.getParcelableExtra(Intent.EXTRA_INTENT)); } catch (Throwable e) { js("onUpd(-1)"); } }
+    else if (st != PackageInstaller.STATUS_SUCCESS) js("onUpd(-2)");
   }
   private void immersive() {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION

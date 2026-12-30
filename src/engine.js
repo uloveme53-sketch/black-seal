@@ -135,6 +135,14 @@ const R={
 /* ---------- الأعداء ---------- */
 // move: {a:dmg,t:times,b:block,s:str,w:weak,v:vuln,j:wounds,h:heal}
 const E={
+ ghoul:{name:'غول القبور',hp:[30,36],mv:[{a:7},{a:4,t:2},{a:5,h:5}]},
+ bat:{name:'خفاش الدم',hp:[20,25],mv:[{a:3,t:2},{a:5,w:1},{a:4,v:1}]},
+ toad:{name:'ضفدع المستنقع',hp:[58,66],mv:[{a:12},{b:9,j:1},{a:6,t:2}]},
+ bogman:{name:'رجل الوحل',hp:[70,78],mv:[{b:12},{a:15},{a:8,w:1}],seq:true},
+ jester:{name:'مهرّج البلاط',hp:[60,68],mv:[{a:5,t:3},{v:2,j:1},{a:13},{a:7,w:1}]},
+ reaper:{name:'حاصد المقابر',hp:[120,120],boss:true,mv:[{a:8,v:1},{a:6,t:2},{s:2,b:10},{a:20}],seq:true},
+ hydra:{name:'أفعى المستنقع',hp:[200,200],boss:true,mv:[{a:6,t:3},{b:14,h:10},{a:12,w:1},{s:3},{a:8,t:3}],seq:true},
+ queen:{name:'الملكة الجوفاء',hp:[290,290],boss:true,mv:[{a:15,v:2},{b:22,s:2},{a:9,t:3},{j:2,w:2},{a:28},{h:20,b:10}],seq:true},
  crow:{name:'غراب الجيف',hp:[24,29],mv:[{a:3,t:2},{a:7},{a:4,w:1}]},
  skel:{name:'حارس القبر',hp:[34,40],mv:[{a:8},{b:7,s:1},{a:5,b:5}]},
  wolf:{name:'ذئب أجرب',hp:[28,33],mv:[{a:7},{a:3,t:3},{s:2}]},
@@ -153,9 +161,9 @@ const E={
  bearer:{name:'حامل الختم',hp:[300,300],boss:true,lock:true,mv:[{a:16,j:1},{a:8,t:3},{s:3,b:20},{a:14,w:2},{a:30}],seq:true},
 };
 const ACTS=[
- {name:'المقابر',easy:[['crow'],['skel'],['wolf']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow']],elite:['digger'],boss:['king']},
- {name:'المستنقع',easy:[['spider'],['witch']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel']],elite:['stag'],boss:['mother']},
- {name:'القلعة',easy:[['knight'],['ghost']],hard:[['ghost','ghost'],['garg','spider'],['knight','monk'],['garg','ghost']],elite:['hangman'],boss:['bearer']},
+ {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],boss:['king'],boss2:['reaper']},
+ {name:'المستنقع',easy:[['spider'],['witch'],['toad']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel'],['bogman'],['toad','bat']],elite:['stag'],boss:['mother'],boss2:['hydra']},
+ {name:'القلعة',easy:[['knight'],['ghost'],['jester']],hard:[['ghost','ghost'],['garg','spider'],['knight','monk'],['garg','ghost'],['jester','ghost'],['jester','bogman']],elite:['hangman'],boss:['bearer'],boss2:['queen']},
 ];
 const FLOORS=8;
 
@@ -218,7 +226,7 @@ function options(run){
 }
 const has=(run,id)=>run.relics.includes(id);
 function enemiesFor(run,type){
-  const a=ACTS[run.act]; if(type==='boss')return a.boss; if(type==='elite')return a.elite;
+  const a=ACTS[run.act]; if(type==='boss')return a.boss2&&rnd(run)<.5?a.boss2:a.boss; if(type==='elite')return a.elite;
   return pick(run,run.floor<=1?a.easy:a.hard);
 }
 
