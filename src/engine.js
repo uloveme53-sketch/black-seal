@@ -144,6 +144,19 @@ const smn=(id,seal,rar,cost,t)=>card(id,SUM[id].name,seal,'skill',rar,cost,'self
 smn('bknight',B,'uncommon',2,2);smn('bats',B,'common',1,3);smn('warlord',B,'rare',2,3);smn('totem',B,'uncommon',1,3);
 smn('archer',N,'common',1,3);smn('turtle',N,'uncommon',2,3);smn('priest',N,'rare',2,3);
 smn('spider',S,'uncommon',1,3);smn('owl',S,'uncommon',1,2);smn('djinn',S,'rare',3,3);
+// v3.6: بطاقات التآزر
+card('rage','سُعار الدم',B,'power','uncommon',1,'self',[['pw','rage',1]],{fx:[['pw','rage',2]]});
+card('carnage','نشوة القتل',B,'power','rare',2,'self',[['pw','carn',1]],{cost:1});
+card('combo','ضربات متلاحقة',B,'atk','uncommon',1,'one',[['cdmg',5,3]],{fx:[['cdmg',6,4]]});
+card('vamp','عطش',B,'power','uncommon',1,'self',[['pw','vamp',2]],{fx:[['pw','vamp',3]]});
+card('spikes','حصن حيّ',N,'power','uncommon',1,'self',[['pw','spk',2]],{fx:[['pw','spk',3]]});
+card('counter','ردّ الضربة',N,'power','rare',2,'self',[['pw','ctr',8]],{fx:[['pw','ctr',11]]});
+card('stock','ذخيرة',N,'skill','common',1,'self',[['cblk',5,3]],{fx:[['cblk',6,4]]});
+card('earmor','درع الصدى',N,'power','uncommon',1,'self',[['pw','earm',3]],{fx:[['pw','earm',4]]});
+card('toxmind','عقل مسموم',S,'power','uncommon',1,'self',[['pw','tox',1]],{cost:0});
+card('rotburst','انفجار العفن',S,'power','rare',2,'self',[['pw','rotb',1]],{cost:1});
+card('exploit','استغلال',S,'atk','common',1,'one',[['xdmg',4,3]],{fx:[['xdmg',5,4]]});
+card('ambush','كمين',S,'skill','uncommon',0,'self',[['amb',1]],{fx:[['amb',2]]});
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 /* v3.4: موازنة على إحصائيات اللاعب الحقيقية */
@@ -172,7 +185,7 @@ function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());fo
   const g=c.fx.map(x=>x.slice());let k=0;for(const x of g){if(typeof x[1]==='number'){if(k++){x[1]=Math.ceil(x[1]*1.5)+(x[1]===1?1:0);if(!same(g))return{fx:g};}}}
   return{fx:c.fx.concat([['block',3]])};}
 Object.values(C).forEach(c=>{if(c.up)c.up2=genB(c);});
-C.blackseal.up2={fx:[['pw','black',1],['draw',2]]};if(C.ivory&&JSON.stringify(C.ivory.up2||{}).includes('"ivory",2'))C.ivory.up2={fx:C.ivory.fx.concat([['block',8]])};
+C.blackseal.up2={fx:[['pw','black',1],['draw',2]]};['rage','vamp','spikes','earmor'].forEach(k=>{C[k].up2={cost:0};});C.counter.up2={cost:1};C.rotburst.up2={fx:[['pw','rotb',1],['draw',1]]};if(C.ivory&&JSON.stringify(C.ivory.up2||{}).includes('"ivory",2'))C.ivory.up2={fx:C.ivory.fx.concat([['block',8]])};
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
 
 function def(ci){ // ci={id,up}
@@ -258,6 +271,8 @@ const E={
 };
 /* v3.4: تخفيف الضربات المفاجئة التي ظهرت في إحصائيات اللاعب */
 E.ghost.mv=[{a:5,t:3},{w:1,v:1},{a:12}];E.stag.mv=[{a:11,v:1},{s:3,b:10},{a:6,t:3},{a:19}];E.king.hp=[118,118];E.king.mv=[{a:9,j:1},{a:5,t:3},{b:12,s:2},{a:16}];
+E.king.mech='skill';E.mother.mech='regen';E.hydra.mech='enrage';E.reaper.mech='enrage';E.bearer.mech='echo';E.queen.mech='thorns';
+const MECH={skill:'كلما لعبت بطاقة مهارة يأخذ درع 2.',regen:'إن مرّت جولة لم تخسر فيها صحة تستعيد 6.',enrage:'حين تنزل صحته إلى النصف تزداد قوته 2.',echo:'كل صدى تخرجه يعطيه درع 2.',thorns:'كل بطاقة هجوم تلعبها تردّ عليك ضرر 1.'};
 const ACTS=[
  {name:'المقابر',easy:[['crow'],['skel'],['wolf'],['ghoul'],['bat','bat']],hard:[['crow','crow'],['wolf','crow'],['monk'],['skel','crow'],['ghoul','bat'],['ghoul','crow']],elite:['digger'],elite2:['butcher'],boss:['king'],boss2:['reaper']},
  {name:'المستنقع',easy:[['spider'],['witch'],['toad']],hard:[['spider','spider'],['tree'],['witch','crow'],['wolf','spider'],['monk','skel'],['bogman'],['toad','bat']],elite:['stag'],elite2:['shaman'],boss:['mother'],boss2:['hydra']},
@@ -359,7 +374,7 @@ function nextMove(run,c,e){
 const alive=c=>c.en.filter(e=>e.hp>0);
 const ev=(c,o)=>c.ev.push(o);
 function startTurn(run,c){
-  c.turn++; c.energy=c.maxE; c.last=null; c.played=0; c.eT=0;
+  c.turn++; c.energy=c.maxE; c.last=null; c.played=0; c.eT=0; c.atkT=0; c.skT=0; c.tmT=0;
   if(!c.pw.ivory)c.block=0;
   if(c.bE){c.energy+=c.bE;c.bE=0;}
   if(has(run,'buckler'))c.block+=3;
@@ -381,8 +396,9 @@ function onEnemy(e,n){return e.vuln>0?Math.floor(n*1.5):n;}
 function hitEnemy(run,c,e,n,kind){
   if(e.hp<=0)return; let v=kind==='poison'?n:onEnemy(e,n);
   let bl=0; if(kind!=='poison'){bl=Math.min(e.block,v);e.block-=bl;v-=bl;}
-  e.hp=Math.max(0,e.hp-v); ev(c,{t:'hit',i:e.i,n:v,bl,kind});
-  if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;if(has(run,'leech'))heal(run,3,c);if(has(run,'dice'))run.gold+=8;}
+  e.hp=Math.max(0,e.hp-v); ev(c,{t:'hit',i:e.i,n:v,bl,kind});if(v>0)e.hitT=1;
+  if(e.hp>0&&E[e.id].mech==='enrage'&&!e.enr&&e.hp<=e.max/2){e.enr=1;e.str+=2;ev(c,{t:'st',i:e.i,s:'str',n:2});}
+  if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;if(has(run,'leech'))heal(run,3,c);if(has(run,'dice'))run.gold+=8;if(c.pw.carn&&alive(c).length){c.energy+=c.pw.carn;drawCards(run,c,c.pw.carn);}if(c.pw.rotb&&e.poison>0){const P=e.poison;alive(c).forEach(x=>addPoison(c,x,P));}}
   if(!alive(c).length)c.over='win';
 }
 function addPoison(c,e,n){if(e.hp<=0||n<=0)return;if(c.pr)n+=1;e.poison+=n;ev(c,{t:'poison',i:e.i,n});}
@@ -407,8 +423,8 @@ function apply(run,c,list,target,d){
       case'slam':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,c.block)));break;
       case'burst':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,e.poison*a)));break;
       case'cata':tg().forEach(e=>addPoison(c,e,e.poison*(a-1)));break;
-      case'block':c.block+=a;ev(c,{t:'block',n:a});break;
-      case'poison':tg().forEach(e=>addPoison(c,e,a));break;
+      case'block':c.block+=a;ev(c,{t:'block',n:a});if(c.pw.spk){const A=alive(c);if(A.length)hitEnemy(run,c,pick(run,A),c.pw.spk,'thorns');}break;
+      case'poison':tg().forEach(e=>addPoison(c,e,a));if(c.pw.tox&&!c.tmT){c.tmT=1;drawCards(run,c,c.pw.tox);}break;
       case'weak':tg().forEach(e=>{e.weak+=a;ev(c,{t:'st',i:e.i,s:'weak',n:a});});break;
       case'vuln':tg().forEach(e=>{e.vuln+=a;ev(c,{t:'st',i:e.i,s:'vuln',n:a});});break;
       case'str':c.str+=a;ev(c,{t:'pst',s:'str',n:a});break;
@@ -420,7 +436,11 @@ function apply(run,c,list,target,d){
       case'sdmg':{const n=a+b*(c.sum?c.sum.length:0);tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,n)));break;}
       case'cmd':sumAct(run,c,true);break;
       case'sum':{c.sum=c.sum||[];const T=b+(has(run,'h_mage')?1:0);const o=c.sum.find(s=>s.id===a);if(o)o.t=Math.max(o.t,T);else{if(!has(run,'h_mage')&&c.sum.length>=3)c.sum.shift();c.sum.push({id:a,t:T});}ev(c,{t:'sum',id:a});break;}
-      case'hurt':hurtPlayer(run,c,a,true);break;
+      case'hurt':hurtPlayer(run,c,a,true);if(c.pw.rage&&!c.over){c.str+=c.pw.rage;ev(c,{t:'pst',s:'str',n:c.pw.rage});}break;
+      case'cdmg':{const n=a+b*(c.atkT||0);tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,n)));break;}
+      case'cblk':{const n=a+b*(c.skT||0);c.block+=n;ev(c,{t:'block',n});break;}
+      case'xdmg':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,a+b*((e.poison>0)+(e.weak>0)+(e.vuln>0)))));break;
+      case'amb':if(c.played===0){c.energy+=1;drawCards(run,c,a);}break;
       case'pw':c.pw[a]=(c.pw[a]||0)+b;ev(c,{t:'pst',s:a,n:b});break;
     }
   }
@@ -441,18 +461,20 @@ function play(run,c,u,ti){
   const ci=c.hand[ix],d=def(ci);if(!canPlay(c,ci))return false;
   let target=d.target==='one'?c.en[ti]:null;
   if(d.target==='one'&&(!target||target.hp<=0))target=alive(c)[0];
+  if(d.type==='skill')alive(c).forEach(e=>{if(E[e.id].mech==='skill'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});
   const echo=willEcho(run,c,d);
   c.energy-=d.cost;c.hand.splice(ix,1);
   apply(run,c,d.fx,target,d);
   if(echo&&!c.over){
-    ev(c,{t:'echo',seal:d.seal});if(has(run,'h_seer')&&!c.eT){c.eT=1;c.block+=3;ev(c,{t:'block',n:3});}if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
+    ev(c,{t:'echo',seal:d.seal});if(c.pw.vamp&&d.seal===B)heal(run,c.pw.vamp,c);if(c.pw.earm){c.block+=c.pw.earm;ev(c,{t:'block',n:c.pw.earm});}alive(c).forEach(e=>{if(E[e.id].mech==='echo'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});if(has(run,'h_seer')&&!c.eT){c.eT=1;c.block+=3;ev(c,{t:'block',n:3});}if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
     const n=echoVal(run,c,d.seal);
     if(d.seal===B){const e=target&&target.hp>0?target:pick(run,alive(c));if(e)hitEnemy(run,c,e,n,'echo');}
     else if(d.seal===N){c.block+=n;ev(c,{t:'block',n});}
     else{const e=target&&target.hp>0?target:pick(run,alive(c));if(e)addPoison(c,e,n);}
     if(d.echo&&!c.over)apply(run,c,d.echo,target,d);
   }
-  c.last=d.seal;c.played++;
+  if(d.type==='atk'&&!c.over)alive(c).forEach(e=>{if(E[e.id].mech==='thorns')hurtPlayer(run,c,1);});
+  c.last=d.seal;c.played++;if(d.type==='atk')c.atkT=(c.atkT||0)+1;if(d.type==='skill')c.skT=(c.skT||0)+1;
   if(d.type==='power'){}else if(d.exhaust)c.exh.push(ci);else c.disc.push(ci);
   return true;
 }
@@ -483,6 +505,7 @@ function sumAct(run,c,keep){if(!c.sum||!c.sum.length)return;const sp=c.pw.spirit
   c.sum=c.sum.filter(s=>s.t>0);}
 function endTurn(run,c){
   if(c.over)return;
+  if(c.pw.ctr&&c.block>=10)alive(c).forEach(e=>hitEnemy(run,c,e,c.pw.ctr,'thorns'));if(c.over)return;
   sumAct(run,c);if(c.over)return;
   if(c.pw.ossuary){c.block+=c.pw.ossuary;ev(c,{t:'block',n:c.pw.ossuary});}
   c.disc.push(...c.hand);c.hand=[];
@@ -506,6 +529,7 @@ function enemyAct(run,c,i){
 }
 function endRound(run,c){
   if(c.over)return;
+  alive(c).forEach(e=>{if(E[e.id].mech==='regen'&&!e.hitT){const h=Math.min(6,e.max-e.hp);if(h>0){e.hp+=h;ev(c,{t:'eheal',i:e.i,n:h});}}e.hitT=0;});
   alive(c).forEach(e=>{if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;nextMove(run,c,e);});
   if(c.preVuln&&c.vuln>0)c.vuln--;
   startTurn(run,c);
@@ -560,6 +584,6 @@ const EVENTS={
 };
 function pickEvent(run){const st=['prisoner','voice','rival'].filter(k=>!run.events.includes(k));if(st.length&&run.floor>=1&&rnd(run)<.4){const k=pick(run,st);run.events.push(k);return k;}const NS=k=>!EVENTS[k].npc;let p=Object.keys(EVENTS).filter(k=>NS(k)&&!run.events.includes(k));if(!p.length){run.events=run.events.filter(k=>!NS(k));p=Object.keys(EVENTS).filter(NS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
-const API={SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+const API={MECH,SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
 })(this);
