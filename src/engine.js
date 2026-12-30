@@ -106,6 +106,14 @@ card('bite','عضّة أفعى',S,'atk','common',1,'one',[['dmg',3,2],['poison',
 card('rot','تعفّن',S,'skill','uncommon',1,'one',[['poison',4],['weak',1]],{fx:[['poison',6],['weak',2]]});
 card('haze','ضباب خانق',S,'skill','uncommon',1,'all',[['weak',2]],{fx:[['weak',2],['vuln',1]]});
 card('drain','نزف الظل',S,'atk','rare',2,'one',[['dmg',10],['siph',8]],{fx:[['dmg',14],['siph',10]]});
+// v1.9: بطاقات العرّافة
+const HV={hero:'seer'};
+card('omen','نذير',S,'skill','common',0,'self',[['draw',1]],{fx:[['draw',2]]},{echo:[['draw',1]],exhaust:true,...HV});
+card('ward','حِرز',N,'skill','common',1,'self',[['block',5]],{fx:[['block',8]]},{echo:[['heal',2]],...HV});
+card('triad','ثالوث',B,'atk','uncommon',1,'one',[['dmg',7]],{fx:[['dmg',10]]},{echo:[['energy',1]],...HV});
+card('thread','خيط المصير',N,'skill','uncommon',1,'self',[['block',4],['energy',1]],{fx:[['block',7],['energy',1]]},{exhaust:true,...HV});
+card('fate','قدر محتوم',B,'atk','rare',2,'all',[['dmg',9]],{fx:[['dmg',12]]},{echo:[['dmg',9]],...HV});
+card('vision','رؤيا',S,'power','rare',1,'self',[['pw','shadow',1],['pw','blood',2]],{fx:[['pw','shadow',2],['pw','blood',3]]},HV);
 card('wound','جرح',null,'junk','junk',-1,'self',[],null);
 card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
@@ -135,6 +143,7 @@ const R={
  crown:{name:'تاج مكسور',desc:'طاقة إضافية في كل دور.',boss:true},
  book:{name:'كتاب مقفل',desc:'اسحب بطاقة إضافية في كل دور.',boss:true},
  h_bone:{name:'عهد الحارس',desc:'تبدأ كل قتال بدرع 3.',hero:true},
+ h_seer:{name:'عين العرّافة',desc:'أول صدى في كل دور يعطيك درع 3.',hero:true},
  h_shadow:{name:'قارورة الناسج',desc:'يبدأ كل عدو بسمّ 2.',hero:true},
  tooth:{name:'سنّ ذهبي',desc:'12 ذهبًا إضافيًا بعد كل قتال.'},
  quill:{name:'ريشة غراب',desc:'تسحب بطاقتين إضافيتين كل ثالث دور.'},
@@ -207,7 +216,8 @@ let uid=1;
 const mk=(id,up)=>({id,up:!!up,u:uid++});
 const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike','strike','guard','guard','guard','guard','whisper','crack'],desc:'أكثر الأبطال صحة، بمجموعة متوازنة بين الهجوم والدفاع.'},
  bone:{name:'حارس العظام',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
- shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']}};
+ shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']},
+ seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']}};
 function newRun(seed,level,hero,acts){
   const H=HERO[hero]||HERO.blood;
   const run={v:1,last:(acts||3)-1,hero:HERO[hero]?hero:'blood',seed:seed|0,level:level||0,hp:H.hp,max:H.hp,gold:60,deck:[],relics:[],act:0,floor:-1,lane:-1,map:null,kills:0,removes:0,events:[]};
@@ -282,7 +292,7 @@ function nextMove(run,c,e){
 const alive=c=>c.en.filter(e=>e.hp>0);
 const ev=(c,o)=>c.ev.push(o);
 function startTurn(run,c){
-  c.turn++; c.energy=c.maxE; c.last=null; c.played=0;
+  c.turn++; c.energy=c.maxE; c.last=null; c.played=0; c.eT=0;
   if(!c.pw.ivory)c.block=0;
   if(has(run,'buckler'))c.block+=3;
   if(c.turn===1&&has(run,'candle'))c.energy++;
@@ -363,7 +373,7 @@ function play(run,c,u,ti){
   c.energy-=d.cost;c.hand.splice(ix,1);
   apply(run,c,d.fx,target,d);
   if(echo&&!c.over){
-    ev(c,{t:'echo',seal:d.seal});if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
+    ev(c,{t:'echo',seal:d.seal});if(has(run,'h_seer')&&!c.eT){c.eT=1;c.block+=3;ev(c,{t:'block',n:3});}if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
     const n=echoVal(run,c,d.seal);
     if(d.seal===B){const e=target&&target.hp>0?target:pick(run,alive(c));if(e)hitEnemy(run,c,e,n,'echo');}
     else if(d.seal===N){c.block+=n;ev(c,{t:'block',n});}
@@ -436,6 +446,10 @@ const EVENTS={
  merchant:{name:'تاجر تائه',text:'يفرش بضاعته على حجر ويقول إنه لا يتذكر من أين جاء.',ch:[{l:'اشترِ تميمته',d:'تدفع 90 ذهبًا وتأخذ تميمة',fx:'buyrelic',need:90},{l:'بعه من دمك',d:'تخسر 7 صحة وتأخذ 50 ذهبًا',fx:'sellblood'},{l:'ابتعد',d:'لا يحدث شيء'}]},
  seals:{name:'نصب الأختام',text:'ثلاثة أختام محفورة في صخرة واحدة، وكل ختم دافئ تحت يدك.',ch:[{l:'المس ختم الدم',d:'صحتك القصوى +5',fx:'maxhp5'},{l:'المس ختم العظم',d:'تختار بطاقة وتطوّرها',fx:'upgrade'},{l:'المس ختم الظل',d:'تختار بطاقة وتنسخها',fx:'copy'}]},
  crows:{name:'سرب الغربان',text:'تحطّ الغربان حولك وتحدّق في حقيبتك.',ch:[{l:'أطعمها',d:'تدفع 20 ذهبًا وتختار بطاقة وتحذفها',fx:'payremove',need:20},{l:'اطردها',d:'تأخذ 25 ذهبًا',fx:'gold25'}]},
+ statue:{name:'تمثال باكٍ',text:'دموعه حمراء، وعند قدميه عملات تركها من مرّ قبلك.',ch:[{l:'امسح دموعه',d:'صحتك القصوى +5',fx:'maxhp5'},{l:'خذ العملات',d:'تأخذ 35 ذهبًا',fx:'gold35'}]},
+ scribe:{name:'ناسخ أعمى',text:'يكتب بلا توقف على رقّ لا ينتهي، ويمدّ يده نحوك.',ch:[{l:'أعطه بطاقة ينسخها',d:'تختار بطاقة وتنسخها',fx:'copy'},{l:'دعه يصحّح بطاقة',d:'تختار بطاقة وتطوّرها',fx:'upgrade'}]},
+ pyre:{name:'محرقة',text:'نار هادئة تحرق ما يُرمى فيها ولا تترك رمادًا.',ch:[{l:'ارمِ بطاقة',d:'تختار بطاقة وتحذفها',fx:'remove'},{l:'تدفّأ قربها',d:'تستعيد 10 صحة',fx:'bury'}]},
+ knight:{name:'فارس يحتضر',text:'مسنود إلى جدار، وسيفه ما زال في يده.',ch:[{l:'خذ ما يحمله',d:'تخسر 10 صحة وتختار بطاقة نادرة',fx:'rare'},{l:'خذ كيس نقوده',d:'تأخذ 40 ذهبًا',fx:'gold40'},{l:'ابتعد',d:'لا يحدث شيء'}]},
  forge:{name:'فرن مهجور',text:'ما زال في قاعه جمر أحمر.',ch:[{l:'أشعله بيدك',d:'تخسر 6 صحة وتتطوّر 3 بطاقات عشوائية',fx:'up3'},{l:'نقّب في الرماد',d:'تأخذ 40 ذهبًا',fx:'gold40'}]},
  mirror:{name:'مرآة في الغابة',text:'انعكاسك يحمل البطاقات نفسها، لكنه يبتسم.',ch:[{l:'مدّ يدك',d:'تختار بطاقة وتنسخها',fx:'copy'},{l:'اكسرها',d:'تأخذ 35 ذهبًا',fx:'gold35'}]},
 };
