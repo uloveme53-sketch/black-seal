@@ -64,3 +64,22 @@ async function bossTalk(){if(!c||window.FAST)return;const id=c.en[0].id,H=run.he
 async function heroIntro(){const H=run.hero||'blood';meta.in=meta.in||{};if(meta.in[H]||window.FAST||!STORY.intro[H])return;
   screen(`<div class="fin"><img src="img/intro_${H}.webp" alt=""><div class="ff" style="background:#000"></div></div>`,'finscr');AU.set('map',0);
   await new Promise(r=>setTimeout(r,900));await dialog(STORY.intro[H].map(t=>({w:'n',t})));meta.in[H]=1;saveMeta();}
+
+/* v2.7: النهايات وسجل القصة */
+Object.assign(STORY,{end:{
+ blood:['بين شظايا الشمع وجدت مقبض سيف ثانيًا، مثل الذي تحمله.','لم يخرج أخوك من القلب، لكنه لم يعد سجينًا فيه.','دفنت المقبضين معًا عند أول قبر، ومشيت دون أن تلتفت.'],
+ bone:['عدت إلى قاعة العروش السبعة، وجلست على السابع لأول مرة.','ألف عام انتهت، والقسم انتهى معها.','خلعت الخوذة، ولم تجد تحتها عظمًا: وجدت وجهًا كنت قد نسيته.'],
+ shadow:['لم يكن في الختم علاج. كان فيه موت محبوس، وقد أطلقته.','السمّ ما زال في عروقك، لكنه صار يمشي أبطأ منك.','لأول مرة منذ سنين لم تعدّ الأيام الباقية. عشت يومًا واحدًا كاملًا.'],
+ seer:['سحبتِ البطاقة مرة أخيرة. خرجت بيضاء.','لا ختم، ولا نبوءة. ورقة فارغة تنتظر من يكتب عليها.','ابتسمتِ، ورميتِ الرزمة كلها في النار.'],
+ mage:['انغلق الشقّ الذي فتحته قبل أربعين عامًا، ومعه انطفأ بلّور عصاك.','لم يبقَ فيها سحر. صارت عصا يتكئ عليها رجل عجوز.','ولأول مرة منذ أربعين عامًا نمت دون أن تسمع الطرق.']},
+ endv:{heard:'لكن في الليالي الهادئة ما زال همس خافت يمرّ بك. أصغيت مرة، وبعض الأبواب لا تُغلق تمامًا.',clean:'ولم يبقَ في رأسك صوت غير صوتك.',ally:'خرج السجين المحرَّر معك، وافترقتما عند أول ضوء دون كلمة. كان ذلك كافيًا.',kind:'وعند البوابة كان الجريح الذي ضمّدته واقفًا ينتظر، ليمشي الطريق معك.',cruel:'وتذكّرت الوجوه التي أخذت منها على الطريق. الختم انكسر، وما فعلته لم ينكسر.'}});
+function endLines(H,f){f=f||{};const o=STORY.end[H].slice();if(f.ally)o.push(STORY.endv.ally);if(f.kind)o.push(STORY.endv.kind);if(f.cruel)o.push(STORY.endv.cruel);o.push(f.heard?STORY.endv.heard:STORY.endv.clean);return o;}
+async function heroEnding(){if(window.FAST||!run)return;const H=run.hero||'blood',f=run.fl||{};if(!STORY.end[H])return;
+  screen(`<div class="fin"><img src="img/endh_${H}.webp" alt=""><div class="ff" style="background:#000"></div></div>`,'finscr');
+  await new Promise(r=>setTimeout(r,1000));await dialog(endLines(H,f).map(t=>({w:'n',t})));
+  meta.end=meta.end||{};const e=meta.end[H]=meta.end[H]||{n:0,v:{}};e.n++;['ally','kind','cruel','heard'].forEach(k=>{if(f[k])e.v[k]=1;});if(!f.heard)e.v.clean=1;saveMeta();}
+ACT.story=()=>{const HK=Object.keys(G.HERO),BK=Object.keys(STORY.boss);let got=0,all=0;
+  const sec=HK.map(h=>{const I=(meta.in||{})[h],E=(meta.end||{})[h];all+=2+BK.length;if(I)got++;if(E)got++;
+    const bs=BK.map(b=>{const s=(meta.dl||{})[h+':'+b];if(s)got++;const S=STORY.boss[b];return s?`<li><b>${G.E[b].name}</b>: «${S.say[0]}»<br><i>${G.HERO[h].name}: «${S.re[h]}»</i></li>`:`<li class="lk"><b>${G.E[b].name}</b>: لم تلتقِ به بهذا البطل</li>`;}).join('');
+    return `<h3>${G.HERO[h].name}</h3>${I?`<p>${STORY.intro[h].join(' ')}</p>`:'<p class="lk">المقدمة: العب به لتعرف لماذا نزل.</p>'}<ul>${bs}</ul>${E?`<p class="en"><b>النهاية</b> (وصلت إليها ${E.n} مرة): ${STORY.end[h].join(' ')}</p>${Object.keys(STORY.endv).filter(k=>E.v[k]).map(k=>`<p class="en">${STORY.endv[k]}</p>`).join('')}<p class="lk">خواتيم مكتشفة: ${Object.keys(STORY.endv).filter(k=>E.v[k]).length} من ${Object.keys(STORY.endv).length}</p>`:'<p class="lk">النهاية: اكسر الختم الأسود بهذا البطل.</p>'}`;}).join('');
+  overlay(`<h2>سجل القصة</h2><p style="text-align:center;color:var(--copper)">اكتشفت ${got} من ${all}</p><div class="scroll nw stl">${sec}</div><button class="btn" data-a="close">رجوع</button>`,'story');};

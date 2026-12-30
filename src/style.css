@@ -257,3 +257,6 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .dlg.nar{min-height:118px;padding-top:18px}.dlg.nar p{font:700 20px/1.8 Ruqaa;text-align:center;color:#f3e6c0}
 .dlg .dskip{position:absolute;bottom:5px;left:10px;font-size:13px;color:var(--dim);padding:6px 10px;min-height:0;background:none}
 .dlg .dmore{position:absolute;bottom:8px;right:16px;font-style:normal;font-size:12px;color:var(--copper);opacity:0}.dlg.done .dmore{opacity:1;animation:dmb 1s infinite}@keyframes dmb{50%{transform:translateY(3px)}}
+
+/* v2.7: سجل القصة */
+.stl p{font-size:15px;line-height:1.75;color:#d8dccb;margin:5px 0}.stl li{font-size:14.5px}.stl li i{color:#b9c3b1;font-style:normal}.stl .lk{color:#6f7f78}.stl .en{color:#f3e6c0}.stl h3{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
