@@ -43,11 +43,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.16',REPO='uloveme53-sketch/black-seal';
+const VER='3.16.1',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.16':['خريطة مهارات لكل بطل: ثلاثة فروع في كل فرع أربع مهارات، وأنت تختار أين تصرف نقاطك. المهارة الرابعة في كل فرع أقوى وتكلف نقطتين.','كل مستوى يكسبه البطل يعطيك نقطة مهارة. مستوياتك السابقة تحوّلت إلى نقاط جاهزة، فافتح «المهارات» من شاشة اختيار البطل ووزّعها.','تغيّر توزيعك متى شئت بين الجولات بلا تكلفة. المواهب الثابتة القديمة صارت مهارات داخل الخريطة.'],
+const NEWS={'3.16.1':['رقم نقاط المهارة على زر «المهارات» صار يتغيّر مع البطل الذي تختاره.'],
+'3.16':['خريطة مهارات لكل بطل: ثلاثة فروع في كل فرع أربع مهارات، وأنت تختار أين تصرف نقاطك. المهارة الرابعة في كل فرع أقوى وتكلف نقطتين.','كل مستوى يكسبه البطل يعطيك نقطة مهارة. مستوياتك السابقة تحوّلت إلى نقاط جاهزة، فافتح «المهارات» من شاشة اختيار البطل ووزّعها.','تغيّر توزيعك متى شئت بين الجولات بلا تكلفة. المواهب الثابتة القديمة صارت مهارات داخل الخريطة.'],
 '3.15.1':['شاشة نهاية الجولة تجدّدت: ملخّص بالأرقام (الفصل، الطابق، الأعداء، البطاقات)، وبطاقة الوصية تظهر بصورتها، وشريط الخبرة صار في مكانه الصحيح.','تظهر لك علامة إن وصلت ببطلك أبعد من كل مرة سابقة.'],
 '3.15':['بصمة الغنيمة: في كل ثاني قتال عادي، أول صدى تُخرجه يضمن لك بطاقة من ختمه في مكافأة ذلك القتال. تظهر لك رسالة حين تُسجَّل البصمة.','وصية المهزوم: إن سقطت بعد الفصل الأول ترك بطلك بطاقة تظهر للبطل التالي بعد أول قتال له.','العرّافة العجوز في المتجر صار عندها خدمتان: تغيير مسار تطوير بطاقة، ونقل التطوير من بطاقة إلى أخرى.','حين تمسك بطاقة ترى على شريط العدو كم ستنقص صحته وهل تقتله، وترى كم ستخسر أنت هذا الدور إن لعبتها.'],
 '3.14.1':['الزعماء الستة صاروا يتكلمون بأصواتهم: ملك العظام، الحفّار، أم المستنقع، الهيدرا، حامل الختم، والملكة. لكل زعيم نبرة تخصّه.','جَمْرة صار لها صوت: مقدمة قصتها وردودها على كل الزعماء.'],
@@ -219,7 +220,7 @@ ACT.new=()=>{
   o.addEventListener('mousedown',e=>{if(ok(e))sw={x:e.clientX,y:e.clientY};});o.addEventListener('mousemove',e=>{if(e.buttons)mv(e.clientX,e.clientY);});o.addEventListener('mouseup',()=>{sw=null;});
   o.addEventListener('click',e=>{if(Date.now()-swT<350){e.stopPropagation();e.preventDefault();}},true);
 };
-function hShow(k,dir){
+function hShow(k,dir){{const tb=$('#hsel .hib.tal');if(tb){const n=skLeft(k||meta.hero||'blood');tb.innerHTML='المهارات'+(n>0?` <b class="skb">${n}</b>`:'');}}
   const o=$('#hsel');if(!o){meta.hero=k;saveMeta();return;}
   const old=curH();meta.hero=k;saveMeta();if(old===k)return;const I=hInfo(k),sc=$('.hsc',o);
   o.style.setProperty('--hc',HCOL[k]);o.style.setProperty('--hb',HBTN[k]);$('.hamb',o).style.backgroundImage=`url(img/sc_${k}.webp)`;
