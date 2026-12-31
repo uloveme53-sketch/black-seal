@@ -43,11 +43,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.15.1',REPO='uloveme53-sketch/black-seal';
+const VER='3.16',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.15.1':['شاشة نهاية الجولة تجدّدت: ملخّص بالأرقام (الفصل، الطابق، الأعداء، البطاقات)، وبطاقة الوصية تظهر بصورتها، وشريط الخبرة صار في مكانه الصحيح.','تظهر لك علامة إن وصلت ببطلك أبعد من كل مرة سابقة.'],
+const NEWS={'3.16':['خريطة مهارات لكل بطل: ثلاثة فروع في كل فرع أربع مهارات، وأنت تختار أين تصرف نقاطك. المهارة الرابعة في كل فرع أقوى وتكلف نقطتين.','كل مستوى يكسبه البطل يعطيك نقطة مهارة. مستوياتك السابقة تحوّلت إلى نقاط جاهزة، فافتح «المهارات» من شاشة اختيار البطل ووزّعها.','تغيّر توزيعك متى شئت بين الجولات بلا تكلفة. المواهب الثابتة القديمة صارت مهارات داخل الخريطة.'],
+'3.15.1':['شاشة نهاية الجولة تجدّدت: ملخّص بالأرقام (الفصل، الطابق، الأعداء، البطاقات)، وبطاقة الوصية تظهر بصورتها، وشريط الخبرة صار في مكانه الصحيح.','تظهر لك علامة إن وصلت ببطلك أبعد من كل مرة سابقة.'],
 '3.15':['بصمة الغنيمة: في كل ثاني قتال عادي، أول صدى تُخرجه يضمن لك بطاقة من ختمه في مكافأة ذلك القتال. تظهر لك رسالة حين تُسجَّل البصمة.','وصية المهزوم: إن سقطت بعد الفصل الأول ترك بطلك بطاقة تظهر للبطل التالي بعد أول قتال له.','العرّافة العجوز في المتجر صار عندها خدمتان: تغيير مسار تطوير بطاقة، ونقل التطوير من بطاقة إلى أخرى.','حين تمسك بطاقة ترى على شريط العدو كم ستنقص صحته وهل تقتله، وترى كم ستخسر أنت هذا الدور إن لعبتها.'],
 '3.14.1':['الزعماء الستة صاروا يتكلمون بأصواتهم: ملك العظام، الحفّار، أم المستنقع، الهيدرا، حامل الختم، والملكة. لكل زعيم نبرة تخصّه.','جَمْرة صار لها صوت: مقدمة قصتها وردودها على كل الزعماء.'],
 '3.14':['بطلة سادسة: جَمْرة، حارسة السور. تحمل مسدّسين ومعها 3 طلقات، وإذا بدأ دورك وذخيرتك 0 تمتلئ من جديد.','20 بطاقة جديدة خاصة بها برسوماتها، منها بطاقة أسطورية تظهر لها بعد الزعماء.','جَمْرة تطلق من مكانها بخط نار يصل العدو، ولها قصتها وحواراتها مع الزعماء ونهايتها.','إذا أمسكت بطاقة تُفرغ ذخيرتك يظهر تنبيه بعدد بطاقات الطلقات التي ستنحبس هذا الدور.'],
@@ -128,23 +129,28 @@ const TAL={blood:'قوة 1 في بداية كل قتال',bone:'شوك 2 في ب
 const perkTxt=(h,n)=>({2:'صحتك القصوى +4',3:'تبدأ بـ 25 ذهبًا إضافيًا',4:'طعنة واحدة تبدأ مطوّرة',5:TAL[h],6:'صحتك القصوى +4',7:'صدّ واحد يبدأ مطوّرًا',8:'تبدأ بتميمة عشوائية',9:'تبدأ بـ 25 ذهبًا إضافيًا',10:'بطاقة رابعة للاختيار في كل مكافأة'})[n];
 let lastXP=null;
 function gainXP(res){try{const h=run.hero||'blood';meta.xp=meta.xp||{};const b=meta.xp[h]|0,fl=run.act*8+Math.max(0,run.floor+1);const g=Math.round((fl*6+run.kills*3+(res==='W'?150:0)+run.level*15)*(1+.2*(run.ch||[]).length));meta.xp[h]=b+g;lastXP={h,g,b:lvlOf(b),a:lvlOf(b+g)};saveMeta();}catch(e){lastXP=null;}}
-function xpHTML(){const x=lastXP;if(!x)return'';const a=x.a,ups=[];for(let n=x.b.lv+1;n<=a.lv;n++)ups.push(`<p class="lvu">المستوى ${n}: ${perkTxt(x.h,n)}</p>`);
+function xpHTML(){const x=lastXP;if(!x)return'';const a=x.a,ups=[];for(let n=x.b.lv+1;n<=a.lv;n++)ups.push(`<p class="lvu">المستوى ${n}: نقطة مهارة جديدة</p>`);
   return`<div class="xpb"><b>${G.HERO[x.h].name} · مستوى ${a.lv}</b><div class="hpb"><i class="r" style="transform:scaleX(${a.need?a.cur/a.need:1});background:var(--copper)"></i><b>${a.need?a.cur+'/'+a.need:'أقصى مستوى'}</b></div><span>+${x.g} خبرة</span></div>${ups.join('')}`;}
-ACT.talents=()=>{
-  const h=meta.hero||'blood',L=lvlOf((meta.xp||{})[h]);
-  overlay(`<h2>مواهب ${G.HERO[h].name}</h2>
-    <div class="tal-summary">
-      <img src="img/th_${h}.webp" alt="">
-      <div>مستوى ${L.lv} · ${L.need?`<bdi>${L.cur}/${L.need}</bdi> خبرة`:'أقصى مستوى'}
-        <div class="xp-rail"><i style="width:${L.need?100*L.cur/L.need:100}%"></i></div>
-      </div>
-    </div>
-    <div class="scroll nw"><ul class="tl">${[2,3,4,5,6,7,8,9,10].map(n=>`<li class="${n<=L.lv?'ton':'tlk'}"><b>${n}</b> ${perkTxt(h,n)}</li>`).join('')}</ul>
-      <p>تكسب الخبرة من كل جولة حتى لو خسرت: من الطوابق والأعداء والفوز. لكل بطل مستواه.</p>
-    </div><button class="btn" data-a="new">رجوع</button>`,'tal');
-  $('#tal').style.setProperty('--accent',HCOL[h]);
-  $('#tal').style.setProperty('--action',HBTN[h]);
-};
+const skPts=h=>Math.max(0,lvlOf((meta.xp||{})[h]).lv-1),skGet=h=>{meta.sk=meta.sk||{};return meta.sk[h]=G.skValid(h,meta.sk[h]||[],skPts(h));},skLeft=h=>skPts(h)-G.skSpent(skGet(h));
+let skSel=null;
+ACT.talents=()=>{skSel=null;skMap();};
+function skMap(){
+  const h=meta.hero||'blood',L=lvlOf((meta.xp||{})[h]),T=G.SKT[h],mine=skGet(h),left=skPts(h)-G.skSpent(mine);
+  const st=id=>mine.includes(id)?'s-on':(+id[1]===1||mine.includes(id[0]+(+id[1]-1)))?(left>=G.skCost(id)?'s-av':'s-no'):'s-lk';
+  const col=k=>`<div class="skc"><h3>${T[k].name}</h3>${T[k].sk.map((s,n)=>{const id=k+(n+1);return`<button class="skn ${st(id)} ${skSel===id?'sel':''}" data-a="sknode" data-v="${id}"><i>${n+1}</i><span>${s.n}${n===3?'<br><small>نقطتان</small>':''}</span></button>`;}).join('<u></u>')}</div>`;
+  const S=skSel&&G.skDef(h,skSel),ss=skSel?st(skSel):'',top=skSel&&mine.includes(skSel)&&!mine.includes(skSel[0]+(+skSel[1]+1));
+  overlay(`<h2>مهارات ${G.HERO[h].name}</h2>
+    <div class="tal-summary"><img src="img/th_${h}.webp" alt=""><div>مستوى ${L.lv} · ${L.need?`<bdi>${L.cur}/${L.need}</bdi> خبرة`:'أقصى مستوى'}<div class="xp-rail"><i style="width:${L.need?100*L.cur/L.need:100}%"></i></div></div></div>
+    <p class="skp">${skPts(h)?`نقاط المهارة: <b>${left}</b> باقية من ${skPts(h)}`:'تكسب أول نقطة مهارة عند المستوى 2'}</p>
+    <div class="scroll nw"><div class="skg">${col('a')}${col('b')}${col('c')}</div></div>
+    <div class="skd">${S?`<b>${S.n}</b><span>${S.d}</span>${ss==='s-on'?(top?'<button class="btn alt" data-a="skdrop">انسَ هذه المهارة</button>':'<em>لتنساها انسَ أولًا المهارة التي بعدها</em>'):ss==='s-av'?`<button class="btn red" data-a="sktake">${G.skCost(skSel)===2?'تعلّم بنقطتين':'تعلّم بنقطة'}</button>`:ss==='s-no'?`<em>${G.skCost(skSel)===2?'تحتاج نقطتين. ':'لا نقاط باقية. '}ارفع مستوى البطل أو انسَ مهارة أخرى</em>`:'<em>تعلّم أولًا المهارة التي قبلها في هذا الفرع</em>'}`:'<span>اضغط مهارة لتقرأها. تتعلّمها بالترتيب داخل كل فرع، وتغيّر اختيارك متى شئت بين الجولات.</span>'}</div>
+    <div class="row"><button class="btn" data-a="new">رجوع</button>${mine.length?'<button class="btn alt" data-a="skreset">امسح التوزيع</button>':''}</div>`,'tal');
+  $('#tal').style.setProperty('--accent',HCOL[h]);$('#tal').style.setProperty('--action',HBTN[h]);
+}
+ACT.sknode=v=>{skSel=v;sfx('tap');skMap();};
+ACT.sktake=()=>{const h=meta.hero||'blood';if(!skSel||skLeft(h)<G.skCost(skSel))return;meta.sk[h]=G.skValid(h,skGet(h).concat([skSel]),skPts(h));saveMeta();sfx('up');skMap();};
+ACT.skdrop=()=>{const h=meta.hero||'blood';meta.sk[h]=skGet(h).filter(x=>x!==skSel);saveMeta();sfx('tap');skMap();};
+ACT.skreset=()=>{const h=meta.hero||'blood';meta.sk[h]=[];skSel=null;saveMeta();sfx('tap');skMap();};
 async function checkUpd(manual){
   try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/version.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;
     const j=await r.json();
@@ -200,7 +206,7 @@ function hSheet(){const i=curLv(),m=meta.maxLv|0,C=curCh();return`<div class="hg
 ACT.new=()=>{
   const s=store.get('bs_run',null),k=curH(),I=hInfo(k);
   overlay(`<i class="hamb"></i><div class="hsc"><img class="cur" src="img/sc_${k}.webp" alt="" draggable="false"></div><i class="hfd"></i><canvas class="hpt"></canvas><i class="hsl"></i>
-<div class="htop"><button class="hib" data-a="close" aria-label="رجوع">→</button><b>اختيار البطل</b><button class="hib tal" data-a="talents">المواهب</button></div>
+<div class="htop"><button class="hib" data-a="close" aria-label="رجوع">→</button><b>اختيار البطل</b><button class="hib tal" data-a="talents">المهارات${skLeft(meta.hero||'blood')>0?` <b class="skb">${skLeft(meta.hero||'blood')}</b>`:''}</button></div>
 <div class="hinf"><h2 class="hnm ${I.n.length>7?'lg':''}">${I.n}</h2><div class="htgs">${hTags(k)}</div><div class="hss">${hStats(k)}</div><div class="hps"><b>${I.pn}</b><span>${I.d}</span></div></div>
 <div class="hbot"><div class="hros">${HK().map(x=>`<button class="hrc ${x===k?'sel':''}" data-a="hero" data-v="${x}" style="--c:${HCOL[x]}"><img src="img/th_${x}.webp" alt=""><span>${G.HERO[x].name}</span></button>`).join('')}</div><div class="hpls">${hPills()}</div>${s?'<p class="hwarn">تأكيدك يمسح الجولة المحفوظة.</p>':''}<button class="hgo" data-a="start">تأكيد</button></div>
 <div class="hdim" data-a="hoptx"></div><div class="hsheet">${hSheet()}</div>`,'hsel');
@@ -233,7 +239,7 @@ ACT.hopt=()=>$('#hsel')?.classList.add('opt');ACT.hoptx=()=>$('#hsel')?.classLis
 ACT.lvs=v=>{meta.lv=Math.max(0,Math.min(meta.maxLv|0,+v));saveMeta();hRef();};
 ACT.lv=v=>{meta.lv=+v;saveMeta();};
 ACT.chal=v=>{const C=curCh(),i=C.indexOf(v);if(i<0)C.push(v);else C.splice(i,1);meta.ch=C;saveMeta();hRef();};
-ACT.start=()=>{if(meta.vib!==false&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood',meta.wins>0?4:3,lvlOf((meta.xp||{})[meta.hero||'blood']).lv,window.FAST?[]:curCh());run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();if(window.FAST||(meta.in||{})[run.hero||'blood'])map();else heroIntro().then(map);};
+ACT.start=()=>{if(meta.vib!==false&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}run=G.newRun((Math.random()*2**31)|0,Math.min(meta.lv,meta.maxLv),meta.hero||'blood',meta.wins>0?4:3,lvlOf((meta.xp||{})[meta.hero||'blood']).lv,window.FAST?[]:curCh(),skGet(meta.hero||'blood'));run.pend=null;meta.runs++;saveMeta();run.deck.forEach(x=>see(x.id));save();if(window.FAST||(meta.in||{})[run.hero||'blood'])map();else heroIntro().then(map);};
 ACT.codex=()=>{
   const ids=['strike','guard','whisper','crack',...G.POOL];
   const seen=ids.filter(i=>meta.seen.includes(i)).length;

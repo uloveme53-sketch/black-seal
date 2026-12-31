@@ -1,4 +1,4 @@
-const G=require('./src/engine.js');if(process.env.IMP)G.setImp(+process.env.IMP);
+const G=require('./src/engine.js');if(process.env.V)eval(process.env.V);if(process.env.IMP)G.setImp(+process.env.IMP);
 // لاعب آلي متوسط: يقيّم كل بطاقة بخطوة واحدة للأمام
 function incoming(run,c){return G.alive(c).reduce((s,e)=>s+(e.mv.a?G.foeHit(run,c,e)*(e.mv.t||1):0),0);}
 function score(run,c){ if(c.over==='win')return 1e6+run.hp*10; if(c.over==='lose')return-1e6;
@@ -17,7 +17,7 @@ function fight(run,type){const c=G.startCombat(run,type);
   }
   if(!c.over)c.over='lose';return c;}
 const val={common:1,uncommon:2,rare:3};
-function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4],+process.argv[5]||3);let turns=0,fights=0;
+function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4],+process.argv[5]||3,+process.env.PL||0,[],process.env.SK?process.env.SK.split(','):undefined);let turns=0,fights=0;
   for(;;){const o=G.options(run);
     const pref=n=>({fight:3,event:3,shop:run.gold>90?4:1,rest:run.hp<run.max*.6?6:2,elite:run.hp>run.max*.7?5:0,chest:6,boss:1})[n.type];
     const n=o.sort((a,b)=>pref(b)-pref(a))[0];run.floor=n.f;run.lane=n.x;
