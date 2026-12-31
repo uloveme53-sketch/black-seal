@@ -392,5 +392,11 @@ const summon=(()=>{
     }finally{f.clear();}
   };
 })();
-return{summon,scene,init,mood,slash,bubbles,shield,ring,shake,burst};
+/* v3.14: طلقة جَمْرة: وميض عند الفوهة وخط نار إلى الهدف */
+const GUNPT=[0.93,0.112];
+function tracer(plr,targets,twin){if(!plr||window.FAST)return;const im=plr.querySelector('.ma');if(!im)return;
+ const fire=(dl)=>setTimeout(()=>{const a=app.getBoundingClientRect(),r=plr.getBoundingClientRect();if(!r.width)return;const k=Math.min(r.width/(im.naturalWidth||3),r.height/(im.naturalHeight||4)),w=(im.naturalWidth||3)*k,h=(im.naturalHeight||4)*k,ox=r.left-a.left+w*GUNPT[0],oy=r.bottom-a.top-h+h*GUNPT[1];targets.filter(Boolean).forEach(t=>{const p=at(t),tx=p.x+(Math.random()*16-8),ty=p.y-p.h*.08+(Math.random()*16-8),L=Math.hypot(tx-ox,ty-oy),A=Math.atan2(ty-oy,tx-ox)*180/Math.PI;
+   add(`<i class="vfx gtr" style="left:${ox}px;top:${oy}px;width:${L}px;transform:rotate(${A}deg)"></i>`,240);setTimeout(()=>add(`<i class="vfx ghit" style="left:${tx}px;top:${ty}px"></i>`,300),70);});},dl);
+ fire(110);if(twin)fire(250);}
+return{summon,scene,init,mood,slash,bubbles,shield,ring,shake,burst,tracer};
 })();

@@ -5,7 +5,7 @@ function score(run,c){ if(c.over==='win')return 1e6+run.hp*10; if(c.over==='lose
   const inc=incoming(run,c),take=Math.max(0,inc-c.block);let s=-take*1.6+Math.min(c.block,inc)*.1+run.hp*1.6;
   if(take>=run.hp)s-=500;
   G.alive(c).forEach(e=>{s-=e.hp+15;s+=Math.min(e.hp,e.poison*(e.poison+1)/2)*.7+e.vuln*2.5+e.weak*2-e.block*.5;});
-  s+=c.str*7+c.thorns*4+Object.entries(c.pw).reduce((a,[k,v])=>a+({ivory:20,black:22,rage:6,carn:10,vamp:8,spk:10,ctr:12,earm:10,tox:10,rotb:8}[k]||v*4),0)+c.energy*2.5+c.hand.length*1.2;s+=(c.sum||[]).reduce((n,x)=>n+x.t*({hound:6,imp:9,skel:4,bgolem:9,sraven:5,wraith:9,fam:4,storm:9,phoenix:7,ally:7,bknight:9,bats:5,warlord:7,totem:6,archer:5,turtle:7,priest:7,spider:6,owl:3,djinn:14}[x.id]||0),0);return s;}
+  s+=c.str*7+c.thorns*4+Object.entries(c.pw).reduce((a,[k,v])=>a+({fort:10,glow:9,eye:9,watch:12,glowb:2,eyeb:2,watch1:3,ivory:20,black:22,rage:6,carn:10,vamp:8,spk:10,ctr:12,earm:10,tox:10,rotb:8}[k]||v*4),0)+c.energy*2.5+c.hand.length*1.2;if(run.hero==='gun'){s+=[3.5,c.pw.eye?4:0,2,3.5][c.ammo||0]+(c.pw.watch&&c.ammo>=(c.pw.watch1?1:2)?4:0);}s+=(c.sum||[]).reduce((n,x)=>n+x.t*({hound:6,imp:9,skel:4,bgolem:9,sraven:5,wraith:9,fam:4,storm:9,phoenix:7,ally:7,bknight:9,bats:5,warlord:7,totem:6,archer:5,turtle:7,priest:7,spider:6,owl:3,djinn:14}[x.id]||0),0);return s;}
 const cl=o=>JSON.parse(JSON.stringify(o));
 function fight(run,type){const c=G.startCombat(run,type);
   while(!c.over&&c.turn<60){

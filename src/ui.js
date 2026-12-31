@@ -15,15 +15,17 @@ function fxText(list,d,ctx){
   const all=d.target==='all'?' للكل':'';
   const dm=n=>{if(!ctx||!c)return`<b>${n}</b>`;let v=G.atkVal(c,n);if(ctx.e)v=G.onEnemy(ctx.e,v);return`<b class="${v>n?'up':v<n?'dn':''}">${v}</b>`;};
   return list.map(([o,a,b])=>({dmg:()=>`ضرر ${dm(a)}${b?` × <b>${b}</b>`:''}${all}`,block:()=>`درع <b>${a}</b>`,poison:()=>`سمّ <b>${a}</b>${all}`,weak:()=>`وهن <b>${a}</b>${all}`,vuln:()=>`هشاشة <b>${a}</b>${all}`,str:()=>`قوة <b>${a}</b>`,thorns:()=>`شوك <b>${a}</b>`,draw:()=>`اسحب <b>${a}</b>`,energy:()=>`طاقة <b>+${a}</b>`,heal:()=>`استعد <b>${a}</b> صحة`,hurt:()=>`اخسر <b>${a}</b> صحة`,exe:()=>`ضرر ${dm(a)}</div><div>ضعفه على عدو تحت نصف صحته`,dmgs:()=>`ضرر ${dm(ctx&&c?a+c.str*(b-1):a)}</div><div>القوة تُحسب <b>${b}</b> مرات`,bhand:()=>`درع <b>${a}</b> لكل بطاقة في يدك`,dblk:()=>'ضاعف درعك',cdmg:()=>`ضرر <b>${a}</b></div><div>+<b>${b}</b> لكل هجوم لعبته هذا الدور`,cblk:()=>`درع <b>${a}</b></div><div>+<b>${b}</b> لكل مهارة لعبتها هذا الدور`,xdmg:()=>`ضرر <b>${a}</b></div><div>+<b>${b}</b> لكل حالة على العدو`,amb:()=>`أول بطاقة في دورك:</div><div>طاقة <b>+1</b> واسحب <b>${a}</b>`,sblk:()=>`درع <b>${a}</b></div><div>+<b>${b}</b> لكل مخلوق معك`,sdmg:()=>`ضرر <b>${a}</b></div><div>+<b>${b}</b> لكل مخلوق معك`,cmd:()=>`كل مخلوقاتك تعمل الآن</div><div>دون أن تخسر من أدوارها`,sum:()=>`استدعِ <b>${G.SUM[a].name}</b> لمدة <b>${b}</b> أدوار</div><div>${G.SUM[a].desc} آخر كل دور`,siph:()=>`استعد صحة بقدر سمّ العدو</div><div>بحد أقصى <b>${a}</b>`,thdmg:()=>`ضرر للكل يساوي شوكك × <b>${a}</b>`,slam:()=>ctx&&c?`ضرر يساوي درعك (${dm(c.block)})`:'ضرر يساوي درعك',burst:()=>`ضرر يساوي سمّ العدو × <b>${a}</b>`,cata:()=>`سمّ العدو × <b>${a}</b>`,
-   pw:()=>({blood:`صدى الدم أقوى بـ <b>${b}</b>`,shadow:`صدى الظل أقوى بـ <b>${b}</b>`,ossuary:`درع <b>${b}</b> نهاية كل دور`,spirit:`ضرر مخلوقاتك أقوى بـ <b>${b}</b>`,lking:`بداية كل دور: قوة <b>+${b}</b>`,lthr:`بداية كل دور: درع <b>${b}</b>`,lecl:`بداية كل دور: طاقة <b>+${b}</b> واسحب <b>${b}</b>`,rage:`كلما خسرت صحة من بطاقتك: قوة <b>+${b}</b>`,carn:`كلما سقط عدو: طاقة <b>+${b}</b> واسحب <b>${b}</b>`,vamp:`كل صدى دم يعيد لك <b>${b}</b> صحة`,spk:`كل درع من بطاقة: ضرر <b>${b}</b> لعدو عشوائي`,ctr:`نهاية دورك بدرع 10 أو أكثر: ضرر <b>${b}</b> للكل`,earm:`كل صدى يعطيك درع <b>${b}</b>`,tox:`أول سمّ تضعه كل دور: اسحب <b>${b}</b>`,rotb:'إن سقط عدو مسموم انتقل سمّه لكل الأعداء',ivory:'درعك لا يزول بين الأدوار',night:`سمّ <b>${b}</b> للكل كل دور`,black:'كل بطاقة بعد الأولى لها صدى'})[a]})[o]()).map(t=>`<div>${t}</div>`).join('');
+   ammo:()=>`طلقة <b>+${a}</b>`,fill:()=>'املأ ذخيرتك إلى <b>3</b>',dmg0:()=>`ضرر ${dm(a)}</div><div>بلا ذخيرة: ${dm(b)}`,dmgo:()=>`ضرر ${dm(a)}</div><div>آخر طلقة: ${dm(b)}`,blk0:()=>`بلا ذخيرة: درع <b>${a}</b>`,blkhi:()=>`درع <b>${a}</b></div><div>بطلقتين أو أكثر: <b>${b}</b>`,weako:()=>`آخر طلقة: وهن <b>${a}</b>${all}`,cleanse:()=>`أزل عنك وهن <b>${a}</b>`,sand:()=>`أنفق ${(list.find(x=>x[0]==='sand')||[])[3]?'ذخيرتك إلا طلقة':'كل ذخيرتك'}</div><div>درع <b>${a}</b> و<b>+${b}</b> لكل طلقة`,
+   pw:()=>({fort:`أول مرة تفرغ ذخيرتك كل دور: درع <b>${b}</b>`,glow:`أول هجوم يُفرغ ذخيرتك كل دور: ضرر <b>+${b}</b> لكل ضربة`,glowb:`ومعه درع <b>${b}</b>`,eye:`إن بدأ دورك بطلقة واحدة: هشاشة <b>${b}</b> للكل`,eyeb:`ومعها درع <b>${b}</b>`,watch:`نهاية دورك ومعك طلقتان أو أكثر: درع <b>${b}</b>`,watch1:'الحراسة الليلية تكفيها طلقة واحدة',blood:`صدى الدم أقوى بـ <b>${b}</b>`,shadow:`صدى الظل أقوى بـ <b>${b}</b>`,ossuary:`درع <b>${b}</b> نهاية كل دور`,spirit:`ضرر مخلوقاتك أقوى بـ <b>${b}</b>`,lking:`بداية كل دور: قوة <b>+${b}</b>`,lthr:`بداية كل دور: درع <b>${b}</b>`,lecl:`بداية كل دور: طاقة <b>+${b}</b> واسحب <b>${b}</b>`,rage:`كلما خسرت صحة من بطاقتك: قوة <b>+${b}</b>`,carn:`كلما سقط عدو: طاقة <b>+${b}</b> واسحب <b>${b}</b>`,vamp:`كل صدى دم يعيد لك <b>${b}</b> صحة`,spk:`كل درع من بطاقة: ضرر <b>${b}</b> لعدو عشوائي`,ctr:`نهاية دورك بدرع 10 أو أكثر: ضرر <b>${b}</b> للكل`,earm:`كل صدى يعطيك درع <b>${b}</b>`,tox:`أول سمّ تضعه كل دور: اسحب <b>${b}</b>`,rotb:'إن سقط عدو مسموم انتقل سمّه لكل الأعداء',ivory:'درعك لا يزول بين الأدوار',night:`سمّ <b>${b}</b> للكل كل دور`,black:'كل بطاقة بعد الأولى لها صدى'})[a]})[o]()).map(t=>`<div>${t}</div>`).join('');
 }
 const KW={poison:1,weak:1,vuln:1,str:1,block:1,thorns:1};
 function cardHTML(ci,o={}){
   const d=G.def(ci),j=d.type==='junk';
   let t=j?'<div>لا تُلعب</div>':fxText(d.fx,d,o.ctx);
+  if(d.need0)t='<div class="amt">بلا ذخيرة فقط</div>'+t;
   if(d.echo)t+=`<div class="ek">صدى: ${fxText(d.echo,d,o.ctx).replace(/<\/?div>/g,'')}</div>`;
   if(d.exhaust)t+='<div>تحترق بعد لعبها</div>';
-  return`<div class="card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${o.cls||''}" ${o.at||''}><div class="cf"><div class="pic"><img src="img/card_${ci.id}.webp" alt="" draggable="false"></div><div class="nm ${d.name.length>9?'lg':''}">${d.name}</div><div class="tx">${t}</div><div class="ty">${d.seal?ART.icon[d.seal]:''}${TYPE[d.type]}</div></div>${j?'':`<div class="wax">${WAX}<b>${d.cost}</b></div>`}<i class="gem"></i></div>`;
+  return`<div class="card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${o.cls||''}" ${o.at||''}><div class="cf"><div class="pic"><img src="img/card_${ci.id}.webp" alt="" draggable="false"></div><div class="nm ${d.name.length>9?'lg':''}">${d.name}</div><div class="tx">${t}</div><div class="ty">${d.seal?ART.icon[d.seal]:''}${TYPE[d.type]}</div></div>${j?'':`<div class="wax">${WAX}<b>${d.cost}</b></div>`}${d.ammo?`<div class="amc" aria-label="تأخذ ${d.ammo===1?'طلقة':'طلقتين'}">${'<i></i>'.repeat(d.ammo)}</div>`:''}<i class="gem"></i></div>`;
 }
 const WAX=`<svg viewBox="-24 -25 48 48">${ART.P.seal('currentColor','#fff3dc55')}</svg>`;
 /* ---------- إطار ---------- */
@@ -41,11 +43,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.13.3',REPO='uloveme53-sketch/black-seal';
+const VER='3.14',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.13.3':['رسومات النهاية الخمس تبدّلت برسومات جديدة بنفس أسلوب شاشة اختيار البطل: كل بطل عند الفجر والختم الأسود مكسور قدامه.'],
+const NEWS={'3.14':['بطلة سادسة: جَمْرة، حارسة السور. تحمل مسدّسين ومعها 3 طلقات، وإذا بدأ دورك وذخيرتك 0 تمتلئ من جديد.','20 بطاقة جديدة خاصة بها برسوماتها، منها بطاقة أسطورية تظهر لها بعد الزعماء.','جَمْرة تطلق من مكانها بخط نار يصل العدو، ولها قصتها وحواراتها مع الزعماء ونهايتها.','إذا أمسكت بطاقة تُفرغ ذخيرتك يظهر تنبيه بعدد بطاقات الطلقات التي ستنحبس هذا الدور.'],
+'3.13.3':['رسومات النهاية الخمس تبدّلت برسومات جديدة بنفس أسلوب شاشة اختيار البطل: كل بطل عند الفجر والختم الأسود مكسور قدامه.'],
 '3.13.2':['نهاية خاصة لكل بطل: لما تكسر الختم تطلع لك صورة بطلك نفسه عند الفجر، بدل صورة واحدة للجميع.','خمس رسومات جديدة: السيّاف، عبايد، ناسج السم، العرّافة، والساحر.','نص النهاية في شاشة الفوز صار من قصة بطلك.'],
 '3.13.1':['إصلاح: زر «الرئيسية» كان ينزل تحت الشاشة بعد الفوز لما يطول النص ومعه ترقيات المستوى. الحين الأزرار ثابتة تحت والمحتوى يتمرّر.','نفس الإصلاح لشاشة الخسارة.','صورة النهاية بعد كسر الختم تبدّلت.'],
 '3.13':['واجهة القتال بشكل جديد وأهدأ: نفس ترتيبك المعتاد، لكن بأشرطة رفيعة وعناصر أقل والساحة أوسع.','معاينة الخسارة: الجزء اللي بتخسره من صحتك هذا الدور يطلع مخططًا وينبض داخل شريط صحتك، ومعه الرقم. العب درعًا وشوفه ينقص.','البطاقات بإطار عصري بلون ختمها في كل اللعبة: أحمر للدم، عاجي للعظم، بنفسجي للظل. الأسطورية والنادرة بحلقة ذهبية.','زر «أنهِ الدور» بلون بطلك، ودوائر مخلوقاتك بلون ختم كل واحد.','ختم الصدى وقطرة الطاقة باقيين على شكلهم القديم.'],
@@ -115,7 +118,7 @@ function finale(){if(window.FAST)return Promise.resolve();return new Promise(res
 /* v3.0: التقدّم الدائم */
 const XPN=n=>120*n,PMAX=10;
 function lvlOf(t){t=t|0;let lv=1;while(lv<PMAX&&t>=XPN(lv)){t-=XPN(lv);lv++;}return{lv,cur:lv>=PMAX?0:t,need:lv>=PMAX?0:XPN(lv)};}
-const TAL={blood:'قوة 1 في بداية كل قتال',bone:'شوك 2 في بداية كل قتال',shadow:'كل عدو يبدأ بسمّ 2 إضافي',seer:'صدى الدم والظل أقوى بـ 1',mage:'تابع صغير يقف معك دورين في بداية كل قتال'};
+const TAL={blood:'قوة 1 في بداية كل قتال',bone:'شوك 2 في بداية كل قتال',shadow:'كل عدو يبدأ بسمّ 2 إضافي',seer:'صدى الدم والظل أقوى بـ 1',mage:'تابع صغير يقف معك دورين في بداية كل قتال',gun:'درع 4 في بداية كل قتال'};
 const perkTxt=(h,n)=>({2:'صحتك القصوى +4',3:'تبدأ بـ 25 ذهبًا إضافيًا',4:'طعنة واحدة تبدأ مطوّرة',5:TAL[h],6:'صحتك القصوى +4',7:'صدّ واحد يبدأ مطوّرًا',8:'تبدأ بتميمة عشوائية',9:'تبدأ بـ 25 ذهبًا إضافيًا',10:'بطاقة رابعة للاختيار في كل مكافأة'})[n];
 let lastXP=null;
 function gainXP(res){try{const h=run.hero||'blood';meta.xp=meta.xp||{};const b=meta.xp[h]|0,fl=run.act*8+Math.max(0,run.floor+1);const g=Math.round((fl*6+run.kills*3+(res==='W'?150:0)+run.level*15)*(1+.2*(run.ch||[]).length));meta.xp[h]=b+g;lastXP={h,g,b:lvlOf(b),a:lvlOf(b+g)};saveMeta();}catch(e){lastXP=null;}}
@@ -176,8 +179,8 @@ function home(){
 }
 ACT.home=home;
 ACT.cont=()=>{run=store.get('bs_run',null);if(!run)return home();G.fixUid(run);resume();};
-const HCOL={blood:'#ff7566',bone:'#f2b98a',shadow:'#b79bff',seer:'#5fe0b5',mage:'#74c2ff'},HBTN={blood:'#c22a20',bone:'#c46a35',shadow:'#7445d6',seer:'#12936c',mage:'#1f7dff'},HPT={blood:[255,120,70,-1],bone:[240,200,140,1],shadow:[190,150,255,-1],seer:[120,235,180,-1],mage:[130,200,255,-1]},HSEAL={blood:'blood',bone:'bone',shadow:'shadow',seer:'shadow',mage:'bone'};
-const HTAG={blood:'ختم الدم · هجوم',bone:'ختم العظم · دفاع',shadow:'ختم الظل · سموم',seer:'ختم الظل · صدى',mage:'ختم العظم · استدعاء'},HST={blood:[85,60],bone:[50,90],shadow:[80,35],seer:[60,65],mage:[70,45]};
+const HCOL={blood:'#ff7566',bone:'#f2b98a',shadow:'#b79bff',seer:'#5fe0b5',mage:'#74c2ff',gun:'#ff9a4d'},HBTN={blood:'#c22a20',bone:'#c46a35',shadow:'#7445d6',seer:'#12936c',mage:'#1f7dff',gun:'#c95f16'},HPT={blood:[255,120,70,-1],bone:[240,200,140,1],shadow:[190,150,255,-1],seer:[120,235,180,-1],mage:[130,200,255,-1],gun:[255,150,60,-1]},HSEAL={blood:'blood',bone:'bone',shadow:'shadow',seer:'shadow',mage:'bone',gun:'blood'};
+const HTAG={blood:'ختم الدم · هجوم',bone:'ختم العظم · دفاع',shadow:'ختم الظل · سموم',seer:'ختم الظل · صدى',mage:'ختم العظم · استدعاء',gun:'ختم الدم · ذخيرة'},HST={blood:[85,60],bone:[50,90],shadow:[80,35],seer:[60,65],mage:[70,45],gun:[80,55]};
 const HK=()=>Object.keys(G.HERO),curH=()=>G.HERO[meta.hero]?meta.hero:'blood',curLv=()=>Math.min(meta.lv|0,meta.maxLv|0),curCh=()=>(meta.ch||[]).filter(k=>G.CHAL[k]);
 const hInfo=k=>{const h=G.HERO[k],L=lvlOf((meta.xp||{})[k]);return{n:h.name,lv:L.lv,hp:h.hp,pn:h.relic?G.R[h.relic].name:'بلا تميمة',d:h.relic?G.R[h.relic].desc:h.desc};};
 const lvTxt=i=>i?`صحة الأعداء <b>+${i*8}%</b> وضررهم <b>+${i*6}%</b>`:'الصعوبة الأساسية، بلا زيادة.';
@@ -293,12 +296,13 @@ function resume(){const p=run.pend;if(!p)return map();AU.set('map',run.act);FX.m
 /* ---------- القتال ---------- */
 function fight(type){
   busy=false;c=G.startCombat(run,type);c.ev=[];AU.set(type,run.act);FX.mood(['ash','rain','ember','ember'][run.act]);
-  screen(`${topBar()}<div class="arena"><div class="scene">${FX.scene(run.act)}</div><div class="plr"><img class="mi" src="img/hs_${run.hero||'blood'}.webp" alt=""><img class="ma" src="img/ha_${run.hero||'blood'}.webp" alt=""></div>${c.en.map(e=>`<div class="foe ${IDLE[e.id]||''}" data-i="${e.i}" style="animation-delay:${e.i*160}ms"></div>`).join('')}</div><div class="me"></div><div class="hand" dir="ltr"></div><div class="foot"><button class="pile" data-a="pile" data-v="draw" aria-label="بطاقات السحب"></button><button class="btn" data-a="end" data-q="1">أنهِ الدور</button><button class="pile" data-a="pile" data-v="disc" aria-label="البطاقات الملعوبة"></button></div>`,'fight');
+  screen(`${topBar()}<div class="arena"><div class="scene">${FX.scene(run.act)}</div><div class="plr ${run.hero==='gun'?'nf':''}"><img class="mi" src="img/hs_${run.hero||'blood'}.webp" alt=""><img class="ma" src="img/ha_${run.hero||'blood'}.webp" alt=""></div>${c.en.map(e=>`<div class="foe ${IDLE[e.id]||''}" data-i="${e.i}" style="animation-delay:${e.i*160}ms"></div>`).join('')}</div><div class="me"></div><div class="hand" dir="ltr"></div><div class="foot"><button class="pile" data-a="pile" data-v="draw" aria-label="بطاقات السحب"></button><button class="btn" data-a="end" data-q="1">أنهِ الدور</button><button class="pile" data-a="pile" data-v="disc" aria-label="البطاقات الملعوبة"></button></div>`,'fight');
   c.en.forEach(e=>{$(`.foe[data-i="${e.i}"]`).innerHTML=`<div class="intent"></div><div class="moon"></div><div class="bd"><img class="mi" src="img/mon_${e.id}.webp" alt="" draggable="false"><img class="ma" src="img/atk_${e.id}.webp" alt="" draggable="false"></div><div class="nm">${G.E[e.id].name}</div><div class="hpb"><i class="po"></i><i class="r"></i><b></b></div><div class="sts"></div>`;});
   $('.hand').innerHTML='';draw();
   AU.pre([...c.en.map(e=>e.id),...c.en.map(e=>'death_'+DTH[e.id][0])]);if(type!=='fight')setTimeout(()=>{if(c)AU.voice(c.en[0].id,.85,.9);},650);
   if(type!=='fight')banner(type==='boss'?G.E[c.en[0].id].name:'عدو من النخبة');if(type==='boss'){bossTalk();c.en.forEach(e=>{if(G.E[e.id].mech)$(`.foe[data-i="${e.i}"]`).insertAdjacentHTML('beforeend',`<button class="mech" data-a="intent" data-v="${e.i}" data-q="1">قاعدة خاصة</button>`);});}
   if(!meta.tut2&&type==='fight')TUT.start();
+  else if(run.hero==='gun'&&!meta.tg&&!window.FAST){meta.tg=1;saveMeta();setTimeout(()=>{if(c)toast('<b>الذخيرة</b><br>معك 3 طلقات تحت شريط صحتك. البطاقة التي عليها طلقات برتقالية تأخذ من ذخيرتك، وإذا بدأ دورك وهي 0 تمتلئ من جديد. «آخر طلقة» تعني البطاقة التي تُفرغ ذخيرتك.',9000);},1300);}
 }
 const IDLE={wisp:'i-fl',sentinel:'i-fl',seal:'i-fl',shaman:'i-sw',bat:'i-fl',reaper:'i-fl',hydra:'i-sw',queen:'i-sw',ghost:'i-fl',bearer:'i-fl',tree:'i-sw',mother:'i-sw',witch:'i-sw',monk:'i-sw'};
 const DTH={butcher:['big',1.15],shaman:['spirit',.95],golem:['big',.9],wisp:['spirit',1.25],husk:['undead',.85],sentinel:['big',1],warden:['big',.8],seal:['big',.7],ghoul:['beast',.9],bat:['beast',1.35],toad:['beast',.8],bogman:['big',1.1],jester:['spirit',1.2],reaper:['spirit',.8],hydra:['beast',.7],queen:['spirit',.85],crow:['beast',1.25],wolf:['beast',1],spider:['beast',1.15],stag:['beast',.82],garg:['beast',.9],skel:['undead',1],knight:['undead',.9],king:['big',1.05],ghost:['spirit',1],monk:['spirit',.9],witch:['spirit',1.15],digger:['big',1.2],tree:['big',.95],mother:['spirit',.8],hangman:['big',1.1],bearer:['big',.85]};
@@ -321,27 +325,30 @@ function draw(){
   const L=c.last,lk=c.locked;
   {const F=$('.scr.fight');if(F&&!F.dataset.hc){const h=run.hero||'blood';F.dataset.hc=h;F.style.setProperty('--hc',HCOL[h]);F.style.setProperty('--hb',HBTN[h]);}}
   const PV=(()=>{const tot=G.alive(c).reduce((n,x)=>n+(x.mv&&x.mv.a?G.foeHit(run,c,x)*(x.mv.t||1):0),0),L=Math.min(run.hp,Math.max(0,tot-c.block));return c.over||!L?'':`<s class="pv" style="right:${(run.hp-L)/run.max*100}%;width:${L/run.max*100}%"></s><em class="pvl">−${L} هذا الدور</em>`;})();
-  $('.me').innerHTML=`<button class="stamp ${L?'on '+L:''}" data-a="seal" data-q="1" aria-label="آخر ختم"><div class="w">${WAX}</div>${L?`<div class="g">${ART.icon[L]}</div>`:''}<em>${lk?`${G.SEAL[lk]} مقفل`:L?'صدى '+G.echoVal(run,c,L):'لا ختم'}</em></button><div class="mid"><div class="hpb"><i class="r" style="transform:scaleX(${run.hp/run.max})"></i><b>${run.hp}/${run.max}</b>${PV}</div><div class="sts">${(c.sum||[]).map(s=>`<button class="smn s-${G.C[s.id]?G.C[s.id].seal:'bone'}" data-a="smn" data-v="${s.id}" data-q="1"><img src="img/${G.C[s.id]?'card_'+s.id:'npc_prisoner'}.webp" alt=""><b>${s.t}</b></button>`).join('')}${sts(c)}${Object.keys(c.pw).map(k=>`<button class="st-power" data-a="st" data-v="${k}" data-q="1">${I('power')}${c.pw[k]>1?c.pw[k]:''}</button>`).join('')}</div></div><div class="enr ${c.energy?'':'no'}" aria-label="الطاقة ${c.energy} من ${c.maxE}">${ART.icon.fire}<b>${c.energy}</b></div>`;
+  $('.me').innerHTML=`<button class="stamp ${L?'on '+L:''}" data-a="seal" data-q="1" aria-label="آخر ختم"><div class="w">${WAX}</div>${L?`<div class="g">${ART.icon[L]}</div>`:''}<em>${lk?`${G.SEAL[lk]} مقفل`:L?'صدى '+G.echoVal(run,c,L):'لا ختم'}</em></button><div class="mid"><div class="hpb"><i class="r" style="transform:scaleX(${run.hp/run.max})"></i><b>${run.hp}/${run.max}</b>${PV}</div><div class="sts">${run.hero==='gun'?`<button class="amo" data-a="ammo" data-q="1" aria-label="الذخيرة ${c.ammo} من 3">${[0,1,2].map(n=>`<i class="${n<c.ammo?'on':''}"></i>`).join('')}</button>`:''}${(c.sum||[]).map(s=>`<button class="smn s-${G.C[s.id]?G.C[s.id].seal:'bone'}" data-a="smn" data-v="${s.id}" data-q="1"><img src="img/${G.C[s.id]?'card_'+s.id:'npc_prisoner'}.webp" alt=""><b>${s.t}</b></button>`).join('')}${sts(c)}${Object.keys(c.pw).map(k=>`<button class="st-power" data-a="st" data-v="${k}" data-q="1">${I('power')}${c.pw[k]>1?c.pw[k]:''}</button>`).join('')}</div></div><div class="enr ${c.energy?'':'no'}" aria-label="الطاقة ${c.energy} من ${c.maxE}">${ART.icon.fire}<b>${c.energy}</b></div>`;
   const p=$$('.pile');p[0].innerHTML=I('deck')+c.draw.length;p[1].innerHTML='<span class="ico fx">'+ART.icon.deck+'</span>'+c.disc.length;
   hand();
 }
+ACT.ammo=()=>toast(`<b>الذخيرة ${c.ammo} من 3</b><br>البطاقة التي عليها طلقات برتقالية تأخذ من ذخيرتك بعددها. إذا بدأ دورك وهي 0 تمتلئ إلى 3، وإن بقي فيها شيء بقي كما هو.<br>«آخر طلقة» تعني البطاقة التي تُفرغ ذخيرتك.`,7500);
 ACT.seal=()=>toast(c.locked?`حامل الختم أقفل ختم ${G.SEAL[c.locked]} هذا الدور، فلا صدى له.`:c.last?`آخر ختم: ${G.SEAL[c.last]}. العب بطاقة بنفس الختم ليخرج الصدى.`:'العب بطاقتين متتاليتين بنفس الختم ليخرج الصدى.');
 const hs=()=>{const h=$('.hand'),W=h.clientWidth,w=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')),n=c.hand.length;return{h,W,w,n,H:w*1.5};};
 function hand(){
   const {h,W,w,n}=hs(),keep=new Set(c.hand.map(x=>x.u+''));
   $$('.card',h).forEach(el=>{if(!keep.has(el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');el.classList.remove('drag');if(fly){const b=h.getBoundingClientRect();el.style.zIndex=90;el.style.transform=`translate(${fly.x-b.left-w/2}px,${fly.y-b.bottom+w*.22}px) scale(.3) rotate(${fly.r||0}deg)`;}setTimeout(()=>el.remove(),300);}});
   const gap=Math.min(w+6,(W-w-40)/Math.max(1,n-1)),x0=(W-(gap*(n-1)+w))/2,al=G.alive(c),one=al.length===1?al[0]:null;
+  let AFT=null;if(run.hero==='gun'&&sel!==null){const S=c.hand.find(x=>x.u===sel);if(S&&G.canPlay(c,S)){const D=G.def(S),sd=D.fx.find(f=>f[0]==='sand'),gain=D.fx.reduce((n,f)=>n+(f[0]==='fill'?3:f[0]==='ammo'?f[1]:0),0);if(sd)AFT=Math.min(c.ammo,sd[3]||0);else if(D.ammo&&!gain)AFT=c.ammo-D.ammo;}}
   c.hand.forEach((ci,i)=>{
     const d=G.def(ci),html=cardHTML(ci,{ctx:{e:d.target!=='self'?one:null}});let el=$(`.card[data-u="${ci.u}"]:not(.gone)`,h);
     if(!el){h.insertAdjacentHTML('beforeend',html);el=h.lastElementChild;el.dataset.u=ci.u;el.style.transform=`translate(${W}px,60px) rotate(20deg)`;el.offsetWidth;sfx('draw');}
     else{const t=document.createElement('div');t.innerHTML=html;if(el.dataset.h!==html){el.innerHTML=t.firstChild.innerHTML;}}
     el.dataset.h=html;
     const s=sel===ci.u,ok=G.canPlay(c,ci);
-    el.className=`card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${ok?'':'no'} ${ok&&G.willEcho(run,c,d)?'ec':''}`;
+    el.className=`card ${d.seal||'junk'} ${d.rar} t-${d.type} ${ci.up?'upg':''} ${ok?'':'no'} ${ok&&G.willEcho(run,c,d)?'ec':''} ${!s&&ok&&AFT!==null&&(d.ammo||0)>AFT?'lk':''}`;
     const k=n>1?(i/(n-1)-.5):0,x=x0+i*gap;
     if(s){const S=1.65,cx=Math.max(w*S/2+8,Math.min(W-w*S/2-8,x+w/2))-w/2;el.style.transform=`translate(${cx}px,-14px) scale(${S})`;el.style.zIndex=50;}
     else{el.style.transform=`translate(${x}px,${-6+Math.abs(k)*Math.abs(k)*26}px) rotate(${k*(n>4?9:5)}deg)`;el.style.zIndex=i+1;}
   });
+  {$('.lkn')?.remove();const n=$$('.hand .card.lk').length;if(n)h.insertAdjacentHTML('beforeend',`<div class="lkn">لو لعبتها ${n===1?'تنحبس بطاقة طلقات':n===2?'تنحبس بطاقتا طلقات':'تنحبس '+n+' بطاقات طلقات'} هذا الدور</div>`);}
   kw();
 }
 function kw(){$('.kw')?.remove();if(sel===null||!c||(dr&&dr.mv)||TUT.on)return;const ci=c.hand.find(x=>x.u===sel);if(!ci)return;const d=G.def(ci),ks=new Set();
@@ -379,9 +386,9 @@ async function tryPlay(u,i){
   const ci=c.hand.find(x=>x.u===u);sel=null;if(!ci||busy){draw();return;}
   const d=G.def(ci);
   if(d.cost<0){toast('هذه البطاقة لا تُلعب');draw();return;}
-  if(!G.canPlay(c,ci)){toast('طاقتك لا تكفي');draw();return;}
+  if(!G.canPlay(c,ci)){toast(d.need0&&c.ammo>0?'تُلعب فقط والذخيرة 0':(d.ammo||0)>(c.ammo||0)?'ذخيرتك لا تكفي لهذه البطاقة':'طاقتك لا تكفي');draw();return;}
   busy=true;AU.voice('c_'+(d.fx&&d.fx.some(f=>f[0]==='sum')?'sum':d.type==='atk'?'atk':d.type==='power'?'power':'skill'),.5);const C0=c,wE=G.willEcho(run,c,d),T=d.target==='one'?$(`.foe[data-i="${i}"] .bd`):d.target==='all'?$('.arena'):$('.me .mid');if(T){const q=T.getBoundingClientRect();fly={x:q.left+q.width/2,y:q.top+q.height/2};}if(T&&d.seal&&d.type!=='power'&&d.target!=='self')setTimeout(()=>{if(c)FX.burst(T,d.seal);},150);if(d.rar==='rare'&&!window.FAST){banner(d.name);app.classList.remove('rflash');app.offsetWidth;app.classList.add('rflash');setTimeout(()=>app.classList.remove('rflash'),700);}
-  G.play(run,c,u,i);sfx('card');if(d.type==='atk')anim($('.plr'),'atk',520);draw();fly=null;$('.stamp')?.classList.add('thud');
+  G.play(run,c,u,i);sfx('card');if(d.type==='atk'){const P=$('.plr');if(run.hero==='gun'&&d.ammo){anim(P,'shot',560);FX.tracer(P,d.target==='all'?C0.en.filter(e=>e.hp>0||e.i===i).map(e=>$(`.foe[data-i="${e.i}"] .bd`)):[$(`.foe[data-i="${i}"] .bd`)],d.fx.some(f=>f[0]==='dmg'&&f[2]>1));}else anim(P,'atk',520);}draw();fly=null;$('.stamp')?.classList.add('thud');
   await events();if(c!==C0)return;busy=false;if(!(await ended())){draw();TUT.hook('play',wE);}
 }
 function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(cls==='sumh'?0:Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),cls==='sumh'?2400:950);}

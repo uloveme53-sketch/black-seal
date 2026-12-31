@@ -188,6 +188,28 @@ card('curse','لعنة',null,'junk','junk',-1,'self',[],null);
  TW('spiked',[['block',7],['thorns',1]],{fx:[['block',9],['thorns',2]]});
  TW('crossarm',[['bhand',2],['draw',1]],{fx:[['bhand',3],['draw',1]]});
  C.blackseal.cost=2;C.blackseal.up={cost:1};}
+/* v3.14: جَمْرة والذخيرة */
+const HG={hero:'gun'};
+card('gshot','طلقة الحرس',B,'atk','common',1,'one',[['dmg',9]],{fx:[['dmg',12]]},{ammo:1,echo:[['block',2]],...HG});
+card('gbutt','ضربة المقبض',N,'atk','common',1,'one',[['dmg0',6,10]],{fx:[['dmg0',9,13]]},HG);
+card('gshrap','شظايا السور',B,'atk','common',1,'all',[['dmg',6]],{fx:[['dmg',8]]},{ammo:1,...HG});
+card('gslow','طلقة مُعيقة',S,'atk','common',1,'one',[['dmg',7],['weak',1]],{fx:[['dmg',10],['weak',1]]},{ammo:1,echo:[['block',2]],...HG});
+card('gbarr','خلف المتراس',N,'skill','common',1,'self',[['block',4],['ammo',1]],{fx:[['block',7],['ammo',1]]},HG);
+card('gsmoke','ستار الدخان',S,'skill','common',1,'all',[['weak',1],['blk0',4]],{fx:[['weak',2],['blk0',4]]},{echo:[['block',2]],...HG});
+card('gfoot','ثبات القدم',N,'skill','common',1,'self',[['blkhi',5,8]],{fx:[['blkhi',8,11]]},HG);
+card('gpocket','ذخيرة الجيب',N,'skill','common',0,'self',[['ammo',1]],{fx:[['ammo',2]]},{exhaust:true,...HG});
+card('gtwin','المسدّسان',B,'atk','uncommon',1,'one',[['dmg',5,2]],{fx:[['dmg',6,2]]},{ammo:2,...HG});
+card('glast','الطلقة الأخيرة',B,'atk','uncommon',1,'one',[['dmgo',6,12]],{fx:[['dmgo',9,15]]},{ammo:1,...HG});
+card('gbreach','خرق الصفوف',S,'atk','uncommon',2,'all',[['dmg',9],['vuln',1]],{fx:[['dmg',12],['vuln',1]]},{ammo:2,...HG});
+card('ggap','ثغرة في الدرع',S,'skill','uncommon',1,'one',[['vuln',2],['block',4]],{fx:[['vuln',2],['block',7]]},{ammo:1,echo:[['block',2]],...HG});
+card('gsand','أكياس الرمل',N,'skill','uncommon',1,'self',[['sand',5,2,0]],{fx:[['sand',8,2,0]]},HG);
+card('gfort','حصن الدخان',N,'power','uncommon',1,'self',[['pw','fort',4]],{fx:[['pw','fort',6]]},HG);
+card('gglow','وهج الفتيل',B,'power','uncommon',1,'self',[['pw','glow',2]],{fx:[['pw','glow',3]]},HG);
+card('gsupply','مؤونة الحرس',B,'skill','rare',1,'self',[['fill'],['block',6]],{fx:[['fill'],['block',9]]},{echo:[['block',2]],...HG});
+card('gsnuff','إطفاء الفتيل',S,'skill','rare',0,'one',[['block',4],['weak',1]],{fx:[['block',7],['weak',1]]},{ammo:1,exhaust:true,...HG});
+card('geye','عين السور',S,'power','rare',1,'self',[['pw','eye',1]],{fx:[['pw','eye',2]]},HG);
+card('gwatch','حراسة ليلية',N,'power','rare',1,'self',[['pw','watch',6]],{fx:[['pw','watch',9]]},HG);
+card('gsilence','حين يسكت السور',B,'atk','legend',1,'one',[['dmg',12],['fill']],{fx:[['dmg',16],['fill']]},{need0:true,exhaust:true,...HG});
 /* v3.3: فرع تطوير ثانٍ لكل بطاقة */
 function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());for(const x of f){if(x[0]==='pw'||x[0]==='sum'){x[2]=Math.ceil(x[2]*1.5);return f;}if(typeof x[1]==='number'){x[1]=Math.ceil(x[1]*1.5);return f;}}return null;};const dr=()=>({fx:c.fx.concat([['draw',1]])});
   if(u.cost!==undefined&&u.cost<c.cost){const f=inc(c.fx);return f?{fx:f}:dr();}
@@ -199,6 +221,7 @@ function genB(c){const u=c.up||{};const inc=fx=>{const f=fx.map(x=>x.slice());fo
   return{fx:c.fx.concat([['block',3]])};}
 Object.values(C).forEach(c=>{if(c.up)c.up2=genB(c);});
 C.blackseal.up2={fx:[['pw','black',1],['draw',2]]};['rage','vamp','spikes','earmor'].forEach(k=>{C[k].up2={cost:0};});C.counter.up2={cost:1};C.rotburst.up2={fx:[['pw','rotb',1],['draw',1]]};if(C.ivory&&JSON.stringify(C.ivory.up2||{}).includes('"ivory",2'))C.ivory.up2={fx:C.ivory.fx.concat([['block',8]])};
+{const U=(k,v)=>{C[k].up2=v;};U('gshot',{fx:[['dmg',9],['block',3]]});U('gbutt',{fx:[['dmg0',6,10],['blk0',4]]});U('gshrap',{fx:[['dmg',6],['weako',1]]});U('gslow',{fx:[['dmg',7],['weak',2]]});U('gbarr',{fx:[['block',4],['ammo',2]]});U('gsmoke',{fx:[['weak',1],['block',4]]});U('gfoot',{fx:[['block',7],['cleanse',1]]});U('gpocket',{fx:[['ammo',1],['block',3]]});U('gtwin',{fx:[['dmg',5,2],['block',4]]});U('glast',{fx:[['dmgo',6,12],['weako',2]]});U('gbreach',{fx:[['dmg',9],['vuln',2]]});U('ggap',{fx:[['vuln',2],['block',4],['weak',1]]});U('gsand',{fx:[['sand',5,4,1]]});U('gfort',{cost:0});U('gglow',{fx:[['pw','glow',2],['pw','glowb',4]]});U('gsupply',{fx:[['fill'],['block',6],['cleanse',2]]});U('gsnuff',{fx:[['block',4],['weak',2]]});U('geye',{fx:[['pw','eye',1],['pw','eyeb',4]]});U('gwatch',{fx:[['pw','watch',6],['pw','watch1',1]]});U('gsilence',{fx:[['dmg',12],['fill'],['block',9]]});}
 const POOL=Object.values(C).filter(c=>['common','uncommon','rare'].includes(c.rar)).map(c=>c.id);
 
 function def(ci){ // ci={id,up}
@@ -226,6 +249,7 @@ const R={
  glass:{name:'ساعة رملية',desc:'طاقة إضافية كل ثالث دور.'},
  crown:{name:'تاج مكسور',desc:'طاقة إضافية في كل دور.',boss:true},
  book:{name:'كتاب مقفل',desc:'اسحب بطاقة إضافية في كل دور.',boss:true},
+ h_gun:{name:'جراب الحرس',desc:'معك 3 طلقات. إذا بدأ دورك وذخيرتك 0 تمتلئ إلى 3.',hero:true},
  h_bone:{name:'عهد الحارس',desc:'تبدأ كل قتال بدرع 3.',hero:true},
  h_mage:{name:'عصا الساحر',desc:'كل مخلوق تستدعيه يبقى دورًا إضافيًا، ولا حدّ لعدد مخلوقاتك.',hero:true},
  h_seer:{name:'عين العرّافة',desc:'أول صدى في كل دور يعطيك درع 3.',hero:true},
@@ -308,7 +332,8 @@ const HERO={blood:{name:'السيّاف',hp:72,deck:['strike','strike','strike',
  bone:{name:'عبايد',hp:62,relic:'h_bone',deck:['strike','strike','strike','strike','guard','guard','guard','guard','crack','bash']},
  shadow:{name:'ناسج السم',hp:48,relic:'h_shadow',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','dart','sstep']},
  seer:{name:'العرّافة',hp:44,relic:'h_seer',deck:['strike','strike','strike','guard','guard','guard','whisper','whisper','omen','ward']},
- mage:{name:'الساحر',hp:54,relic:'h_mage',deck:['strike','strike','guard','guard','guard','whisper','spark','spark','fam','aegis']}};
+ mage:{name:'الساحر',hp:54,relic:'h_mage',deck:['strike','strike','guard','guard','guard','whisper','spark','spark','fam','aegis']},
+ gun:{name:'جَمْرة',hp:60,relic:'h_gun',deck:['strike','strike','guard','guard','gshot','gbutt','gbarr','gfoot','gtwin','glast']}};
 const CHAL={frail:{name:'جسد هش',desc:'تبدأ بصحة أقل بالربع.'},poor:{name:'جيب فارغ',desc:'تبدأ بلا ذهب، وذهب المعارك أقل 40%.'},cursed:{name:'مجموعة ملعونة',desc:'تبدأ ومعك جرحان في مجموعتك.'}};
 function newRun(seed,level,hero,acts,pl,ch){
   const H=HERO[hero]||HERO.blood;
@@ -369,7 +394,7 @@ function enemiesFor(run,type){
 /* ---------- القتال ---------- */
 function startCombat(run,type){
   const k=1+run.level*.08;
-  const c={type,turn:0,energy:0,maxE:3+(has(run,'crown')?1:0),block:0,str:0,weak:0,vuln:0,thorns:0,pw:{},last:null,played:0,locked:null,
+  const c={type,turn:0,ammo:0,energy:0,maxE:3+(has(run,'crown')?1:0),block:0,str:0,weak:0,vuln:0,thorns:0,pw:{},last:null,played:0,locked:null,
     draw:[],hand:[],disc:[],exh:[],en:[],ev:[],over:null};
   c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
   enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
@@ -379,7 +404,7 @@ function startCombat(run,type){
   c.pr=has(run,'ring');if(has(run,'fang'))c.str+=1;if(has(run,'sigil'))c.str+=1;if(has(run,'idol')&&type!=='fight')c.str+=2;if(has(run,'scale'))c.thorns+=1; if(has(run,'mirror'))c.thorns+=2;
   c.en.forEach(e=>nextMove(run,c,e));
   startTurn(run,c);
-  if(has(run,'ribs'))c.block+=8;if(has(run,'sigil'))c.block+=6;if(has(run,'scale'))c.block+=5;if(has(run,'h_bone'))c.block+=3;
+  if(has(run,'ribs'))c.block+=8;if(has(run,'sigil'))c.block+=6;if(has(run,'scale'))c.block+=5;if(has(run,'h_bone'))c.block+=3;if((run.pl|0)>=5&&run.hero==='gun')c.block+=4;
   return c;
 }
 function nextMove(run,c,e){
@@ -391,8 +416,9 @@ function nextMove(run,c,e){
 const alive=c=>c.en.filter(e=>e.hp>0);
 const ev=(c,o)=>c.ev.push(o);
 function startTurn(run,c){
-  c.turn++; c.energy=c.maxE; c.last=null; c.played=0; c.eT=0; c.atkT=0; c.skT=0; c.tmT=0;
-  if(!c.pw.ivory)c.block=0;
+  c.turn++; c.fortT=0;c.glowT=0;if(c.pw.eye&&c.ammo===1){alive(c).forEach(e=>{e.vuln+=c.pw.eye;ev(c,{t:'st',i:e.i,s:'vuln',n:c.pw.eye});});c.eyeB=c.pw.eyeb||0;}
+  if(has(run,'h_gun')&&c.ammo===0){c.ammo=3;ev(c,{t:'ammo',n:3});} c.energy=c.maxE; c.last=null; c.played=0; c.eT=0; c.atkT=0; c.skT=0; c.tmT=0;
+  if(!c.pw.ivory)c.block=0; if(c.eyeB){c.block+=c.eyeB;ev(c,{t:'block',n:c.eyeB});c.eyeB=0;}
   if(c.bE){c.energy+=c.bE;c.bE=0;}
   if(has(run,'buckler'))c.block+=3;
   if(c.turn===1&&has(run,'candle'))c.energy++;
@@ -411,7 +437,7 @@ function drawCards(run,c,n){
     c.hand.push(c.draw.pop()); ev(c,{t:'draw'});
   }
 }
-function atkVal(c,base){let n=base+c.str;if(c.weak>0)n*=.75;return Math.max(0,Math.floor(n));}
+function atkVal(c,base){let n=base+c.str+(c.glowB||0);if(c.weak>0)n*=.75;return Math.max(0,Math.floor(n));}
 function onEnemy(e,n){return e.vuln>0?Math.floor(n*1.5):n;}
 function hitEnemy(run,c,e,n,kind){
   if(e.hp<=0)return; let v=kind==='poison'?n:onEnemy(e,n);
@@ -461,10 +487,20 @@ function apply(run,c,list,target,d){
       case'cblk':{const n=a+b*(c.skT||0);c.block+=n;ev(c,{t:'block',n});break;}
       case'xdmg':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,a+b*((e.poison>0)+(e.weak>0)+(e.vuln>0)))));break;
       case'amb':if(c.played===0){c.energy+=1;drawCards(run,c,a);}break;
+      case'ammo':c.ammo=Math.min(3,c.ammo+a);ev(c,{t:'ammo',n:a});break;
+      case'fill':c.ammo=3;ev(c,{t:'ammo',n:3});break;
+      case'dmg0':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,c.ammo===0?b:a)));break;
+      case'dmgo':tg().forEach(e=>hitEnemy(run,c,e,atkVal(c,c.ranOut?b:a)));break;
+      case'blk0':if(c.ammo===0){c.block+=a;ev(c,{t:'block',n:a});}break;
+      case'blkhi':{const n=c.ammo>=2?b:a;c.block+=n;ev(c,{t:'block',n});break;}
+      case'weako':if(c.ranOut)tg().forEach(e=>{e.weak+=a;ev(c,{t:'st',i:e.i,s:'weak',n:a});});break;
+      case'cleanse':c.weak=Math.max(0,c.weak-a);break;
+      case'sand':{const keep=list[0][3]||0,sp=Math.max(0,c.ammo-keep),pv=c.ammo;c.ammo-=sp;const n=a+b*sp;c.block+=n;ev(c,{t:'block',n});if(pv>0&&c.ammo===0)ammoOut(run,c);break;}
       case'pw':c.pw[a]=(c.pw[a]||0)+b;ev(c,{t:'pst',s:a,n:b});break;
     }
   }
 }
+function ammoOut(run,c){if(c.pw.fort&&!c.fortT){c.fortT=1;c.block+=c.pw.fort;ev(c,{t:'block',n:c.pw.fort});}}
 function echoVal(run,c,seal){
   if(seal===B)return 3+(c.pw.blood||0)+(has(run,'redwax')?2:0);
   if(seal===N)return 3+(has(run,'whitewax')?2:0)+(has(run,'h_bone')?0:0);
@@ -475,7 +511,7 @@ function willEcho(run,c,d){
   if(c.last===null)return has(run,'ink')&&c.played===0;
   return c.last===d.seal||!!c.pw.black;
 }
-function canPlay(c,ci){const d=def(ci);return!c.over&&d.cost>=0&&d.cost<=c.energy;}
+function canPlay(c,ci){const d=def(ci);return!c.over&&d.cost>=0&&d.cost<=c.energy&&(d.ammo||0)<=(c.ammo||0)&&!(d.need0&&c.ammo>0);}
 function play(run,c,u,ti){
   const ix=c.hand.findIndex(x=>x.u===u);if(ix<0)return false;
   const ci=c.hand[ix],d=def(ci);if(!canPlay(c,ci))return false;
@@ -484,7 +520,8 @@ function play(run,c,u,ti){
   if(d.type==='skill')alive(c).forEach(e=>{if(E[e.id].mech==='skill'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});
   const echo=willEcho(run,c,d);
   c.energy-=d.cost;c.hand.splice(ix,1);
-  apply(run,c,d.fx,target,d);
+  c.ranOut=false;if(d.ammo){c.ammo-=d.ammo;if(c.ammo===0){c.ranOut=true;ammoOut(run,c);if(d.type==='atk'&&c.pw.glow&&!c.glowT){c.glowT=1;c.glowB=c.pw.glow;if(c.pw.glowb){c.block+=c.pw.glowb;ev(c,{t:'block',n:c.pw.glowb});}}}}
+  apply(run,c,d.fx,target,d);c.glowB=0;
   if(echo&&!c.over){
     ev(c,{t:'echo',seal:d.seal});if(c.pw.vamp&&d.seal===B)heal(run,c.pw.vamp,c);if(c.pw.earm){c.block+=c.pw.earm;ev(c,{t:'block',n:c.pw.earm});}alive(c).forEach(e=>{if(E[e.id].mech==='echo'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});if(has(run,'h_seer')&&!c.eT){c.eT=1;c.block+=3;ev(c,{t:'block',n:3});}if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
     const n=echoVal(run,c,d.seal);
@@ -527,6 +564,7 @@ function endTurn(run,c){
   if(c.over)return;
   if(c.pw.ctr&&c.block>=10)alive(c).forEach(e=>hitEnemy(run,c,e,c.pw.ctr,'thorns'));if(c.over)return;
   sumAct(run,c);if(c.over)return;
+  if(c.pw.watch&&c.ammo>=(c.pw.watch1?1:2)){c.block+=c.pw.watch;ev(c,{t:'block',n:c.pw.watch});}
   if(c.pw.ossuary){c.block+=c.pw.ossuary;ev(c,{t:'block',n:c.pw.ossuary});}
   c.disc.push(...c.hand);c.hand=[];
   if(c.weak>0)c.weak--;
@@ -569,7 +607,7 @@ function relicChoices(run,n,boss){const p=shuf(run,Object.keys(R).filter(k=>!R[k
 function gainRelic(run,id){if(!id||has(run,id))return;run.relics.push(id);if(id==='heart'){run.max+=12;run.hp+=12;}if(id==='chalice'){run.max+=8;run.hp+=8;}}
 function legendChoices(run,n){
   const h=run.hero||'blood',main={blood:B,bone:N,shadow:S}[h],cnt={};run.deck.forEach(d=>{const s=C[d.id].seal;if(s)cnt[s]=(cnt[s]||0)+1;});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  let p=Object.keys(C).filter(i=>C[i].rar==='legend'&&!run.deck.some(d=>d.id===i));const o=[];
+  let p=Object.keys(C).filter(i=>C[i].rar==='legend'&&(!C[i].hero||C[i].hero===h)&&!run.deck.some(d=>d.id===i));const o=[];
   while(o.length<n&&p.length){const w=p.map(i=>(C[i].seal===main?1.6:1)*(C[i].seal===top?1.3:1));let t=rnd(run)*w.reduce((a,b)=>a+b,0),k=0;for(;k<p.length-1;k++){t-=w[k];if(t<=0)break;}o.push(p[k]);p.splice(k,1);}
   return o.map(id=>({id,up:false}));
 }
