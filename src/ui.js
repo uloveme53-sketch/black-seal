@@ -41,11 +41,12 @@ ACT.deck=()=>overlay(`<h2>مجموعتي</h2><div class="scroll"><div class="gri
 const sorted=a=>[...a].sort((x,y)=>(G.C[x.id].seal||'z').localeCompare(G.C[y.id].seal||'z')||x.id.localeCompare(y.id));
 ACT.pile=v=>overlay(`<h2>${v==='draw'?'بطاقات السحب':'البطاقات الملعوبة'}</h2><div class="scroll"><div class="grid">${sorted(c[v]).map(x=>cardHTML(x)).join('')||'<p>لا توجد بطاقات هنا.</p>'}</div></div><button class="btn" data-a="close">رجوع</button>`);
 /* ---------- التحديث من GitHub ---------- */
-const VER='3.11.1',REPO='uloveme53-sketch/black-seal';
+const VER='3.12',REPO='uloveme53-sketch/black-seal';
 const vnum=v=>String(v||'').replace(/^v/,'').split('.').map(Number);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);}return false;};
 let upd=null;
-const NEWS={'3.11.1':['الضربات عليك صارت أوضح: رقم الخسارة أكبر، والوميض الأحمر أقوى.','بعد دور الأعداء يطلع لك سطر «خسرت كذا صحة هذا الدور»، عشان ما تنزل صحتك وأنت ما تدري.','تنبيه لما تنزل صحتك تحت الثلث.'],
+const NEWS={'3.12':['وحوش الاستدعاء صار لكل واحد هجومه الخاص: كلب الدم يعضّ، عفريت النار يرمي كرة لهب، عنصر العاصفة يصعق بسلسلة برق، والرامي يصوّب ثم يرمي.','الوحوش الداعمة لها حركاتها: ترس الهيكل، قوقعة السلحفاة، راية أمير الحرب، ونقطة طاقة البومة.','اسم الوحش يطلع فوق دائرته لحظة ما يتحرك، ورقم الضرر يطلع وقت الإصابة.','دور الاستدعاءات صار أسرع لما يكون معك وحوش كثيرة.'],
+'3.11.1':['الضربات عليك صارت أوضح: رقم الخسارة أكبر، والوميض الأحمر أقوى.','بعد دور الأعداء يطلع لك سطر «خسرت كذا صحة هذا الدور»، عشان ما تنزل صحتك وأنت ما تدري.','تنبيه لما تنزل صحتك تحت الثلث.'],
 '3.11':['القائمة الرئيسية بشكل جديد: حامل الختم في قاعته، عنوان كبير، وزر الجولة واضح وتحته البطاقات وطريقة اللعب والإعدادات.','الإعدادات صارت مفاتيح تشغيل مقسّمة إلى الصوت واللعب والمعلومات، وأزرار الجولة ثابتة تحت.','كل القوائم بأسلوب واحد: البطاقات، طريقة اللعب، المواهب، الإحصائيات، سجل التحديثات، وسجل القصة.','الأزرار والنوافذ والتنبيهات توحّدت مع أسلوب شاشة اختيار البطل.'],
 '3.10.2':['مشاهد جديدة بنفس الأسلوب للأبطال الخمسة في شاشة الاختيار: السيّاف، ناسج السم، والعرّافة صار لهم مشاهد كاملة مثل عبايد والساحر.','صور الأبطال الصغيرة صارت من نفس المشاهد، وصورة عبايد داخل القتال تحدّثت لشكله الجديد.'],
 '3.10.1':['إصلاح السحب في شاشة اختيار البطل: كان يشتغل لاتجاه واحد ومن فوق صورة البطل فقط. الحين يشتغل يمين ويسار ومن أي مكان في الشاشة، حتى فوق الأزرار وصف الأبطال.','السحب صار يلقط أسرع: يبدّل البطل وإصبعك يتحرك، بدون ما تنتظر ترفعه.'],
@@ -306,6 +307,8 @@ function intent(e){const m=e.mv,o=[];
 ACT.intent=v=>{const e=c.en[v],m=e.mv,o=[];if(m.a)o.push(`يهجم بضرر ${G.foeHit(run,c,e)}${m.t?` × ${m.t}`:''}`);if(m.b)o.push(`يأخذ درع ${m.b}`);if(m.s)o.push(`يزيد قوته ${m.s}`);if(m.h)o.push(`يستعيد ${m.h} صحة`);if(m.w)o.push(`يصيبك بوهن ${m.w}`);if(m.v)o.push(`يصيبك بهشاشة ${m.v}`);if(m.j)o.push(`يضيف ${m.j===1?'جرحًا':'جرحين'} لبطاقاتك`);const tot=G.alive(c).reduce((n,x)=>n+(x.mv&&x.mv.a?G.foeHit(run,c,x)*(x.mv.t||1):0),0);toast(`<b>${G.E[e.id].name}</b><br>${o.join('، ')}${G.E[e.id].mech?`<br><span class="tsum">قاعدته: ${G.MECH[G.E[e.id].mech]}</span>`:''}<br><span class="tsum">${tot?`مجموع هجوم الأعداء هذا الدور ${tot}، ودرعك ${c.block}: تخسر ${Math.max(0,tot-c.block)} صحة إن لم تزد درعك`:'لا أحد يهجم عليك هذا الدور'}</span>`,5200);};
 function draw(){
   if(!c||!$('.fight'))return;clearPv();
+  // Keep the old targets and even expiring circles until their last impact.
+  if(!window.FAST&&c.ev.some(v=>v.t==='sumact')&&$('.me .smn')){hand();return;}
   $('#thp').textContent=`${run.hp}/${run.max}`;
   const tg=sel!==null&&G.def(c.hand.find(x=>x.u===sel)||{id:'wound'}).target!=='self';
   c.en.forEach(e=>{const el=$(`.foe[data-i="${e.i}"]`);el.classList.toggle('dead',e.hp<=0);el.classList.toggle('thr',e.hp>0&&!!(e.mv&&e.mv.a));el.classList.toggle('tgt',tg&&e.hp>0);
@@ -377,13 +380,57 @@ async function tryPlay(u,i){
 }
 function pop(el,t,col,cls=''){if(!el)return;const r=el.getBoundingClientRect(),a=app.getBoundingClientRect();const f=document.createElement('div');f.className='fl '+cls;f.style.cssText=`left:${r.left-a.left+r.width/2+(cls==='sumh'?0:Math.random()*34-17)}px;top:${r.top-a.top+r.height*.42}px;color:${col}`;f.innerHTML=t;app.append(f);setTimeout(()=>f.remove(),cls==='sumh'?2400:950);}
 function anim(el,k,ms){if(!el)return;el.classList.remove(k);el.offsetWidth;el.classList.add(k);setTimeout(()=>el.classList.remove(k),ms);}
+// Collect only this summon’s effects. Death, relics, passive block and
+// card echoes still run through their normal event handlers.
+function summonEffects(queue,index){
+  const id=queue[index].id, effects=[];
+  const shield=['skel','bgolem','storm','turtle','priest'].includes(id);
+  for(let i=index+1;i<queue.length;i++){
+    const v=queue[i];
+    if(v.t==='sumact'||v.t==='echo')break;
+    if(v.t==='hit'&&v.kind==='sum'
+      ||v.t==='block'&&shield&&!effects.some(x=>x.t==='block')
+      ||v.t==='heal'&&['phoenix','bats','priest'].includes(id)&&!effects.some(x=>x.t==='heal')
+      ||v.t==='st'&&['weak','vuln'].includes(v.s)&&['wraith','djinn','totem'].includes(id)
+      ||v.t==='poison'&&(id==='sraven'||id==='spider')
+      ||v.t==='pst'&&v.s==='str'&&id==='warlord'){
+      effects.push(v);
+    }
+  }
+  return effects;
+}
+// Keep the attack wind-up, but share a short pause budget between the
+// follow-up numbers on crowded turns. A command card is not an end turn.
+const crowdedTurns=new WeakMap();
 async function events(){
-  const L=c.ev;c.ev=[];
-  for(const v of L){const F=v.i!==undefined?$(`.foe[data-i="${v.i}"] .bd`):null,FF=F?.parentElement,me=$('.me');let w=70;
+  const L=c.ev,combat=c;c.ev=[];
+  const count=L.filter(v=>v.t==='sumact').length;
+  const packed=count>4||(!window.FAST&&count&&$$('.me .smn').length>4);
+  if(!window.FAST&&packed&&$('.fight.ft'))crowdedTurns.set(combat,combat.turn);
+  const crowded=!window.FAST&&crowdedTurns.get(combat)===combat.turn;
+  const gap=120/Math.max(1,L.length-1);
+  const shown=count?new Set():null;
+  for(let index=0;index<L.length;index++){
+    const v=L[index];
+    if(shown?.has(v))continue;
+    const F=v.i!==undefined?$(`.foe[data-i="${v.i}"] .bd`):null,FF=F?.parentElement,me=$('.me');let w=70;
     switch(v.t){
       case'hit':if(v.n){pop(F,v.n,v.kind==='poison'?'#b9dc5f':v.kind==='echo'?'#f0b062':'#fff3dc');sfx(v.kind==='poison'?'poison':v.n>=18?'big':'hit');anim(FF,'hit',280);v.kind==='poison'?FX.bubbles(F):FX.slash(F,v.kind==='echo'?'#f0b062':v.kind==='thorns'?'#cbbf93':'#fff3dc',v.n>=18);if(v.n>=18){vib(25);FX.shake();}}else if(v.bl){pop(F,'صُدّت','#9ccfe0');sfx('block');}else w=0;w=w&&150;break;
-      case'sum':sfx('up');w=260;break;case'sumact':{const b=$(`.smn[data-v="${v.id}"]`);if(b)anim(b,'pop',300);w=160;break;}
-      case'die':{sfx('die');const id=c.en[v.i].id;AU.voice('death_'+DTH[id][0],.9,DTH[id][1]);w=240;if(G.E[id].boss&&!window.FAST){const fe=$(`.foe[data-i="${v.i}"]`);if(fe){fe.classList.add('bossd');$('.arena')?.classList.add('bquake');setTimeout(()=>sfx('die'),600);setTimeout(()=>{sfx('die');AU.voice('death_big',1,.6);},1300);if(meta.vib&&navigator.vibrate)try{navigator.vibrate([90,60,90,60,400])}catch(e){}w=2500;}}break;}
+      case'sum':sfx('up');w=260;break;
+      case'sumact':{
+        const effects=summonEffects(L,index);
+        if(window.FAST||await FX.summon(v.id,effects,packed)){
+          if(c!==combat)return;
+          for(const effect of effects)shown.add(effect);
+          w=0;
+        }else{
+          const b=$(`.smn[data-v="${v.id}"]`);
+          if(b)anim(b,'pop',300);
+          w=160;
+        }
+        break;
+      }
+      case'die':{if(count)FF?.classList.add('dead');sfx('die');const id=c.en[v.i].id;AU.voice('death_'+DTH[id][0],.9,DTH[id][1]);w=240;if(G.E[id].boss&&!window.FAST){const fe=$(`.foe[data-i="${v.i}"]`);if(fe){fe.classList.add('bossd');$('.arena')?.classList.add('bquake');setTimeout(()=>sfx('die'),600);setTimeout(()=>{sfx('die');AU.voice('death_big',1,.6);},1300);if(meta.vib&&navigator.vibrate)try{navigator.vibrate([90,60,90,60,400])}catch(e){}w=2500;}}break;}
       case'poison':pop(F,`${I('poison')}${v.n}`,'#b9dc5f');sfx('poison');FX.bubbles(F);w=130;break;
       case'st':pop(F,`${I(v.s)}${v.n}`,v.s==='str'?'#ee7b63':'#cdb2ea');w=130;break;
       case'eblock':pop(F,`${I('block')}${v.n}`,'#9ccfe0');sfx('block');FX.shield(F);w=130;break;
@@ -398,8 +445,10 @@ async function events(){
       case'energy':sfx('up');w=40;break;
       default:w=0;
     }
+    if(crowded&&v.t!=='act'&&w<1000)w=Math.min(w,gap);
     if(w)await wait(w);
   }
+  if(count&&!window.FAST&&c===combat)draw();
 }
 async function ended(){
   if(!c||!c.over)return false;busy=true;draw();

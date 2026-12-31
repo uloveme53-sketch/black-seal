@@ -612,3 +612,31 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .fl.sumh{font:700 17px/1.2 Tahoma,Plex,sans-serif;direction:rtl;background:#2a0f0ce6;padding:7px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #e0503c;animation:sumh 2.4s ease-out forwards;text-shadow:none}
 @keyframes sumh{0%{opacity:0;transform:translate(-50%,-10%)}10%,80%{opacity:1;transform:translate(-50%,-150%)}100%{opacity:0;transform:translate(-50%,-190%)}}
 .hurt:after{box-shadow:inset 0 0 110px 30px #d0241c;animation-duration:.6s}
+
+/* طبقات هجوم الاستدعاء فوق الساحة فقط */
+.sum-fx{position:absolute;inset:0;z-index:195;pointer-events:none;overflow:hidden;contain:strict;isolation:isolate}
+.sum-fx>*{position:absolute;display:block}
+.sum-piece{filter:drop-shadow(0 0 5px currentColor)}
+.sum-aura,.sum-ring{border:2px solid;border-radius:50%;box-shadow:0 0 14px currentColor,inset 0 0 12px currentColor;filter:none}
+.sum-aura{z-index:3}
+.sum-face{border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 2px 2px currentColor}
+.sum-stone,.sum-trail,.sum-beam,.sum-bar{border-radius:20px;background:currentColor}
+.sum-trail{background:linear-gradient(90deg,transparent,currentColor 67%,#fff9df);box-shadow:0 0 8px currentColor}
+.sum-glow,.sum-mist{background:radial-gradient(closest-side,white,currentColor 23%,transparent);border-radius:50%;filter:none}
+.sum-mist{background:radial-gradient(closest-side,#43266ed9,#975cdb99 46%,transparent)}
+.sum-beam{background:linear-gradient(90deg,transparent,#ffe59970,#fff8d4,#ffe59970,transparent)}
+.sum-bar{background:transparent;border:2px solid;box-shadow:0 0 12px currentColor,inset 0 0 12px currentColor;border-radius:5px;filter:none}
+.sum-fx .sum-name,.sum-fx .sum-value{
+  display:flex;align-items:center;justify-content:center;z-index:5;
+  font:700 16px/1.35 Plex,sans-serif;text-align:center;white-space:nowrap;
+  text-shadow:0 2px 3px #000,0 0 4px #090711;
+}
+.sum-name{background:linear-gradient(90deg,transparent,#0b0713ee 20% 80%,transparent)}
+.sum-fx .sum-value{gap:3px;direction:ltr;font-size:28px;-webkit-text-stroke:3px #130d19;paint-order:stroke fill}
+.sum-value .ico{width:21px;height:21px;filter:drop-shadow(0 1px 3px #090714)}
+.sum-fx .sum-benefit{border-radius:14px;background:#150d18ef;font-size:21px}
+.sum-benefit .ico{width:17px;height:17px}
+@media(prefers-reduced-motion:reduce){
+  .smn.pop{animation:sum-pulse .3s}
+  @keyframes sum-pulse{50%{opacity:.55}}
+}
