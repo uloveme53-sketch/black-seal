@@ -730,3 +730,14 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .lkn{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:60;padding:4px 14px;border-radius:14px;background:#f58632;color:#1a0d02;font:700 13px/1.5 Tahoma,Plex,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 3px 10px #000a}
 @keyframes lkp{50%{filter:brightness(.72)}}
 @media(prefers-reduced-motion:reduce){.hand .card.lk{animation:none}.plr.shot{animation-duration:.01s}}
+
+/* v3.15: معاينة الضرر، وسوم المكافأة */
+.fight .foe .hpb .epv{position:absolute;top:0;bottom:0;border-radius:4px;z-index:1;background:repeating-linear-gradient(135deg,#1a1206 0 3px,#f1c46a 3px 6px);animation:pvp 1.1s ease-in-out infinite}
+.fight .foe .hpb b .epl{font-style:normal;font-weight:700;color:#ffd27a;margin-inline-start:5px}
+.fight .me .hpb .pvl.good{color:#9be08f}.fight .me .hpb .pvl.bad{color:#ff8a7a}.fight .me .hpb .pvl small{font-size:1em;font-weight:400;opacity:.75;color:#fff}
+.rwc{display:flex;flex-direction:column;align-items:center;gap:6px}.rwt{min-height:20px;font:700 12.5px/1.5 Tahoma,Plex,sans-serif;color:#f1c46a;white-space:nowrap}.rwt.wl{color:#c9b8ff}
+.wlp{color:#c9b8ff}
+@media(prefers-reduced-motion:reduce){.fight .foe .hpb .epv{animation:none}}
+
+.fight .me .hpb.pvt{z-index:70}.fight .me .hpb.pvt .pvl{left:auto;right:70px;bottom:11px;padding:2px 8px;border-radius:10px;background:#0b0e12f0;box-shadow:0 0 0 1px #ffffff22}
+.fight .foe.pvk .nm{visibility:hidden}

@@ -1,4 +1,4 @@
-const G=require('./src/engine.js');
+const G=require('./src/engine.js');if(process.env.IMP)G.setImp(+process.env.IMP);
 // لاعب آلي متوسط: يقيّم كل بطاقة بخطوة واحدة للأمام
 function incoming(run,c){return G.alive(c).reduce((s,e)=>s+(e.mv.a?G.foeHit(run,c,e)*(e.mv.t||1):0),0);}
 function score(run,c){ if(c.over==='win')return 1e6+run.hp*10; if(c.over==='lose')return-1e6;
@@ -21,10 +21,11 @@ function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4],+process.argv[
   for(;;){const o=G.options(run);
     const pref=n=>({fight:3,event:3,shop:run.gold>90?4:1,rest:run.hp<run.max*.6?6:2,elite:run.hp>run.max*.7?5:0,chest:6,boss:1})[n.type];
     const n=o.sort((a,b)=>pref(b)-pref(a))[0];run.floor=n.f;run.lane=n.x;
-    if(['fight','elite','boss'].includes(n.type)){const c=fight(run,n.type);turns+=c.turn;fights++;if(c.over==='lose')return{win:0,act:run.act,f:n.f,at:c.en.map(e=>e.id).join('+'),turns,fights};
-      if(n.type==='boss'&&run.act>=run.last)return{win:1,act:3,hp:run.hp,turns,fights,deck:run.deck.length};
+    if(['fight','elite','boss'].includes(n.type)){const c=fight(run,n.type);turns+=c.turn;fights++;const fin=()=>{const cn={};let t=0;run.deck.forEach(d=>{const z=G.C[d.id].seal;if(z){cn[z]=(cn[z]||0)+1;t++;}});global.TS=(global.TS||0)+Math.max(...Object.values(cn))/t;global.TN=(global.TN||0)+1;};if(c.over==='lose'){fin();return{win:0,act:run.act,f:n.f,at:c.en.map(e=>e.id).join('+'),turns,fights};}
+      if(n.type==='boss'&&run.act>=run.last){fin();return{win:1,act:3,hp:run.hp,turns,fights,deck:run.deck.length};}
       const w=G.rewards(run,n.type);if(w.relics[0])G.gainRelic(run,w.relics[0]);
-      const k=w.cards.sort((a,b)=>val[G.C[b.id].rar]-val[G.C[a.id].rar])[0];if(run.deck.length<22)run.deck.push(G.mk(k.id,k.up));
+      const cn={};run.deck.forEach(d=>{const z=G.C[d.id].seal;if(z)cn[z]=(cn[z]||0)+1;});const top=Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0];const sc=x=>val[G.C[x.id].rar]*10+(G.C[x.id].seal===top?3:0);if(w.imp)global.IH=(global.IH||0)+(w.imp.i>=0?1:0),global.IA=(global.IA||0)+1;global.RW=(global.RW||0)+(n.type==='fight'?1:0);
+      const k=w.cards.sort((a,b)=>sc(b)-sc(a))[0];if(run.deck.length<22)run.deck.push(G.mk(k.id,k.up));
       if(n.type==='boss')G.nextAct(run);}
     else if(n.type==='rest'){if(run.hp<run.max*.65)G.heal(run,Math.ceil(run.max*.3));else{const u=run.deck.filter(G.canUp);if(u.length)u[u.length-1].up=true;}}
     else if(n.type==='chest')G.gainRelic(run,G.relicChoices(run,1)[0]);
@@ -34,3 +35,5 @@ function go(seed,lvl){const run=G.newRun(seed,lvl,process.argv[4],+process.argv[
 const N=+process.argv[2]||150,lv=+process.argv[3]||0,res=[];for(let i=0;i<N;i++)res.push(go(1000+i*7919,lv));
 const w=res.filter(r=>r.win);console.log('win%',(100*w.length/N).toFixed(1),'reached act2',res.filter(r=>r.act>=1).length/N,'act3',res.filter(r=>r.act>=2).length/N,'turns/fight',(res.reduce((a,r)=>a+r.turns,0)/res.reduce((a,r)=>a+r.fights,0)).toFixed(1));
 const d={};res.filter(r=>!r.win).forEach(r=>d[r.act+':'+r.at]=(d[r.act+':'+r.at]||0)+1);console.log(Object.entries(d).sort((a,b)=>b[1]-a[1]).slice(0,12).join(' | '));
+
+if(process.env.IMP)console.log('top-seal share',(global.TS/global.TN).toFixed(3),'imprint fired',global.IA||0,'replaced',global.IH||0,'of',global.RW,'normal rewards');

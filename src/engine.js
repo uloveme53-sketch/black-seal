@@ -392,9 +392,10 @@ function enemiesFor(run,type){
 }
 
 /* ---------- القتال ---------- */
+let IMPM=2;
 function startCombat(run,type){
   const k=1+run.level*.08;
-  const c={type,turn:0,ammo:0,energy:0,maxE:3+(has(run,'crown')?1:0),block:0,str:0,weak:0,vuln:0,thorns:0,pw:{},last:null,played:0,locked:null,
+  run.imp=null;if(type==='fight')run.fN=(run.fN||0)+1;const c={type,impOk:type==='fight'&&(IMPM===1||(IMPM===2&&run.fN%2===0)),turn:0,ammo:0,energy:0,maxE:3+(has(run,'crown')?1:0),block:0,str:0,weak:0,vuln:0,thorns:0,pw:{},last:null,played:0,locked:null,
     draw:[],hand:[],disc:[],exh:[],en:[],ev:[],over:null};
   c.draw=shuf(run,run.deck.map(x=>({id:x.id,up:x.up,u:x.u})));
   enemiesFor(run,type).forEach((id,i)=>{const d=E[id],hp=Math.round(ri(run,d.hp[0],d.hp[1])*k);
@@ -519,10 +520,10 @@ function play(run,c,u,ti){
   if(d.target==='one'&&(!target||target.hp<=0))target=alive(c)[0];
   if(d.type==='skill')alive(c).forEach(e=>{if(E[e.id].mech==='skill'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});
   const echo=willEcho(run,c,d);
-  c.energy-=d.cost;c.hand.splice(ix,1);
+  c.energy-=d.cost;c.hand.splice(ix,1);if(!d.hero&&d.seal&&(d.rar==='common'||d.rar==='uncommon'))run.lastGen=ci.id;
   c.ranOut=false;if(d.ammo){c.ammo-=d.ammo;if(c.ammo===0){c.ranOut=true;ammoOut(run,c);if(d.type==='atk'&&c.pw.glow&&!c.glowT){c.glowT=1;c.glowB=c.pw.glow;if(c.pw.glowb){c.block+=c.pw.glowb;ev(c,{t:'block',n:c.pw.glowb});}}}}
   apply(run,c,d.fx,target,d);c.glowB=0;
-  if(echo&&!c.over){
+  if(echo&&!c.over){if(c.impOk&&!run.imp&&c.last===d.seal)run.imp=d.seal;
     ev(c,{t:'echo',seal:d.seal});if(c.pw.vamp&&d.seal===B)heal(run,c.pw.vamp,c);if(c.pw.earm){c.block+=c.pw.earm;ev(c,{t:'block',n:c.pw.earm});}alive(c).forEach(e=>{if(E[e.id].mech==='echo'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});if(has(run,'h_seer')&&!c.eT){c.eT=1;c.block+=3;ev(c,{t:'block',n:3});}if(has(run,'urn')){c.block+=2;ev(c,{t:'block',n:2});}
     const n=echoVal(run,c,d.seal);
     if(d.seal===B){const e=target&&target.hp>0?target:pick(run,alive(c));if(e)hitEnemy(run,c,e,n,'echo');}
@@ -616,6 +617,10 @@ function rewards(run,type){
   if(has(run,'coin'))g=Math.floor(g*1.5);if(has(run,'tooth'))g+=12;if((run.ch||[]).includes('poor'))g=Math.floor(g*.6);
   run.gold+=g; let healed=(has(run,'bread')?heal(run,5):0)+(has(run,'chalice')?heal(run,2):0);
   const w={gold:g,healed,cards:cardChoices(run,3+((run.pl|0)>=10?1:0),type==='boss'?1:type==='elite'?.12:0),relics:[]};
+  /* v3.15: بصمة الغنيمة: أول صدى طبيعي في القتال العادي يضمن بطاقة من ختمه */
+  if(type!=='boss'&&type!=='elite'&&run.imp&&IMPM){{
+    if(w.cards.some(x=>C[x.id].seal===run.imp))w.imp={seal:run.imp,i:-1};
+    else{const h=run.hero||'blood',keep=x=>C[x.id].hero===h||(h==='mage'&&C[x.id].fx.some(f=>f[0]==='sum'));for(const k of shuf(run,w.cards.map((_,i)=>i))){if(keep(w.cards[k]))continue;const rar=C[w.cards[k].id].rar,cand=pool(run).filter(i=>C[i].rar===rar&&C[i].seal===run.imp&&!w.cards.some(x=>x.id===i));if(cand.length){w.cards[k]={id:pick(run,cand),up:w.cards[k].up};w.imp={seal:run.imp,i:k};break;}}}}}
   if(type==='boss')w.cards=legendChoices(run,3);
   if(type==='elite')w.relics=relicChoices(run,1);
   if(type==='boss')w.relics=relicChoices(run,3,true);
@@ -648,6 +653,6 @@ const EVENTS={
 };
 function pickEvent(run){const st=['prisoner','voice','rival'].filter(k=>!run.events.includes(k));if(st.length&&run.floor>=1&&rnd(run)<.4){const k=pick(run,st);run.events.push(k);return k;}const NS=k=>!EVENTS[k].npc;let p=Object.keys(EVENTS).filter(k=>NS(k)&&!run.events.includes(k));if(!p.length){run.events=run.events.filter(k=>!NS(k));p=Object.keys(EVENTS).filter(NS);}const k=pick(run,p);run.events.push(k);return k;}
 const canUp=ci=>!!C[ci.id].up&&!ci.up;
-const API={CHAL,MECH,SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
+const API={setImp:m=>{IMPM=m;},CHAL,MECH,SUM,pool,HERO,C,R,E,ACTS,FLOORS,POOL,SEAL,EVENTS,def,mk,newRun,fixUid,options,has,startCombat,alive,play,canPlay,endTurn,enemyAct,endRound,foeHit,atkVal,onEnemy,echoVal,willEcho,heal,rewards,cardChoices,relicChoices,gainRelic,nextAct,shopStock,pickEvent,canUp,rnd,pick,shuf};
 if(typeof module!=='undefined')module.exports=API;else root.G=API;
 })(this);
