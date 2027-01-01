@@ -459,6 +459,7 @@ function onEnemy(e,n){return e.vuln>0?Math.floor(n*1.5):n;}
 function hitEnemy(run,c,e,n,kind){
   if(e.hp<=0)return; let v=kind==='poison'?n:onEnemy(e,n);
   let bl=0; if(kind!=='poison'){bl=Math.min(e.block,v);e.block-=bl;v-=bl;}
+  {const S=run.st;if(S){S.dealt+=Math.min(e.hp,v);if(kind!=='poison'&&c.cur&&v>S.big){S.big=v;S.bc=c.cur;}}}
   e.hp=Math.max(0,e.hp-v); ev(c,{t:'hit',i:e.i,n:v,bl,kind});if(v>0)e.hitT=1;
   if(e.hp>0&&E[e.id].mech==='enrage'&&!e.enr&&e.hp<=e.max/2){e.enr=1;e.str+=2;ev(c,{t:'st',i:e.i,s:'str',n:2});}
   if(e.hp===0){ev(c,{t:'die',i:e.i});run.kills++;if(has(run,'leech'))heal(run,3,c);if(has(run,'dice'))run.gold+=8;if(c.pw.carn&&alive(c).length){c.energy+=c.pw.carn;drawCards(run,c,c.pw.carn);}if(c.pw.rotb&&e.poison>0){const P=e.poison;alive(c).forEach(x=>addPoison(c,x,P));}}
@@ -467,6 +468,7 @@ function hitEnemy(run,c,e,n,kind){
 function addPoison(c,e,n){if(e.hp<=0||n<=0)return;if(c.pr)n+=1;e.poison+=n;ev(c,{t:'poison',i:e.i,n});}
 function hurtPlayer(run,c,n,raw){
   let bl=0;if(!raw){bl=Math.min(c.block,n);c.block-=bl;n-=bl;}
+  if(run.st&&n>0){run.st.took+=Math.min(run.hp,n);if(n>run.st.hit)run.st.hit=n;}
   run.hp=Math.max(0,run.hp-n);ev(c,{t:'phit',n,bl});
   if(run.hp===0)c.over='lose';
 }
@@ -536,7 +538,7 @@ function play(run,c,u,ti){
   if(d.target==='one'&&(!target||target.hp<=0))target=alive(c)[0];
   if(d.type==='skill')alive(c).forEach(e=>{if(E[e.id].mech==='skill'){e.block+=2;ev(c,{t:'eblock',i:e.i,n:2});}});
   const echo=willEcho(run,c,d);
-  c.energy-=d.cost;c.hand.splice(ix,1);if(!d.hero&&d.seal&&(d.rar==='common'||d.rar==='uncommon'))run.lastGen=ci.id;
+  c.energy-=d.cost;c.hand.splice(ix,1);{const S=run.st=run.st||{pl:{},big:0,bc:'',dealt:0,took:0,hit:0};S.pl[ci.id]=(S.pl[ci.id]||0)+1;c.cur=ci.id;}if(!d.hero&&d.seal&&(d.rar==='common'||d.rar==='uncommon'))run.lastGen=ci.id;
   c.ranOut=false;if(d.ammo){c.ammo-=d.ammo;if(c.ammo===0){c.ranOut=true;ammoOut(run,c);if(d.type==='atk'&&c.pw.glow&&!c.glowT){c.glowT=1;c.glowB=c.pw.glow;if(c.pw.glowb){c.block+=c.pw.glowb;ev(c,{t:'block',n:c.pw.glowb});}}}}
   apply(run,c,d.fx,target,d);c.glowB=0;
   if(echo&&!c.over){if(c.impOk&&!run.imp&&c.last===d.seal)run.imp=d.seal;
@@ -550,7 +552,7 @@ function play(run,c,u,ti){
   if(d.type==='atk'&&!c.over)alive(c).forEach(e=>{if(E[e.id].mech==='thorns')hurtPlayer(run,c,1);});
   c.last=d.seal;c.played++;if(d.type==='atk')c.atkT=(c.atkT||0)+1;if(d.type==='skill')c.skT=(c.skT||0)+1;
   if(d.type==='power'){}else if(d.exhaust)c.exh.push(ci);else c.disc.push(ci);
-  return true;
+  c.cur=null;return true;
 }
 function sumAct(run,c,keep){if(!c.sum||!c.sum.length)return;const sp=c.pw.spirit||0;
   for(const s of c.sum){if(c.over)break;const A=alive(c);if(!A.length)break;ev(c,{t:'sumact',id:s.id});

@@ -780,3 +780,15 @@ body.act3{--far:#3d1319;--near:#0d0506;--night:#200b0e;--deep:#110506;--line:#5e
 .hand .card.lk{filter:none}
 
 #tal .skn i{width:44px;height:44px;font-size:16px}#tal .skc u{height:7px}#tal .skn span{min-height:2.5em}#tal .skn{gap:2px;padding:2px}#tal .skc h3{margin-bottom:4px}#tal .skd{min-height:92px}
+
+/* v3.17: شريط القرب وأبرز اللحظات */
+.sob{width:min(100%,340px);display:flex;flex-direction:column;gap:6px}
+.sor{position:relative;height:12px;border-radius:6px;background:#ffffff14;direction:rtl;margin-top:10px}
+.sor i{position:absolute;right:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(270deg,#7a2a22,#e0574a)}
+.sor s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-right:-1px;background:#f1c46a;opacity:.85}
+.sor u{position:absolute;top:50%;width:14px;height:14px;margin:-7px -7px 0 0;border-radius:50%;text-decoration:none}
+.sor u.you{background:#fff;box-shadow:0 0 0 3px #e0574a,0 0 10px #e0574a}.sor u.bst{background:#101218;box-shadow:0 0 0 2px #f1c46a}
+.sol{display:flex;justify-content:space-between;gap:8px;font:400 12.5px/1.5 Tahoma,Plex,sans-serif;color:var(--dim)}.sol b{color:#fff}.sol .bl{color:#f1c46a}
+.sof{margin:0;font:400 13.5px/1.5 Tahoma,Plex,sans-serif;color:#e6e8ec}.sof b{color:#ff8a7a}
+.endst.hi{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.endst.hi b{color:#f1c46a}.endst.hi span{white-space:normal;text-align:center}
+.endscr .endrow{flex:none;display:flex;gap:10px;width:100%}.endscr .endrow .btn{flex:1;margin:0}
